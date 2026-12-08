@@ -1,4 +1,4 @@
-name: Runeforged V9
+name: Runeforged V10
 on:
   workflow_dispatch:
   push:
@@ -14,6 +14,17 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Extract and verify lore artwork
+        shell: bash
+        run: |
+          mkdir -p v9/public/lore
+          for archive in Mordrim_Lore_Runeforged.zip Mordrim_Lore_8_chapitres.zip; do
+            if [ -f "$archive" ]; then
+              unzip -jo "$archive" '*.webp' -d v9/public/lore
+              break
+            fi
+          done
+          for i in 01 02 03 04 05 06 07 08; do test -s "v9/public/lore/chapter-$i.webp" || exit 1; done
       - run: |
           npm install --no-audit --no-fund
           npm test
@@ -28,7 +39,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: Runeforged-V9-Screenshots
+          name: Runeforged-V10-Screenshots
           path: v9/screenshots/
   package:
     needs: verify
@@ -45,7 +56,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Extract art if available
+      - name: Extract and verify lore artwork
         shell: bash
         run: |
           mkdir -p v9/public/lore
@@ -55,6 +66,7 @@ jobs:
               break
             fi
           done
+          for i in 01 02 03 04 05 06 07 08; do test -s "v9/public/lore/chapter-$i.webp" || exit 1; done
       - run: npm install --no-audit --no-fund && npm run build
         working-directory: v9
       - name: Prepare native wrapper
@@ -92,12 +104,12 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: matrix.platform == 'Android'
         with:
-          name: Runeforged-V9-Android
+          name: Runeforged-V10-Android
           path: project/EbonBladeCompanionV2/android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
       - uses: actions/upload-artifact@v4
         if: matrix.platform == 'Windows'
         with:
-          name: Runeforged-V9-Windows
+          name: Runeforged-V10-Windows
           path: project/EbonBladeCompanionV2/dist/*.exe
           if-no-files-found: error
