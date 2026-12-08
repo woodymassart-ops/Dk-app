@@ -74,8 +74,12 @@ jobs:
           node prepare-android.cjs
           npx cap add android
           npx cap sync android
+          node ../../v8/check-apk.cjs android/app/src/main/assets/public
           cd android
           bash gradlew assembleDebug
+          cd ..
+          unzip -q android/app/build/outputs/apk/debug/app-debug.apk -d apk-inspect
+          node ../../v8/check-apk.cjs apk-inspect/assets/public
         working-directory: project/EbonBladeCompanionV2
       - uses: actions/upload-artifact@v4
         with:
