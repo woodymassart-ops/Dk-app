@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['v8/**', '.github/workflows/v8.yml']
+    paths: ['v8/**', '.github/workflows/v8.yml', 'Mordrim_Lore_8_chapitres.zip', 'Mordrim_Lore_Runeforged.zip']
 permissions:
   contents: read
 jobs:
@@ -23,6 +23,17 @@ jobs:
           node v5/apply.cjs
           node v6/apply.cjs
           node v7/apply.cjs
+      - name: Extract original lore artwork
+        shell: bash
+        run: |
+          mkdir -p v8/public/lore
+          if [ -f Mordrim_Lore_Runeforged.zip ]; then
+            unzip -jo Mordrim_Lore_Runeforged.zip '*.webp' -d v8/public/lore
+          elif [ -f Mordrim_Lore_8_chapitres.zip ]; then
+            unzip -jo Mordrim_Lore_8_chapitres.zip '*.webp' -d v8/public/lore
+          else
+            echo "::warning::Original lore artwork pack not uploaded yet"
+          fi
       - run: npm install --no-audit --no-fund
         working-directory: v8
       - run: npm test && npm run build
@@ -58,6 +69,17 @@ jobs:
           node v5/apply.cjs
           node v6/apply.cjs
           node v7/apply.cjs
+      - name: Extract original lore artwork
+        shell: bash
+        run: |
+          mkdir -p v8/public/lore
+          if [ -f Mordrim_Lore_Runeforged.zip ]; then
+            unzip -jo Mordrim_Lore_Runeforged.zip '*.webp' -d v8/public/lore
+          elif [ -f Mordrim_Lore_8_chapitres.zip ]; then
+            unzip -jo Mordrim_Lore_8_chapitres.zip '*.webp' -d v8/public/lore
+          else
+            echo "::warning::Original lore artwork pack not uploaded yet"
+          fi
       - run: npm install --no-audit --no-fund && npm run build
         working-directory: v8
       - run: node v8/package.cjs
@@ -102,6 +124,17 @@ jobs:
           node v5/apply.cjs
           node v6/apply.cjs
           node v7/apply.cjs
+      - name: Extract original lore artwork
+        shell: bash
+        run: |
+          mkdir -p v8/public/lore
+          if [ -f Mordrim_Lore_Runeforged.zip ]; then
+            unzip -jo Mordrim_Lore_Runeforged.zip '*.webp' -d v8/public/lore
+          elif [ -f Mordrim_Lore_8_chapitres.zip ]; then
+            unzip -jo Mordrim_Lore_8_chapitres.zip '*.webp' -d v8/public/lore
+          else
+            echo "::warning::Original lore artwork pack not uploaded yet"
+          fi
       - run: npm install --no-audit --no-fund
         working-directory: v8
       - run: npm run build
