@@ -4,21 +4,21 @@ const section=html.match(/<section\b[^>]*id=["']loreSection["'][^>]*>([\s\S]*?)<
 if(!section)throw Error('Original biography section not found');
 const article=section.match(/<article\b[^>]*id=["']loreText["'][^>]*>([\s\S]*?)<\/article>/i)?.[1];
 if(!article)throw Error('Original biography article missing');
-const decode=s=>s.replace(/<[^>]*>/g,'').replace(/&nbsp;/g,' ').replace(/&amp;/g,'&').replace(/&quot;/g,'"').replace(/&#39;|&apos;/g,"'").replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/\s+/g,' ').trim();
+const decode=(s='')=>s.replace(/<[^>]*>/g,'').replace(/&nbsp;/g,' ').replace(/&amp;/g,'&').replace(/&quot;/g,'"').replace(/&#39;|&apos;/g,"'").replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/\s+/g,' ').trim();
 const chapters=article.split(/<div class="chapter">/).slice(1).map(block=>{
  const title=decode(block.match(/<h3[^>]*>([\s\S]*?)<\/h3>/i)?.[1]||'');
  const subtitle=decode(block.match(/<div class="eyebrow">([\s\S]*?)<\/div>/i)?.[1]||'');
- const paragraphs=[...block.matchAll(/<p\b[^>]*>([\s\S]*?)<\/p>|<div class="lore-note">([\s\S]*?)<\/div>|<small\b[^>]*>([\s\S]*?)<\/small>/gi)].map(m=>({kind:m[2]?'note':m[3]?'reference':'paragraph',text:decode(m[1]||m[2]||m[3])}));
+ const paragraphs=[...block.matchAll(/<p\b[^>]*>([\s\S]*?)<\/p>|<div class="lore-note">([\s\S]*?)<\/div>|<small\b[^>]*>([\s\S]*?)<\/small>/gi)].map(m=>({kind:m[2]!==undefined?'note':m[3]!==undefined?'reference':'paragraph',text:decode(m[1]??m[2]??m[3]??'')}));
  return {title,subtitle,paragraphs};
 });
 const facts=[...section.matchAll(/<div class="tile"><small>([\s\S]*?)<\/small><strong>([\s\S]*?)<\/strong><\/div>/gi)].map(m=>[decode(m[1]),decode(m[2])]);
 const quote=decode(section.match(/<p class="lore-quote">([\s\S]*?)<\/p>/i)?.[1]||'');
 const relic=section.slice(section.indexOf('Nom de la relique — choix du joueur'));
-const relicText=[...relic.matchAll(/<p\b[^>]*>([\s\S]*?)<\/p>|<small\b[^>]*>([\s\S]*?)<\/small>/gi)].map(m=>decode(m[1]||m[2]));
+const relicText=[...relic.matchAll(/<p\b[^>]*>([\s\S]*?)<\/p>|<small\b[^>]*>([\s\S]*?)<\/small>/gi)].map(m=>decode(m[1]??m[2]??''));
 const gallery=[...section.matchAll(/<figcaption><strong>([\s\S]*?)<\/strong><small>([\s\S]*?)<\/small><\/figcaption>/gi)].map(m=>({title:decode(m[1]),description:decode(m[2])}));
 const rp=html.match(/<section data-tab="Lore"><h2>Les formes de la relique<\/h2>([\s\S]*?)<\/section>/i)?.[1]||'';
 const roleplay=[...rp.matchAll(/<label>([^<]+)<input[^>]*value="([^"]*)"[^>]*>/gi)].map(m=>[decode(m[1]),decode(m[2])]);
-const roleplayNotes=[...rp.matchAll(/<p\b[^>]*>([\s\S]*?)<\/p>|<small\b[^>]*>([\s\S]*?)<\/small>/gi)].map(m=>decode(m[1]||m[2])).filter(Boolean);
+const roleplayNotes=[...rp.matchAll(/<p\b[^>]*>([\s\S]*?)<\/p>|<small\b[^>]*>([\s\S]*?)<\/small>/gi)].map(m=>decode(m[1]??m[2]??'')).filter(Boolean);
 const references=[...article.matchAll(/<a href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/gi)].map(m=>({url:m[1],label:decode(m[2])}));
 if(chapters.length<11||facts.length!==8||chapters.some(c=>!c.title||!c.paragraphs.length))throw Error('Incomplete original biography: '+chapters.length+' chapters, '+facts.length+' facts');
 fs.writeFileSync('v9/src/legacy-biography.json',JSON.stringify({chapters,facts,quote,relicText,gallery,roleplay,roleplayNotes,references},null,2));
