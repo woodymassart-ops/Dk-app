@@ -1,9 +1,9 @@
-name: Ebon Blade V6 — Android and Windows
+name: Ebon Blade V7 — Android and Windows
 on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['EbonBladeCompanion_V2_GitHub.zip', '.github/workflows/android.yml', 'v3/**', 'v4/**', 'v5/**', 'v6/**']
+    paths: ['EbonBladeCompanion_V2_GitHub.zip', '.github/workflows/android.yml', 'v3/**', 'v4/**', 'v5/**', 'v6/**', 'v7/**']
 permissions:
   contents: read
 jobs:
@@ -31,10 +31,12 @@ jobs:
       - run: node v4/smoke.cjs
       - run: node v5/smoke.cjs
       - run: node v6/smoke.cjs
+      - run: node v7/apply.cjs
+      - run: node v7/smoke.cjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: EbonBladeCompanion-V6-Screenshots
+          name: EbonBladeCompanion-V7-Screenshots
           path: screenshots/
           if-no-files-found: warn
   android:
@@ -52,6 +54,7 @@ jobs:
       - run: node v4/apply.cjs
       - run: node v5/apply.cjs
       - run: node v6/apply.cjs
+      - run: node v7/apply.cjs
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -71,7 +74,7 @@ jobs:
         working-directory: project/EbonBladeCompanionV2
       - uses: actions/upload-artifact@v4
         with:
-          name: EbonBladeCompanion-V6-Android
+          name: EbonBladeCompanion-V7-Android
           path: project/EbonBladeCompanionV2/android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
   windows:
@@ -88,6 +91,7 @@ jobs:
       - run: node v4/apply.cjs
       - run: node v5/apply.cjs
       - run: node v6/apply.cjs
+      - run: node v7/apply.cjs
       - run: npm install --no-audit --no-fund
         working-directory: project/EbonBladeCompanionV2
       - run: npm test
@@ -96,6 +100,6 @@ jobs:
         working-directory: project/EbonBladeCompanionV2
       - uses: actions/upload-artifact@v4
         with:
-          name: EbonBladeCompanion-V6-Windows
+          name: EbonBladeCompanion-V7-Windows
           path: project/EbonBladeCompanionV2/dist/*.exe
           if-no-files-found: error
