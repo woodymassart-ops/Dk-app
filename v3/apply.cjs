@@ -5,8 +5,8 @@ function edit(file,fn){const p=path.join(root,file);const s=fs.readFileSync(p,'u
 function replace(s,a,b){if(!s.includes(a))throw Error('Missing patch anchor: '+a.slice(0,100));return s.replace(a,b)}
 for(const f of ['v3.css','v3.js'])fs.copyFileSync(path.join(__dirname,f),path.join(src,f));
 edit('src/index.html',s=>{
- s=replace(s,'<style>','<link rel="stylesheet" href="v3.css"><script>try{window.__ebonBoot=JSON.parse(localStorage.getItem("dk-sheet-v1")||"{}")}catch{window.__ebonBoot={}}</script><style>');
- s=replace(s,'<script src="v2.js"></script>','<script src="v2.js"></script><script src="v3.js"></script>');
+ s=replace(s,'<style>','<link rel="stylesheet" href="v3.css"><script>try{window.__ebonBoot=JSON.parse(localStorage.getItem("dk-sheet-v1")||"{}")}catch{window.__ebonBoot={}};(()=>{const original=window.confirm;window.confirm=function(message){if(!window.__ebonReady&&String(message).includes("À 0 PV, repos long normalement impossible")){return !window.__ebonBoot?.spec}return original.call(window,message)}})()</script><style>');
+ s=replace(s,'<script src="v2.js"></script>','<script src="v2.js"></script><script src="v3.js"></script><script>window.__ebonReady=true</script>');
  return s;
 });
 edit('src/v2.js',s=>{
