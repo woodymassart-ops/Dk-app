@@ -1,0 +1,103 @@
+name: Runeforged V9
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['v9/**', '.github/workflows/v9.yml', 'Mordrim_Lore_8_chapitres.zip', 'Mordrim_Lore_Runeforged.zip']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          npm install --no-audit --no-fund
+          npm test
+          npm run build
+        working-directory: v9
+      - run: npm install --no-save playwright --no-audit --no-fund
+        working-directory: v9
+      - run: npx playwright install --with-deps chromium
+        working-directory: v9
+      - run: node smoke.cjs
+        working-directory: v9
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Runeforged-V9-Screenshots
+          path: v9/screenshots/
+  package:
+    needs: verify
+    strategy:
+      matrix:
+        include:
+          - os: ubuntu-latest
+            platform: Android
+          - os: windows-latest
+            platform: Windows
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Extract art if available
+        shell: bash
+        run: |
+          mkdir -p v9/public/lore
+          for archive in Mordrim_Lore_Runeforged.zip Mordrim_Lore_8_chapitres.zip; do
+            if [ -f "$archive" ]; then
+              unzip -jo "$archive" '*.webp' -d v9/public/lore
+              break
+            fi
+          done
+      - run: npm install --no-audit --no-fund && npm run build
+        working-directory: v9
+      - name: Prepare native wrapper
+        shell: bash
+        run: |
+          unzip -q EbonBladeCompanion_V2_GitHub.zip -d project
+          node v9/package.cjs
+      - uses: actions/setup-java@v4
+        if: matrix.platform == 'Android'
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: android-actions/setup-android@v3
+        if: matrix.platform == 'Android'
+        with:
+          packages: 'platform-tools platforms;android-35 build-tools;35.0.0'
+      - name: Android
+        if: matrix.platform == 'Android'
+        env:
+          ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
+        run: |
+          npm install --no-audit --no-fund
+          npm install --no-save @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7
+          npx cap add android
+          npx cap sync android
+          cd android
+          bash gradlew assembleDebug
+        working-directory: project/EbonBladeCompanionV2
+      - name: Windows
+        if: matrix.platform == 'Windows'
+        run: |
+          npm install --no-audit --no-fund
+          npm run dist
+        working-directory: project/EbonBladeCompanionV2
+      - uses: actions/upload-artifact@v4
+        if: matrix.platform == 'Android'
+        with:
+          name: Runeforged-V9-Android
+          path: project/EbonBladeCompanionV2/android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: matrix.platform == 'Windows'
+        with:
+          name: Runeforged-V9-Windows
+          path: project/EbonBladeCompanionV2/dist/*.exe
+          if-no-files-found: error
