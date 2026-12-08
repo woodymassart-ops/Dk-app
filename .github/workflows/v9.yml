@@ -31,6 +31,7 @@ jobs:
           mkdir -p project
           unzip -oq EbonBladeCompanion_V2_GitHub.zip -d project
           node v9/extract-catalog.cjs
+          node v9/extract-biography.cjs
       - run: |
           npm install --no-audit --no-fund
           npm test
@@ -77,6 +78,7 @@ jobs:
           mkdir -p project
           unzip -oq EbonBladeCompanion_V2_GitHub.zip -d project
           node v9/extract-catalog.cjs
+          node v9/extract-biography.cjs
       - run: npm install --no-audit --no-fund && npm run build
         working-directory: v9
       - name: Prepare native wrapper
