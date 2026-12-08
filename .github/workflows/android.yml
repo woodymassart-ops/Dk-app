@@ -1,9 +1,9 @@
-name: Ebon Blade V4 — Android and Windows
+name: Ebon Blade V5 — Android and Windows
 on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['EbonBladeCompanion_V2_GitHub.zip', '.github/workflows/android.yml', 'v3/**', 'v4/**']
+    paths: ['EbonBladeCompanion_V2_GitHub.zip', '.github/workflows/android.yml', 'v3/**', 'v4/**', 'v5/**']
 permissions:
   contents: read
 jobs:
@@ -19,6 +19,7 @@ jobs:
           node-version: '22'
       - run: node v3/apply.cjs
       - run: node v4/apply.cjs
+      - run: node v5/apply.cjs
       - run: npm test
         working-directory: project/EbonBladeCompanionV2
       - run: npm install --no-save playwright --no-audit --no-fund
@@ -27,6 +28,13 @@ jobs:
         working-directory: project/EbonBladeCompanionV2
       - run: node v3/smoke.cjs
       - run: node v4/smoke.cjs
+      - run: node v5/smoke.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: EbonBladeCompanion-V5-Screenshots
+          path: screenshots/*.png
+          if-no-files-found: warn
   android:
     needs: verify
     runs-on: ubuntu-latest
@@ -40,6 +48,7 @@ jobs:
           node-version: '22'
       - run: node v3/apply.cjs
       - run: node v4/apply.cjs
+      - run: node v5/apply.cjs
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -59,7 +68,7 @@ jobs:
         working-directory: project/EbonBladeCompanionV2
       - uses: actions/upload-artifact@v4
         with:
-          name: EbonBladeCompanion-V4-Android
+          name: EbonBladeCompanion-V5-Android
           path: project/EbonBladeCompanionV2/android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
   windows:
@@ -74,6 +83,7 @@ jobs:
           node-version: '22'
       - run: node v3/apply.cjs
       - run: node v4/apply.cjs
+      - run: node v5/apply.cjs
       - run: npm install --no-audit --no-fund
         working-directory: project/EbonBladeCompanionV2
       - run: npm test
@@ -82,6 +92,6 @@ jobs:
         working-directory: project/EbonBladeCompanionV2
       - uses: actions/upload-artifact@v4
         with:
-          name: EbonBladeCompanion-V4-Windows
+          name: EbonBladeCompanion-V5-Windows
           path: project/EbonBladeCompanionV2/dist/*.exe
           if-no-files-found: error
