@@ -1,13 +1,13 @@
-name: Android APK
+name: Ebon Blade V3 — Android and Windows
 on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['EbonBladeCompanion_V2_GitHub.zip', '.github/workflows/android.yml']
+    paths: ['EbonBladeCompanion_V2_GitHub.zip', '.github/workflows/android.yml', 'v3/**']
 permissions:
   contents: read
 jobs:
-  android:
+  verify:
     runs-on: ubuntu-latest
     env:
       ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
@@ -17,6 +17,26 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - run: node v3/apply.cjs
+      - run: npm test
+        working-directory: project/EbonBladeCompanionV2
+      - run: npm install --no-save playwright --no-audit --no-fund
+        working-directory: project/EbonBladeCompanionV2
+      - run: npx playwright install --with-deps chromium
+        working-directory: project/EbonBladeCompanionV2
+      - run: node v3/smoke.cjs
+  android:
+    needs: verify
+    runs-on: ubuntu-latest
+    env:
+      ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - run: unzip -q EbonBladeCompanion_V2_GitHub.zip -d project
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node v3/apply.cjs
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -36,6 +56,28 @@ jobs:
         working-directory: project/EbonBladeCompanionV2
       - uses: actions/upload-artifact@v4
         with:
-          name: EbonBladeCompanion-Android
+          name: EbonBladeCompanion-V3-Android
           path: project/EbonBladeCompanionV2/android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+  windows:
+    needs: verify
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: Expand-Archive -Path EbonBladeCompanion_V2_GitHub.zip -DestinationPath project
+        shell: pwsh
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node v3/apply.cjs
+      - run: npm install --no-audit --no-fund
+        working-directory: project/EbonBladeCompanionV2
+      - run: npm test
+        working-directory: project/EbonBladeCompanionV2
+      - run: npm run dist
+        working-directory: project/EbonBladeCompanionV2
+      - uses: actions/upload-artifact@v4
+        with:
+          name: EbonBladeCompanion-V3-Windows
+          path: project/EbonBladeCompanionV2/dist/*.exe
           if-no-files-found: error
