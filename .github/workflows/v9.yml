@@ -4,6 +4,9 @@ on:
   push:
     branches: [main]
     paths: ['v9/**', '.github/workflows/v9.yml', 'Mordrim_Lore_8_chapitres.zip', 'Mordrim_Lore_Runeforged.zip']
+concurrency:
+  group: runeforged-v10-${{ github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
@@ -44,6 +47,7 @@ jobs:
   package:
     needs: verify
     strategy:
+      fail-fast: false
       matrix:
         include:
           - os: ubuntu-latest
@@ -83,6 +87,8 @@ jobs:
         if: matrix.platform == 'Android'
         with:
           packages: 'platform-tools platforms;android-35 build-tools;35.0.0'
+      - uses: gradle/actions/setup-gradle@v4
+        if: matrix.platform == 'Android'
       - name: Android
         if: matrix.platform == 'Android'
         env:
@@ -93,7 +99,11 @@ jobs:
           npx cap add android
           npx cap sync android
           cd android
-          bash gradlew assembleDebug
+          for attempt in 1 2 3; do
+            if bash gradlew assembleDebug; then exit 0; fi
+            if [ "$attempt" -lt 3 ]; then sleep $((attempt * 45)); fi
+          done
+          exit 1
         working-directory: project/EbonBladeCompanionV2
       - name: Windows
         if: matrix.platform == 'Windows'
