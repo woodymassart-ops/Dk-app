@@ -1,0 +1,38 @@
+(()=>{
+'use strict';
+const E=id=>document.getElementById(id),el=(tag,s,cls)=>{const a=document.createElement(tag);if(s!==undefined)a.textContent=s;if(cls)a.className=cls;return a},btn=(s,fn,cls)=>{const b=el('button',s,cls);b.type='button';b.onclick=fn;return b};
+const v6=window.ebonV6,art=window.ebonArt,main=E('v3Hero').parentNode,oldTab=tab,oldNav=E('tabs'),oldScene=main.querySelector('.v5-scene');
+const names={Personnage:['Le héros','Le trône d’Acherus'],Combat:['Combat','Les terres de guerre'],Grimoire:['Sorts','Liber Mortis'],Inventaire:['Sac','La forge runique'],Repos:['Repos','Le sanctuaire'],Lore:['Lore','Les archives des âmes'],Campagne:['Campagne','Les chemins de Sigil'],Paramètres:['Réglages','Configuration']};
+const primary=['Personnage','Combat','Grimoire','Inventaire'],secondary=['Repos','Lore','Campagne','Paramètres'];
+const icons={Personnage:'M12 3 4 7v7c0 4 5 7 8 8 3-1 8-4 8-8V7ZM12 8v9M8 12h8',Combat:'M4 3l15 15m-4-1 4-4M20 3 5 18m4-1-4-4M3 21l4-4m14 4-4-4',Grimoire:'M3 5h7l2 3 2-3h7v15h-7l-2 2-2-2H3ZM12 8v14',Inventaire:'M5 8h14l2 13H3ZM8 8V5a4 4 0 0 1 8 0v3',Repos:'M18 15a9 9 0 0 1-9-11 9 9 0 1 0 11 11Z',Lore:'M12 2l9 5v10l-9 5-9-5V7ZM12 6v12M8 9l8 6M16 9l-8 6',Campagne:'M3 5l6-3 6 3 6-3v17l-6 3-6-3-6 3ZM9 2v17M15 5v17',Paramètres:'M12 2v4m0 12v4M2 12h4m12 0h4M5 5l3 3m8 8 3 3M5 19l3-3m8-8 3-3M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10',Plus:'M4 6h16M4 12h16M4 18h16'};
+function icon(k){const n=document.createElementNS('http://www.w3.org/2000/svg','svg');n.setAttribute('viewBox','0 0 24 24');n.setAttribute('aria-hidden','true');n.setAttribute('fill','none');n.setAttribute('stroke','currentColor');n.setAttribute('stroke-width','1.5');n.setAttribute('stroke-linecap','round');n.setAttribute('stroke-linejoin','round');const p=document.createElementNS(n.namespaceURI,'path');p.setAttribute('d',icons[k]);n.append(p);return n}
+function navButton(k,action){const b=btn('',action,'v7-navbutton');b.dataset.destination=k;b.append(icon(k),el('span',names[k]?.[0]||'Plus'));return b}
+const nav=el('nav',undefined,'v7-nav');nav.id='v7Nav';nav.setAttribute('aria-label','Navigation principale');const brand=el('div','EBON BLADE','v7-brand');brand.append(el('small','ECHOES OF ACHERUS'));nav.append(brand);for(const k of [...primary,...secondary]){const b=navButton(k,()=>go(k));if(secondary.includes(k))b.classList.add('v7-secondary');nav.append(b)}
+const more=navButton('Plus',()=>{const content=el('div',undefined,'v7-more');for(const k of secondary)content.append(navButton(k,()=>{const d=content.closest('dialog');d?.querySelector('footer button')?.click();go(k)}));void window.ebonModal('Les archives','Choisir une destination.',{content,accept:'Fermer',cancel:null})});more.classList.add('v7-morebutton');nav.append(more);document.body.append(nav);oldNav.classList.add('v7-retired');oldScene.classList.add('v7-retired');
+const header=el('header',undefined,'v7-heading');header.id='v7Heading';const kicker=el('small'),title=el('h1'),index=el('span',undefined,'v7-index');header.append(kicker,title,index);main.prepend(header);
+function go(k,i=0){v6.select(k,i);sync();window.scrollTo(0,0)}
+function sync(){const k=v6.current;if(!names[k])return;document.body.dataset.v7Tab=k;header.style.setProperty('--v7-scene','url("'+art.uri(k)+'")');kicker.textContent='EBON BLADE / '+names[k][0].toUpperCase();title.textContent=names[k][1];index.textContent=String(Object.keys(names).indexOf(k)+1).padStart(2,'0');for(const b of nav.querySelectorAll('button')){const active=b.dataset.destination===k||(b.dataset.destination==='Plus'&&secondary.includes(k));b.setAttribute('aria-current',active?'page':'false')}syncRunes()}
+tab=function(k){oldTab(k);sync()};
+function syncRunes(){const node=E('v5Runes');if(!node)return;let group='channel';for(const c of node.children){if(!c.classList.contains('v5-rune')){group=c.textContent==='Coil'?'coil':'channel';continue}c.innerHTML=art.rune(group,c.classList.contains('off'));c.setAttribute('aria-label',(group==='channel'?'Runique':'Death Coil')+(c.classList.contains('off')?' consommée':' disponible'))}}
+const save0=save;save=function(){save0();syncRunes()};
+const refresh0=refresh;refresh=function(){refresh0();syncRunes()};
+const book=E('v4Book'),prep=E('v2prep'),prepSearch=E('v3PrepSearch'),prepLevel=E('v3PrepLevel');
+const spellTools=el('div',undefined,'v7-spelltools'),prepButton=btn('Préparer / remplacer les sorts',()=>go('Repos',1),'v7-primary'),catalogButton=btn('Consulter le grimoire',()=>go('Grimoire',0));spellTools.append(prepButton);book.prepend(spellTools);
+if(prep){const prepHead=el('div',undefined,'v7-prephead');const prepCount=el('strong');function count(){const c=[...prep.querySelectorAll('input[type=checkbox]')];prepCount.textContent=c.filter(x=>x.checked).length+' sort(s) sélectionné(s) dans cette liste';}prepHead.append(el('h3','Préparation des sorts'),el('p','Sélectionne les sorts souhaités. Les limites et conditions restent celles du moteur de règles.'),prepCount,catalogButton);prep.parentNode.insertBefore(prepHead,prep);prep.addEventListener('change',count);new MutationObserver(count).observe(prep,{childList:true});count();}
+const combat=E('v3Turn');const actions=el('div',undefined,'v7-combatlinks');actions.append(btn('Lancer les dés',()=>go('Combat',1)),btn('Effets actifs',()=>go('Combat',2)),btn('Combattants',()=>go('Combat',3)),btn('Simulation / entraînement',()=>go('Combat',4),'v7-primary'));combat.append(actions);
+const lore=E('v5Chronicle'),chapters=[
+['La Main d’argent','Avant sa chute, Mordrim servait la Lumière comme paladin de la Main d’argent.','Personnage'],
+['La chute d’Andorhal','Son dernier combat en tant que vivant marque la fin de son ancienne existence.','Combat'],
+['Le réveil à Acherus','Ramené à la non-vie, Mordrim découvre la puissance et les chaînes de son nouvel état.','Grimoire'],
+['La libération','À la chapelle de l’Espoir de Lumière, il rompt avec la volonté du roi-liche.','Repos'],
+['La Lame d’ébène','Libre, il combat aux côtés des chevaliers de la mort de la Lame d’ébène.','Combat'],
+['Au-delà du voile','Dans l’Ombreterre, le combat contre le Geôlier ouvre un nouveau chapitre de son histoire.','Lore'],
+['Le gardien des âmes','À la Forge des Âmes, Auréombre incarne les deux voies, la Lumière et l’Ombre.','Inventaire'],
+['Les fragments perdus','À Sigil, la campagne commence au milieu des souvenirs dispersés de Mordrim.','Campagne']];
+const originals=[...lore.querySelectorAll('img')].map(i=>({src:i.src,alt:i.alt}));const originalIndex={0:0,2:2,6:3};
+const collection=el('div',undefined,'v7-chapters');lore.replaceChildren(el('h2','Chroniques de Mordrim'),el('p','Huit chapitres · ouvre un souvenir pour le lire.'),collection);
+function chapterImage(i){const c=chapters[i],im=el('img');const existing=originals[originalIndex[i]];im.src=existing&&!existing.src.startsWith('data:image/svg')?existing.src:art.uri(c[2],i);im.alt='Illustration : '+c[0];im.loading='lazy';return im}
+function readChapter(i){const c=chapters[i],content=el('div',undefined,'v7-reader');content.append(chapterImage(i),el('p',c[1]));const controls=el('div',undefined,'v7-combatlinks');for(const [j,label] of [[i-1,'Chapitre précédent'],[i+1,'Chapitre suivant']])if(chapters[j])controls.append(btn(label,()=>{content.closest('dialog')?.querySelector('footer button')?.click();readChapter(j)}));content.append(controls);void window.ebonModal(c[0],'CHAPITRE '+String(i+1).padStart(2,'0'),{content,accept:'Fermer',cancel:null})}
+chapters.forEach((c,i)=>{const b=btn('',()=>readChapter(i),'v7-chapter');b.append(chapterImage(i),el('small','CHAPITRE '+String(i+1).padStart(2,'0')),el('strong',c[0]),el('span','Lire le souvenir ›'));collection.append(b)});
+window.ebonV7={go,sync,chapters};sync();
+})();
