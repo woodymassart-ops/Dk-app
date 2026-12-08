@@ -1,11 +1,11 @@
-name: Runeforged V10
+name: Runeforged V11
 on:
   workflow_dispatch:
   push:
     branches: [main]
     paths: ['v9/**', '.github/workflows/v9.yml', 'Mordrim_Lore_8_chapitres.zip', 'Mordrim_Lore_Runeforged.zip']
 concurrency:
-  group: runeforged-v10-${{ github.ref }}
+  group: runeforged-v11-${{ github.ref }}
   cancel-in-progress: true
 permissions:
   contents: read
@@ -28,6 +28,9 @@ jobs:
             fi
           done
           for i in 01 02 03 04 05 06 07 08; do test -s "v9/public/lore/chapter-$i.webp" || exit 1; done
+          mkdir -p project
+          unzip -oq EbonBladeCompanion_V2_GitHub.zip -d project
+          node v9/extract-catalog.cjs
       - run: |
           npm install --no-audit --no-fund
           npm test
@@ -42,7 +45,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: Runeforged-V10-Screenshots
+          name: Runeforged-V11-Screenshots
           path: v9/screenshots/
   package:
     needs: verify
@@ -71,12 +74,14 @@ jobs:
             fi
           done
           for i in 01 02 03 04 05 06 07 08; do test -s "v9/public/lore/chapter-$i.webp" || exit 1; done
+          mkdir -p project
+          unzip -oq EbonBladeCompanion_V2_GitHub.zip -d project
+          node v9/extract-catalog.cjs
       - run: npm install --no-audit --no-fund && npm run build
         working-directory: v9
       - name: Prepare native wrapper
         shell: bash
         run: |
-          unzip -q EbonBladeCompanion_V2_GitHub.zip -d project
           node v9/package.cjs
       - uses: actions/setup-java@v4
         if: matrix.platform == 'Android'
@@ -114,12 +119,12 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: matrix.platform == 'Android'
         with:
-          name: Runeforged-V10-Android
+          name: Runeforged-V11-Android
           path: project/EbonBladeCompanionV2/android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
       - uses: actions/upload-artifact@v4
         if: matrix.platform == 'Windows'
         with:
-          name: Runeforged-V10-Windows
+          name: Runeforged-V11-Windows
           path: project/EbonBladeCompanionV2/dist/*.exe
           if-no-files-found: error
