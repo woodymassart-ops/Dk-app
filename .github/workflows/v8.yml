@@ -1,0 +1,114 @@
+name: Ebon Blade V8 — Android and Windows
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['v8/**', '.github/workflows/v8.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    env:
+      ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: unzip -q EbonBladeCompanion_V2_GitHub.zip -d project
+      - run: |
+          node v3/apply.cjs
+          node v4/apply.cjs
+          node v5/apply.cjs
+          node v6/apply.cjs
+          node v7/apply.cjs
+      - run: npm install --no-audit --no-fund
+        working-directory: v8
+      - run: npm test && npm run build
+        working-directory: v8
+      - run: npm install --no-save playwright --no-audit --no-fund
+        working-directory: project/EbonBladeCompanionV2
+      - run: npx playwright install --with-deps chromium
+        working-directory: project/EbonBladeCompanionV2
+      - run: npm test
+        working-directory: project/EbonBladeCompanionV2
+      - run: node v7/smoke.cjs
+      - run: node v8/package.cjs
+      - run: node v8/smoke.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: EbonBladeCompanion-V8-Screenshots
+          path: screenshots/
+  android:
+    needs: verify
+    runs-on: ubuntu-latest
+    env:
+      ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: unzip -q EbonBladeCompanion_V2_GitHub.zip -d project
+      - run: |
+          node v3/apply.cjs
+          node v4/apply.cjs
+          node v5/apply.cjs
+          node v6/apply.cjs
+          node v7/apply.cjs
+      - run: npm install --no-audit --no-fund && npm run build
+        working-directory: v8
+      - run: node v8/package.cjs
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools platforms;android-35 build-tools;35.0.0'
+      - run: |
+          npm install --no-audit --no-fund
+          npm install --no-save @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7
+          node prepare-android.cjs
+          npx cap add android
+          npx cap sync android
+          cd android
+          bash gradlew assembleDebug
+        working-directory: project/EbonBladeCompanionV2
+      - uses: actions/upload-artifact@v4
+        with:
+          name: EbonBladeCompanion-V8-Android
+          path: project/EbonBladeCompanionV2/android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+  windows:
+    needs: verify
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: Expand-Archive -Path EbonBladeCompanion_V2_GitHub.zip -DestinationPath project
+        shell: pwsh
+      - run: |
+          node v3/apply.cjs
+          node v4/apply.cjs
+          node v5/apply.cjs
+          node v6/apply.cjs
+          node v7/apply.cjs
+      - run: npm install --no-audit --no-fund
+        working-directory: v8
+      - run: npm run build
+        working-directory: v8
+      - run: node v8/package.cjs
+      - run: npm install --no-audit --no-fund
+        working-directory: project/EbonBladeCompanionV2
+      - run: npm run dist
+        working-directory: project/EbonBladeCompanionV2
+      - uses: actions/upload-artifact@v4
+        with:
+          name: EbonBladeCompanion-V8-Windows
+          path: project/EbonBladeCompanionV2/dist/*.exe
+          if-no-files-found: error
