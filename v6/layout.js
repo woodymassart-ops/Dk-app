@@ -27,7 +27,7 @@ const shortcuts=el('div',undefined,'v6-shortcuts');shortcuts.id='v6Shortcuts';co
 const icons={Combat:'⚔',Grimoire:'✦',Inventaire:'◆',Repos:'☾',Lore:'◈',Campagne:'✧'};
 for(const [t,i] of Object.entries(icons)){const b=btn('',()=>tab(t));b.className='v6-tile';b.append(el('span',i,'v6-tile-icon'),el('strong',t),el('small',names[t]));shortcuts.append(b)}
 const raceClass=el('p','Mort-vivant · Death Knight','v6-fixed');identity.append(raceClass);
-function setVisible(s,yes){s.classList.toggle('v6-off',!yes)}
+function setVisible(s,yes){s.classList.toggle('v6-off',!yes);s.style.setProperty('display',yes?'block':'none','important');s.hidden=!yes;}
 function render(){const g=groups[current];const i=choices[current]||0;subnav.replaceChildren();subnav.hidden=!g;heading.textContent=g?g[i][0]:'';heading.hidden=!g;
 if(g)g.forEach(([label],j)=>{const b=btn(label,()=>{choices[current]=j;render();desk.scrollIntoView({block:'start'})});b.setAttribute('aria-pressed',String(i===j));subnav.append(b)});
 for(const s of sections){const yes=s.dataset.tab===current&&(!g||Number(s.dataset.v6Group)===i);setVisible(s,yes);}
