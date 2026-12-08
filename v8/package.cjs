@@ -1,5 +1,8 @@
 const fs=require('node:fs'),path=require('node:path');
 const root=path.resolve('project/EbonBladeCompanionV2'),src=path.join(root,'src'),dist=path.resolve('v8/dist');
+// Optional original artwork pack, extracted by the build before packaging.
+const lore=path.resolve('v8/public/lore');
+if(fs.existsSync(lore)){const target=path.join(dist,'lore');fs.mkdirSync(target,{recursive:true});fs.cpSync(lore,target,{recursive:true});}
 const staging=path.join(root,'v8-legacy-staging');
 fs.cpSync(src,staging,{recursive:true});
 fs.cpSync(dist,src,{recursive:true});
