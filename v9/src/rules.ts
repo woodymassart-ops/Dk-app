@@ -32,5 +32,15 @@ export function nextTurn(c:Character):Character{
 export const completeShortRest=(c:Character):Character=>({...c,channel:Math.min(c.channelMax,c.channel+1)});
 export const longRest=(c:Character):Character=>c.death.dead?c:({...clearConcentration(c),hp:c.maxhp,tempHp:0,death:initial().death,slots:[...c.maxSlots],hitDice:c.level,channel:c.channelMax,freeRuneUsed:false,runicPowerReady:false,deathCoilSpent:0,spellSlotSpent:false,action:false,bonus:false,reaction:false,movement:c.speed});
 export function roll(n:number,sides:number,modifier=0,random=Math.random){const dice=Array.from({length:clamp(Math.floor(n),1,100)},()=>1+Math.floor(random()*sides));return{dice,modifier,total:dice.reduce((a,b)=>a+b,0)+modifier}}
+export type RollMode='normal'|'adv'|'dis';
+
+export function rollWithMode(count:number,sides:number,modifier:number,mode:RollMode,random=Math.random){
+  const first=roll(count,sides,modifier,random);
+  if(count!==1||sides!==20||mode==='normal')return first;
+
+  const second=roll(count,sides,modifier,random);
+  const keepSecond=mode==='adv'?second.total>first.total:second.total<first.total;
+  return keepSecond?second:first;
+}
 export const signed=(n:number)=>n>=0?'+'+n:String(n);
 export const spells=[{name:'Bless',level:1,action:'Action',concentration:true,summary:'Bonus de 1d4 aux attaques et sauvegardes des cibles désignées.'},{name:'Command',level:1,action:'Action',concentration:false,summary:'Ordre bref à une cible ; sauvegarde de Sagesse.'},{name:'Shield of Faith',level:1,action:'Bonus',concentration:true,summary:'Bonus de +2 à la CA de la cible.'},{name:'Divine Favor',level:1,action:'Bonus',concentration:false,summary:'Dégâts radiants supplémentaires sur les attaques avec une arme.'}];
