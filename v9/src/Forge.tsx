@@ -4,19 +4,20 @@ import BuildComparison from './BuildComparison';
 import {type Ability,type Character,type Spec} from './rules';
 import {buildsKey,buildSnapshot,parseBuilds,type Build,type SavedBuild} from './buildStorage';
 const labels={Blood:'Sang',Frost:'Givre',Unholy:'Impie'};
-const levels=Array.from({length:15},(_,index)=>index+3);
+const levels=Array.from({length:18},(_,index)=>index+3);
 const paladinProgression=[
   [4,3,0,0,0,0],[5,3,0,0,0,0],[6,4,2,0,0,0],[6,4,2,0,0,0],
   [7,4,3,0,0,0],[7,4,3,0,0,0],[9,4,3,2,0,0],[9,4,3,2,0,0],
   [10,4,3,3,0,0],[10,4,3,3,0,0],[11,4,3,3,1,0],[11,4,3,3,1,0],
   [12,4,3,3,2,0],[12,4,3,3,2,0],[14,4,3,3,3,1],
+  [14,4,3,3,3,1],[15,4,3,3,3,2],[15,4,3,3,3,2],
 ];
 const suggestedSpells=[
   ['Bless','Divine Favor','Cure Wounds','Command','Shield of Faith'],
   ['Aid','Magic Weapon','Lesser Restoration'],
   ['Crusader’s Mantle','Aura of Vitality','Dispel Magic'],
   ['Death Ward','Aura of Life'],
-  ['Banishing Smite'],
+  ['Banishing Smite','Destructive Wave'],
 ];
 const pointCosts = [0,1,2,3,4,5,7,9];
 
@@ -32,7 +33,7 @@ function preset(spec:Spec,level:number,c:Character):Build{
       ancestry:'Humain',background:'Noble (+2 FOR, +1 CHA)',faction:'Alliance',
       fightingStyle:frost?'Two-Weapon Fighting':'Great Weapon Fighting',
       skills:'Paladin : Athlétisme, Intuition. Noble : Histoire, Persuasion. Humain : Perception. Skilled : Intimidation, Investigation, Discrétion. Sauvegardes maîtrisées : SAG, CHA.',
-      feats:'Skilled (Noble) et Tough (Humain).'+(level>=4?' Niveau 4 : '+(frost?'Dual Wielder':'Great Weapon Master')+' (+1 FOR).':'')+(level>=8?' Niveau 8 : +2 FOR.':'')+(level>=12?' Niveau 12 : +2 CHA.':'')+(level>=16?' Niveau 16 : +2 CHA.':''),
+      feats:'Skilled (Noble) et Tough (Humain).'+(level>=4?' Niveau 4 : '+(frost?'Dual Wielder':'Great Weapon Master')+' (+1 FOR).':'')+(level>=8?' Niveau 8 : +2 FOR.':'')+(level>=12?' Niveau 12 : +2 CHA.':'')+(level>=16?' Niveau 16 : +2 CHA.':'')+(level>=19?' Niveau 19 : don épique à choisir avec le MJ.':''),
     },
     abilities:{FOR:level>=8?20:level>=4?18:17,DEX:8,CON:14,INT:8,SAG:10,CHA:16+2*Number(level>=12)+2*Number(level>=16)},
     maxhp:12+(level-1)*8+2*level,
@@ -51,7 +52,7 @@ function load(){
   catch{return {builds:[],invalid:true}}
 }
 export default function Forge({character,locked,onApply}:{character:Character;locked:boolean;onApply:(b:Build)=>void}){
-const [spec,setSpec]=useState<Spec>(character.spec),[level,setLevel]=useState(Math.max(3,Math.min(17,character.level))),[store,setStore]=useState(load),[name,setName]=useState(''),[preview,setPreview]=useState<Build|null>(null);
+const [spec,setSpec]=useState<Spec>(character.spec),[level,setLevel]=useState(Math.max(3,Math.min(20,character.level))),[store,setStore]=useState(load),[name,setName]=useState(''),[preview,setPreview]=useState<Build|null>(null);
 const [error,setError]=useState('');
 const {builds:saved,invalid}=store;
 const [base,setBase]=useState<Record<Ability,number>>({FOR:15,DEX:8,CON:14,INT:8,SAG:10,CHA:15});
@@ -81,7 +82,7 @@ function persist(builds:SavedBuild[]){
     return false;
   }
 }
-return <section className="forge"><small>ᚱ CONFIGURATION DU PERSONNAGE</small><h2>Forge runique</h2><p>Configurations Mordrim du niveau 3 au niveau 17. Les choix de campagne restent modifiables avec le MJ.</p><div className="specs">{(Object.keys(labels) as Spec[]).map(s=><button key={s} aria-pressed={spec===s} onClick={()=>setSpec(s)}>{labels[s]}</button>)}</div><label>Niveau du preset<select value={level} onChange={event=>setLevel(Number(event.target.value))}>{levels.map(n=><option key={n} value={n}>Niveau {n}</option>)}</select></label><p>{labels[spec]} · {b.maxhp} PV max · CA {candidateStats.ac} · Attaque {candidateStats.attack>=0?'+':''}{candidateStats.attack}</p><p>Sorts suggérés : {b.prepared.join(' · ')}</p><button className="primary" onClick={()=>setPreview(b)}>Comparer le preset</button><details><summary>Point Buy</summary>
+return <section className="forge"><small>ᚱ CONFIGURATION DU PERSONNAGE</small><h2>Forge runique</h2><p>Configurations Mordrim du niveau 3 au niveau 20. Les choix de campagne restent modifiables avec le MJ.</p><div className="specs">{(Object.keys(labels) as Spec[]).map(s=><button key={s} aria-pressed={spec===s} onClick={()=>setSpec(s)}>{labels[s]}</button>)}</div><label>Niveau du preset<select value={level} onChange={event=>setLevel(Number(event.target.value))}>{levels.map(n=><option key={n} value={n}>Niveau {n}</option>)}</select></label><p>{labels[spec]} · {b.maxhp} PV max · CA {candidateStats.ac} · Attaque {candidateStats.attack>=0?'+':''}{candidateStats.attack}</p><p>Sorts suggérés : {b.prepared.join(' · ')}</p><button className="primary" onClick={()=>setPreview(b)}>Comparer le preset</button><details><summary>Point Buy</summary>
   <div className="fields">{(Object.keys(base) as Ability[]).map(ability=><label key={ability}>
     {ability}<select value={base[ability]} onChange={event=>setBase({...base,[ability]:Number(event.target.value)})}>
       {pointCosts.map((cost,index)=><option key={index} value={index+8}>{index+8} ({cost} pts)</option>)}

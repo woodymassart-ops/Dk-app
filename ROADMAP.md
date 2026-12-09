@@ -114,3 +114,5 @@ Le numéro affiché dans l’application et celui des packages proviennent du m�
 - Death and Decay propose un jet de dégâts nécrotiques supplémentaires lorsque le joueur confirme qu’une attaque a blessé une cible encore maudite. Le jet reste visible dans l’historique, sans dépenser un deuxième emplacement.
 
 - Préparation Soulforge : la Forge compare les CA et bonus d’attaque d’équipement réellement appliqués. La prévisualisation indique aussi l’évolution du DD et des emplacements maximum avant application.
+
+- La Forge propose désormais les niveaux 18 à 20 dans chacune des trois spécialisations. La progression des emplacements et des sorts préparés suit le tableau Paladin 2024. Le don épique reste à choisir avec le MJ. [Progression du Paladin](https://www.dndbeyond.com/sources/dnd/br-2024/character-classes#Paladin)

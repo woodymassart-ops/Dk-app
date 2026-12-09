@@ -50,9 +50,15 @@ async function verifyForge(page) {
     }
   }
   await forge.getByRole('button',{name:'Givre',exact:true}).click();
-  assert.equal(await forge.getByLabel('Niveau du preset').locator('option').count(),15);
+  assert.equal(await forge.getByLabel('Niveau du preset').locator('option').count(),18);
   await forge.getByLabel('Niveau du preset').selectOption('17');
   assert.match(await forge.getByText(/Sorts sugg/).textContent(),/Banishing Smite/);
+  await forge.getByLabel('Niveau du preset').selectOption('20');
+  assert.match(await forge.getByText(/Sorts sugg/).textContent(),/Destructive Wave/);
+  await forge.getByRole('button',{name:'Comparer le preset'}).click();
+  const cap=page.getByRole('dialog',{name:'',exact:true});
+  assert.match(await cap.innerText(),/4 \/ 3 \/ 3 \/ 3 \/ 2/);
+  await cap.getByRole('button',{name:'Annuler',exact:true}).click();
   await forge.getByLabel('Niveau du preset').selectOption('10');
   await forge.getByRole('button',{name:'Comparer le preset'}).click();
   const dialog = page.getByRole('dialog',{name:'',exact:true});
