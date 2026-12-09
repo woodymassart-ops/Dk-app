@@ -85,3 +85,5 @@ Données adaptées du *System Reference Document 5.2.1* de Wizards of the Coast 
 - Scourge Strike gère le prérequis de touche, les dés par niveau d’emplacement et le critique. Le JS de Constitution détermine si l’empoisonnement est inscrit dans le journal. Le MJ confirme les jets suivants et la fin de l’effet.
 
 - Scourge Strike et Frostscythe alimentent les effets actifs pour dix tours. L’empoisonnement peut être retiré après une sauvegarde réussie. Les notes d’effets manuelles restent conservées après expiration ou repos long.
+
+- La chaîne Android prépare aussi un APK release non débogable et non signé. Pour une distribution directe, le script de signature locale aligne l’APK, vérifie sa signature et compare l’empreinte au certificat de distribution choisi. Le coffre de clés et ses mots de passe restent hors du dépôt et des exécutions publiques. Une mise à jour de l’application historique exige son certificat existant. Les packages d’essai gardent l’identifiant de préversion. [Signature Android](https://developer.android.com/tools/apksigner)

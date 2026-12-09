@@ -126,7 +126,7 @@ jobs:
           node ../../v9/android-version.cjs
           cd android
           for attempt in 1 2 3; do
-            if bash gradlew assembleDebug; then exit 0; fi
+            if bash gradlew assembleDebug assembleRelease; then exit 0; fi
             if [ "$attempt" -lt 3 ]; then sleep $((attempt * 45)); fi
           done
           exit 1
@@ -142,6 +142,26 @@ jobs:
         with:
           name: Runeforged-V12-Preview-Android
           path: project/EbonBladeCompanionV2/android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+      - name: Verify the Android release build
+        if: matrix.platform == 'Android'
+        shell: bash
+        run: |
+          apk=project/EbonBladeCompanionV2/android/app/build/outputs/apk/release/app-release-unsigned.apk
+          tools="$ANDROID_HOME/build-tools/35.0.0"
+          "$tools/aapt" dump badging "$apk" > android-release-manifest.txt
+          grep -q '^package:' android-release-manifest.txt
+          if grep -q '^application-debuggable' android-release-manifest.txt; then
+            echo "The release APK enables debugging"
+            exit 1
+          fi
+      - uses: actions/upload-artifact@v4
+        if: matrix.platform == 'Android'
+        with:
+          name: Runeforged-Android-Unsigned-Release
+          path: |
+            project/EbonBladeCompanionV2/android/app/build/outputs/apk/release/app-release-unsigned.apk
+            android-release-manifest.txt
           if-no-files-found: error
       - uses: actions/upload-artifact@v4
         if: matrix.platform == 'Windows'
