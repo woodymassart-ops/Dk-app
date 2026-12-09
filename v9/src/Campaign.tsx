@@ -1,3 +1,4 @@
+import {androidFiles,shareTextFile} from './androidFiles';
 import React,{useState} from 'react';
 import {type Character} from './rules';
 import {Collection} from './Collections';
@@ -9,6 +10,7 @@ const searchable=(text:string)=>text.normalize('NFD').replace(/\p{Diacritic}/gu,
 export default function Campaign({character,onChange,confirmDelete}:{character:Character;onChange:(patch:Partial<Character>)=>void;confirmDelete:(title:string,run:()=>void)=>void}){
   const [title,setTitle]=useState(''),[text,setText]=useState(''),[query,setQuery]=useState('');
   const [campaignQuery,setCampaignQuery]=useState('');
+  const [exporting,setExporting]=useState(false),[exportMessage,setExportMessage]=useState('');
   const [kind,setKind]=useState(''),[date,setDate]=useState('');
   const [editing,setEditing]=useState<number|null>(null);
   const journal=character.journal;
@@ -43,12 +45,21 @@ export default function Campaign({character,onChange,confirmDelete}:{character:C
     onChange({journal:editing===null?[updated,...journal]:journal.map((entry,i)=>i===editing?updated:entry)});
     clear();
   }
-  function exportJournal(){
+  async function exportJournal(){
+    setExportMessage('');
     const body=journal.map(entry=>'## '+entry.title+' ('+entry.date+(entry.kind?' - '+entry.kind:'')+')\n\n'+entry.text).join('\n\n');
-    const extras=groups.filter(group=>group.entries.length>0).map(group=>'## '+group.label+'\n\n'+group.entries.map(entry=>
+    const extras=groups.filter(group=>group.entries.length>0).map(group=>'## '+(group.section==='campaign-people'?'Personnages':group.label)+'\n\n'+group.entries.map(entry=>
       '- '+entry.name+(entry.detail?' : '+entry.detail:''),
     ).join('\n'));
-    const blob=new Blob(['# Journal de Sigil\n\n'+[body,...extras].filter(Boolean).join('\n\n')],{type:'text/markdown;charset=utf-8'});
+    const markdown='# Journal de Sigil\n\n'+[body,...extras].filter(Boolean).join('\n\n');
+    if(androidFiles){
+      setExporting(true);
+      try{await shareTextFile(markdown,'mordrim-journal.md')}
+      catch{setExportMessage('Le partage du journal n’a pas abouti.')}
+      finally{setExporting(false)}
+      return;
+    }
+    const blob=new Blob([markdown],{type:'text/markdown;charset=utf-8'});
     const url=URL.createObjectURL(blob),link=document.createElement('a');
     link.href=url;
     link.download='mordrim-journal.md';
@@ -77,7 +88,8 @@ export default function Campaign({character,onChange,confirmDelete}:{character:C
         {editing!==null&&<button type="button" onClick={clear}>Annuler</button>}
       </form>
       <label>Rechercher dans le journal<input type="search" value={query} onChange={event=>setQuery(event.target.value)}/></label>
-      <button disabled={journal.length===0} onClick={exportJournal}>Exporter le journal pour le MJ</button>
+      <button disabled={exporting||journal.length===0&&!groups.some(group=>group.entries.length>0)} onClick={()=>void exportJournal()}>Exporter le journal pour le MJ</button>
+      {exportMessage&&<p role="status">{exportMessage}</p>}
       {journal.map((entry,index)=>({entry,index})).filter(({entry})=>
         [entry.title,entry.text,entry.date,entry.kind??''].some(value=>searchable(value).includes(needle)),
       ).map(({entry,index})=><article className="entry" key={index}>

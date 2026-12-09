@@ -201,6 +201,7 @@ async function verifyCampaign(page) {
   await location.getByRole('button',{name:'Ajouter',exact:true}).click();
   await location.getByRole('img',{name:'Porte',exact:true}).evaluate(image=>image.decode());
   const journal=page.locator('section').filter({has:page.getByRole('heading',{name:'Journal de Sigil',exact:true})});
+  assert.ok(await journal.getByRole('button',{name:'Exporter le journal pour le MJ',exact:true}).isEnabled());
   await journal.getByLabel('Titre',{exact:true}).fill('Porte de Sigil');
   await journal.getByLabel('Notes',{exact:true}).fill('Un rendez-vous avec le MJ.');
   await journal.getByRole('button',{name:'Enregistrer',exact:true}).click();

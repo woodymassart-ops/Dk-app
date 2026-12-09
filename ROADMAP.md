@@ -122,3 +122,5 @@ Le numéro affiché dans l’application et celui des packages proviennent du m�
 - Le [run 48368133522](https://github.com/woodymassart-ops/Dk-app/actions/runs/48368133522) produit les deux packages. Comme l’émulateur Google APIs se déconnecte à des étapes variables, la recette du transfert essaie une image Android 14 AOSP sans services Google. Le SDK de compilation Android reste au niveau 35.
 
 - L’arsenal détaille la provenance de la CA, de l’attaque et du DD. Les objets personnalisés peuvent exiger une harmonisation avant d’appliquer leurs bonus. Le test Chromium vérifie la provenance du +2 du bouclier.
+
+- L’export du journal pour le MJ accepte une campagne qui ne contient que des quêtes, PNJ, lieux ou factions. Android utilise son partage de fichiers natif. Le test Chromium vérifie la disponibilité de l’export dès la première entrée de campagne.
