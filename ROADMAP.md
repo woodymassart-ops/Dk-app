@@ -126,3 +126,5 @@ Le numéro affiché dans l’application et celui des packages proviennent du m�
 - L’export du journal pour le MJ accepte une campagne qui ne contient que des quêtes, PNJ, lieux ou factions. Android utilise son partage de fichiers natif. Le test Chromium vérifie la disponibilité de l’export dès la première entrée de campagne.
 
 - Le catalogue hors ligne ajoute treize équipements courants du SRD. Les armures appliquent leur CA et leur règle de Dextérité. Les dés et propriétés des armes ajoutées servent de référence à la table. [Équipement D&D 2024](https://www.dndbeyond.com/sources/dnd/br-2024/equipment/)
+
+- La recette Android garde une installation séparée de l’application historique. Le transfert s’effectue par fichier, avec sauvegarde de secours avant remplacement. L’export de fiche JSON utilise le partage natif sur Android et le téléchargement sur ordinateur.

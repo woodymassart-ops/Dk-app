@@ -1,3 +1,5 @@
+import {androidFiles,shareTextFile} from './androidFiles';
+import {downloadJson} from './portableBackup';
 import {version} from '../package.json';
 import {advanceCombat,initiativeOrder,initiativePosition} from './initiativeOrder';
 import {decayHitBonus,resolveAreaSpell} from './areaSpells';
@@ -121,6 +123,15 @@ useEffect(()=>{
   };
 },[protectedSave,training]);
 
+async function exportCharacter(){
+  const filename='mordrim-'+version+'.json';
+  const data=JSON.stringify(c,null,2);
+  setStorageMessage('');
+  try{
+    if(androidFiles)await shareTextFile(data,filename);
+    else downloadJson(data,filename);
+  }catch{setStorageMessage('Impossible d’exporter la fiche JSON.')}
+}
 async function importCharacter(file:File){
   if(locked||training)return;
   try{
@@ -230,7 +241,7 @@ return <div className={'app '+(c.motion?'':'quiet')} data-spec={c.spec} data-rai
   if(chapter===0&&!utherMissing)setUtherMissing(true);else imageError(event);
 }}/><div className="chapterbody"><small>CHAPITRE {String(chapter+1).padStart(2,'0')} / {chapters.length} · {chapters[chapter][2]}</small><h2>{chapters[chapter][0]}</h2><div className="runes">ᚱ ─── ◇ ─── ᛟ</div><OriginalChapter index={chapter}/><div className="memory-note"><strong>✧ Souvenirs du gardien</strong><span>Les détails encore inconnus sont réservés aux révélations du maître du jeu.</span></div>{chapter===0&&utherMissing&&<p>Illustration du souvenir d’Uther indisponible.</p>}<div className="row chapter-controls"><button disabled={chapter===0} onClick={()=>setChapter(i=>i-1)}>← Précédent</button><button disabled={chapter===7} onClick={()=>setChapter(i=>i+1)}>Suivant →</button></div><div className="filmstrip" aria-label="Galerie des souvenirs">{chapters.map(([t],i)=><button key={t} aria-pressed={i===chapter} aria-label={'Souvenir : '+t} onClick={()=>setChapter(i)}><img src={art(i)} alt="" onError={imageError}/><small>{String(i+1).padStart(2,'0')}</small></button>)}</div></div></article></div><Biography relicName={c.relicName||'Auréombre, le Vœu Éternel'} onRelicName={relicName=>patch({relicName})}/></>}
 {page==='Paramètres'&&<nav className="section-links" aria-label="Rubriques des paramètres"><a href="#settings-preferences">Préférences</a><a href="#settings-transfer">Sauvegardes et transfert</a><a href="#settings-tools">Outils de campagne</a></nav>}
-{page==='Paramètres'&&<><section id="settings-preferences" tabIndex={-1}><h2>Préférences</h2><p className="app-version"><small>Version {version}</small></p>{(['motion','sound','vibration'] as const).map((k,i)=><label className="check" key={k}><input type="checkbox" checked={c[k]} onChange={e=>patch({[k]:e.target.checked})}/>{['Animations','Sons','Vibrations'][i]}</label>)}</section><section id="settings-tools" tabIndex={-1}><h2>Outils de campagne</h2><button disabled={protectedSave||!!training} onClick={toggleTraining}>Démarrer l’entraînement</button><h3>Ressources manuelles</h3><label>Charges runiques maximales<input type="number" min="0" max="12" value={c.channelMax} onChange={e=>{const n=clamp(+e.target.value,0,12);patch({channelMax:n,channel:Math.min(n,c.channel)})}}/></label><div className="fields">{c.maxSlots.map((n,i)=><label key={i}>Emplacements niv. {i+1}<input type="number" min="0" value={n} onChange={e=>{const v=Math.max(0,+e.target.value);patch({maxSlots:c.maxSlots.map((x,j)=>i===j?v:x),slots:c.slots.map((x,j)=>i===j?Math.min(x,v):x)})}}/></label>)}</div><button disabled={!!training} onClick={()=>{const a=document.createElement('a'),u=URL.createObjectURL(new Blob([JSON.stringify(c,null,2)],{type:'application/json'}));a.href=u;a.download='mordrim-'+version+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}}>Exporter la fiche</button><PdfExport character={c} disabled={!!training}/><label>Importer une fiche JSON<input type="file" accept=".json,application/json" disabled={locked||!!training} onChange={event=>{
+{page==='Paramètres'&&<><section id="settings-preferences" tabIndex={-1}><h2>Préférences</h2><p className="app-version"><small>Version {version}</small></p>{(['motion','sound','vibration'] as const).map((k,i)=><label className="check" key={k}><input type="checkbox" checked={c[k]} onChange={e=>patch({[k]:e.target.checked})}/>{['Animations','Sons','Vibrations'][i]}</label>)}</section><section id="settings-tools" tabIndex={-1}><h2>Outils de campagne</h2><button disabled={protectedSave||!!training} onClick={toggleTraining}>Démarrer l’entraînement</button><h3>Ressources manuelles</h3><label>Charges runiques maximales<input type="number" min="0" max="12" value={c.channelMax} onChange={e=>{const n=clamp(+e.target.value,0,12);patch({channelMax:n,channel:Math.min(n,c.channel)})}}/></label><div className="fields">{c.maxSlots.map((n,i)=><label key={i}>Emplacements niv. {i+1}<input type="number" min="0" value={n} onChange={e=>{const v=Math.max(0,+e.target.value);patch({maxSlots:c.maxSlots.map((x,j)=>i===j?v:x),slots:c.slots.map((x,j)=>i===j?Math.min(x,v):x)})}}/></label>)}</div><button disabled={!!training} onClick={()=>void exportCharacter()}>Exporter la fiche</button><PdfExport character={c} disabled={!!training}/><label>Importer une fiche JSON<input type="file" accept=".json,application/json" disabled={locked||!!training} onChange={event=>{
   const file=event.currentTarget.files?.[0];
   event.currentTarget.value='';
   if(file)void importCharacter(file);
