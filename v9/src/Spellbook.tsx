@@ -1,12 +1,14 @@
 import React,{useEffect,useMemo,useRef,useState} from 'react';
 import {spells,type Character} from './rules';
 import {permanentlyPrepared,warcraftSpells} from './warcraftSpells';
+import {resolvedSpells,type SpellTarget} from './targetedSpells';
 import type {SpellCast} from './runicCombat';
 type Original={name:string;level:number;original:(string|number|boolean)[]};
 const roman=['I','II','III','IV','V','VI'];
 const special=new Map(warcraftSpells.map(spell=>[spell.name,spell]));
-export default function Spellbook({character,prepare,cast,mode,original,openSource,favorite}:{character:Character;prepare:(name:string,checked:boolean)=>void;cast:(s:SpellCast,slot:number)=>void;favorite:(name:string)=>void;mode:'cast'|'prepare';original:Original[];openSource:(page:number)=>void}){
+export default function Spellbook({character,prepare,cast,mode,original,openSource,favorite}:{character:Character;prepare:(name:string,checked:boolean)=>void;cast:(s:SpellCast,slot:number,target?:SpellTarget)=>void;favorite:(name:string)=>void;mode:'cast'|'prepare';original:Original[];openSource:(page:number)=>void}){
  const [search,setSearch]=useState(''),[tab,setTab]=useState('all'),[level,setLevel]=useState('all'),[spread,setSpread]=useState(0),[direction,setDirection]=useState('next'),[turning,setTurning]=useState(false),[mobile,setMobile]=useState(()=>matchMedia('(max-width:700px)').matches);
+ const [targets,setTargets]=useState<Record<string,{name:string;saved:boolean|null}>>({});
  const [chosenSlots,setChosenSlots]=useState<Record<string,number>>({});
  const timer=useRef<ReturnType<typeof setTimeout>|null>(null),touch=useRef<number|null>(null);
  useEffect(()=>{const q=matchMedia('(max-width:700px)'),onChange=()=>setMobile(q.matches);q.addEventListener('change',onChange);return()=>q.removeEventListener('change',onChange)},[]);
@@ -40,6 +42,8 @@ export default function Spellbook({character,prepare,cast,mode,original,openSour
    summary:source.name==='Vampiric Blood'?source.summary:'Confirme les conditions de lancement et applique les effets avec le MJ. '+source.summary,
  }:undefined;
  const castable=manual??s.engine;
+ const targeted=resolvedSpells.has(s.name);
+ const choice=targets[s.name]??{name:'',saved:null};
 
  return <article className="book-leaf" key={s.name}><div className="leaf-ornament">◇ ───── ᚱ ───── ◇</div><small>ARCANE {roman[Math.max(0,Math.min(5,s.level-1))]} · {s.level===0?'Mineur':'Niveau '+s.level}</small><h3>{s.name}</h3><button className="spell-favorite" aria-label={'Favori : '+s.name} aria-pressed={starred} onClick={()=>favorite(s.name)}>{starred?'★':'☆'}</button><div className="spell-sigil" aria-hidden="true">{s.engine?.concentration?'✧':special.has(s.name)?'ᚱ':'✦'}</div>{source&&<>
 <p className="spell-meta">{source.school} · {source.action} · {source.range}</p>
@@ -49,6 +53,17 @@ export default function Spellbook({character,prepare,cast,mode,original,openSour
    <label>Emplacement<select value={slot} disabled={slots.length===0} onChange={event=>setChosenSlots({...chosenSlots,[s.name]:Number(event.target.value)})}>
      {(slots.length?slots:[s.level]).map(n=><option key={n} value={n} disabled={!character.slots[n-1]}>Niveau {n} ({character.slots[n-1]??0} disponibles)</option>)}
    </select></label>
-   <button disabled={!prepared(s.name)||character.spellSlotSpent||!(character.slots[slot-1]>0)} onClick={()=>cast(castable,slot)}>{manual&&source?.name!=='Vampiric Blood'?'Consommer et résoudre avec le MJ':'Invoquer le sort'}</button>
+   {targeted&&<>
+     <label>Cible<input value={choice.name} onChange={event=>setTargets({...targets,[s.name]:{...choice,name:event.target.value}})}/></label>
+     <label>Jet de sauvegarde<select value={choice.saved===null?'':String(choice.saved)} onChange={event=>setTargets({
+       ...targets,[s.name]:{...choice,saved:event.target.value===''?null:event.target.value==='true'},
+     })}>
+       <option value="">Résultat du jet</option><option value="true">Réussi</option><option value="false">Raté</option>
+     </select></label>
+   </>}
+   <button disabled={!prepared(s.name)||character.spellSlotSpent||!(character.slots[slot-1]>0)||(targeted&&(!choice.name.trim()||choice.saved===null))}
+     onClick={()=>cast(castable,slot,targeted&&choice.saved!==null?{name:choice.name,saved:choice.saved}:undefined)}>
+       {targeted?'Résoudre sur la cible':manual&&source?.name!=='Vampiric Blood'?'Consommer et résoudre avec le MJ':'Invoquer le sort'}
+   </button>
  </>:<small>{source?.name==='Rune Strike'?'Lancer depuis Arsenal runique en Combat.':'Résolution manuelle selon les règles du MJ.'}</small>)}</div><div className="leaf-number">{index*perPage+i+1}</div></article>})}{!mobile&&display.length===1&&<article className="book-leaf blank-leaf" aria-hidden="true"><span>ᛟ</span><p>Les runes gardent le silence.</p></article>}</div>{turning&&<div className="turn-sheet" aria-hidden="true"><span>ᚱ</span></div>}</div><footer className="book-controls"><button aria-label="Page précédente" disabled={index===0||turning} onClick={()=>flip(index-1)}>❮ Précédent</button><span aria-live="polite">Page {index+1} / {pages}</span><button aria-label="Page suivante" disabled={index>=pages-1||turning} onClick={()=>flip(index+1)}>Suivant ❯</button></footer></section>
 }

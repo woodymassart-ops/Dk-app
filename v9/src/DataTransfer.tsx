@@ -65,7 +65,7 @@ export default function DataTransfer({disabled,confirmRestore}:{disabled:boolean
     {encrypted&&<label>Phrase secrète (12 caractères minimum pour un export)<input type="password" autoComplete="off" disabled={busy||disabled} value={phrase} onChange={event=>setPhrase(event.target.value)}/></label>}
     {encrypted&&!supported&&<p role="status">Le chiffrement est indisponible sur cet appareil.</p>}
     <button disabled={busy||disabled||(encrypted&&(!supported||phrase.length<12))} onClick={()=>void exportCurrent()}>Exporter la sauvegarde portable</button>
-    <label>Restaurer une sauvegarde portable<input disabled={busy||disabled||(encrypted&&(!supported||!phrase))} type="file" accept={encrypted?'.mordrim,application/json':'.json,application/json'} onChange={event=>{
+    <label>Restaurer une sauvegarde portable<input disabled={busy||disabled||(encrypted&&(!supported||!phrase))} type="file" accept={androidFiles?undefined:encrypted?'.mordrim,application/json':'.json,application/json'} onChange={event=>{
       const file=event.currentTarget.files?.[0];
       event.currentTarget.value='';
       if(file)void importFile(file);

@@ -37,6 +37,7 @@ export function parseCharacter(raw:string):Character {
     !Array.isArray(c.concentrationChecks)||!c.concentrationChecks.every(dc=>Number.isInteger(dc)&&dc>=10&&dc<=30)||
     !Array.isArray(c.prepared)||!c.prepared.every(strings)||!Array.isArray(c.favoriteSpells)||!c.favoriteSpells.every(strings)||
     !collections.every(list=>rows(list,entry))||
+    !rows(c.combatLog,row=>finite(row.round)&&strings(row.text))||
     !rows(c.journal,row=>strings(row.title)&&strings(row.text)&&strings(row.date))||
     !rows(c.summons,row=>strings(row.name)&&finite(row.hp)&&finite(row.max)&&finite(row.ac))||
     !rows(c.rolls,row=>strings(row.label)&&Array.isArray(row.dice)&&row.dice.every(finite)&&finite(row.modifier)&&finite(row.total))
