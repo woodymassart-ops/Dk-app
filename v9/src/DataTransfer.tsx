@@ -6,6 +6,8 @@ import {downloadJson,parseBackup,portableBackupFormat,replaceBackup,snapshot} fr
 import {androidFiles,keepAndroidRecovery,recoveryKey,shareAndroidRecovery,shareTextFile} from './androidFiles';
 import {decryptBackup,encryptBackup,encryptedBackupFormat} from './encryptedBackup';
 
+const maxPortableBytes=20_000_000;
+
 export default function DataTransfer({disabled,confirmRestore}:{disabled:boolean;confirmRestore:(description:string,run:()=>Promise<void>)=>void}){
   const [message,setMessage]=useState(''),[phrase,setPhrase]=useState(''),[encrypted,setEncrypted]=useState(true),[busy,setBusy]=useState(false);
   const supported=typeof crypto!=='undefined'&&!!crypto.subtle;
@@ -14,6 +16,7 @@ export default function DataTransfer({disabled,confirmRestore}:{disabled:boolean
     const extension=encrypted?'.mordrim':'.json';
     const raw=JSON.stringify(backup,null,2);
     const data=encrypted?await encryptBackup(raw,passphrase):raw;
+    if(new Blob([data]).size>maxPortableBytes)throw new RangeError('portable-size');
     if(androidFiles){
       if(recovery)await keepAndroidRecovery(data,extension);
       else await shareTextFile(data,filename+extension);
@@ -28,7 +31,7 @@ export default function DataTransfer({disabled,confirmRestore}:{disabled:boolean
     try{
       await exportFile(phrase,'mordrim-sauvegarde');
       setPhrase('');
-    }catch{setMessage('Impossible de produire la sauvegarde.')}
+    }catch(error){setMessage(error instanceof RangeError&&error.message==='portable-size'?'La sauvegarde dépasse la limite de restauration de 20 Mo.':'Impossible de produire la sauvegarde.')}
     finally{setBusy(false)}
   }
 
@@ -37,7 +40,7 @@ export default function DataTransfer({disabled,confirmRestore}:{disabled:boolean
     setBusy(true);
     setMessage('');
     try{
-      if(file.size>20_000_000){
+      if(file.size>maxPortableBytes){
         setMessage('Fichier trop volumineux. La limite d’import est de 20 Mo.');
         return;
       }
