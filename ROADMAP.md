@@ -45,3 +45,11 @@ Le [run 48202375398](https://github.com/woodymassart-ops/Dk-app/actions/runs/482
 - La version active conserve des copies automatiques locales sur Windows et Android. La restauration garde les données précédentes, y compris si elles sont illisibles. Les copies locales restent dans le profil de l’appareil.
 - La première sonde WebView a ouvert le canal DevTools, puis a expiré sur l’évaluation JavaScript. Le smoke donne davantage de temps au moteur, fixe un écran d’émulateur plus léger et récupère les journaux du processus applicatif.
 - La fiche a été affichée sur le téléphone du joueur avec l'APK bêta 2. Le [run 48204378805](https://github.com/woodymassart-ops/Dk-app/actions/runs/48204378805) a confirmé la présence de la fiche dans la WebView. Sa capture système affiche encore l'écran d'ouverture. Le [run 48205574709](https://github.com/woodymassart-ops/Dk-app/actions/runs/48205574709) confirme le chargement du DOM, puis l'attente de trames expire dans l'émulateur. La recette tente la capture directe de la WebView avec une attente pilotée par le processus de test.
+
+### Préversion 12.0.0-beta.3
+- L’arsenal combat met à jour la CA, l’attaque et le DD à partir des objets équipés. Les valeurs de base historiques restent dans la fiche. Le catalogue hors ligne contient une première sélection du SRD. Le sac accepte toujours les objets libres et propose Auréombre avec des bonus réglables par le MJ.
+- La Forge propose Sang, Givre et Impie à chaque niveau de 3 à 17. Les neuf presets historiques sont conservés. Les niveaux supplémentaires reprennent les emplacements et les utilisations du Conduit du Paladin 2024. Les choix de campagne restent à valider avec le MJ.
+- Le grimoire et le repos permettent de dépenser et de restaurer un emplacement à l’unité, dans la limite du maximum.
+- Le sac présente des résumés repliables avec la configuration détaillée à la demande. Les visuels du portrait et du bas de menu ont été renouvelés.
+
+Données adaptées du *System Reference Document 5.2.1* de Wizards of the Coast LLC, disponible sur [D&D Beyond](https://www.dndbeyond.com/srd) sous [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/legalcode). Adaptations françaises, sélection et intégration des effets par le projet. Progression de référence dans le [tableau du Paladin 2024](https://www.dndbeyond.com/sources/dnd/br-2024/character-classes#Paladin).

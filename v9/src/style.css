@@ -58,7 +58,27 @@
 fieldset.fields{border:0;margin:0;padding:0;min-inline-size:0}
 .profile-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:end}.profile-actions>label{flex:1 1 11rem;min-width:0}.profile-actions>button{flex:0 0 auto}
 .training-banner{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px;padding:8px 12px;border:1px solid #9c8560;background:#211e1a}
-.equipment-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);align-items:start;gap:14px}.equipment-layout>img{display:block;width:100%;max-height:430px;object-fit:cover;aspect-ratio:3/4;border:1px solid #516179}.equipment-layout>fieldset{border:0;margin:0;padding:0;min-inline-size:0}@media(max-width:700px){.equipment-layout{grid-template-columns:minmax(0,1fr)}.equipment-layout>img{max-height:200px;aspect-ratio:16/9}}
+.equipment-layout{display:grid;grid-template-columns:minmax(112px,180px) minmax(0,1fr);align-items:center;gap:clamp(12px,2vw,24px)}
+.equipment-layout>img{display:block;width:min(100%,150px);aspect-ratio:2/3;object-fit:contain;object-position:center;justify-self:center;border:1px solid #516179;border-radius:8px;background:#0a131e}
+.equipment-layout>fieldset,.bag-item>fieldset{border:0;margin:0;padding:0;min-inline-size:0}
+.equipment-slot{display:grid;grid-template-columns:minmax(0,1fr) auto;align-content:start;align-items:center;gap:4px 8px;min-width:0;background:#101b28;border:1px solid #4c6275;padding:8px;border-radius:5px}
+.equipment-slot strong,.equipment-slot span{grid-column:1;overflow-wrap:anywhere}
+.equipment-slot strong{color:#d8c29a}
+.equipment-slot button{grid-column:1/-1;justify-self:start;padding-inline:8px}
+.equipment-summary{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 16px}
+.equipment-summary a{color:var(--rune);padding:10px 0}
+#inventory-bag{scroll-margin-top:calc(100px + env(safe-area-inset-top,0px))}
+.equipment-stats{color:#c4d6e2}
+.item-results{list-style:none;padding:0;margin:8px 0}
+.item-results li{border-bottom:1px solid #35485a;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0}
+.item-results small{display:block}
+.bag-item summary{overflow-wrap:anywhere}
+.bag-item>fieldset .fields{margin-top:10px}
+main[data-page="Inventaire"] summary{min-height:44px;align-content:center;cursor:pointer}
+select:focus-visible,summary:focus-visible{outline:2px solid var(--rune);outline-offset:3px}
+.sidefoot img{object-position:center 55%}
+@media(max-width:700px){.equipment-layout{grid-template-columns:minmax(0,1fr)}.equipment-layout>img{width:min(34vw,118px);max-height:160px}.equipment-slot button{grid-column:1;grid-row:auto}}
+
 
 .codex-title{display:none}
 @media(min-width:1000px){

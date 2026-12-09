@@ -1,7 +1,8 @@
 export type Spec='Blood'|'Frost'|'Unholy';
 export type Ability='FOR'|'DEX'|'CON'|'INT'|'SAG'|'CHA';
 import type {Entry} from './Collections';
-export type Item=Entry&{rarity?:string;attuned?:boolean;bonus?:string};
+import type {EquipmentEffects,EquipmentSlot} from './equipment';
+export type Item=Entry&{rarity?:string;attuned?:boolean;bonus?:string;slot?:EquipmentSlot;equippedSlot?:EquipmentSlot;effects?:EquipmentEffects;requiresAttunement?:boolean};
 export type Identity={ancestry:string;background:string;faction:string;fightingStyle:string;skills:string;feats:string};
 export type SessionZero={decisions:string;gear:string;relic:string;roleplay:string;notes:string};
 export type Character={relicName:string;relicAppearance:string;relicFragments:Entry[];relicPowers:Entry[];effects:Entry[];fighters:Entry[];initiativeCursor:number;items:Item[];quests:Entry[];npcs:Entry[];factions:Entry[];places:Entry[];abilitiesCustom:Entry[];name:string;identity:Identity;sessionZero:SessionZero;level:number;spec:Spec;hp:number;maxhp:number;tempHp:number;death:{successes:number;failures:number;stable:boolean;dead:boolean};ac:number;abilities:Record<Ability,number>;weapon:string;round:number;action:boolean;bonus:boolean;reaction:boolean;movement:number;speed:number;slots:number[];maxSlots:number[];prepared:string[];favoriteSpells:string[];concentration:string;concentrationChecks:number[];combatLog:{round:number;text:string}[];vampiricBlood:{slot:number;untilRound:number}|null;hitDice:number;channel:number;channelMax:number;freeRuneUsed:boolean;runicPowerReady:boolean;deathCoilSpent:number;spellSlotSpent:boolean;notes:string;equipment:Record<string,string>;journal:{title:string;text:string;date:string;kind?:string}[];summons:{name:string;hp:number;max:number;ac:number}[];rolls:{label:string;dice:number[];modifier:number;total:number}[];sound:boolean;motion:boolean;vibration:boolean;diceMaterial:string};

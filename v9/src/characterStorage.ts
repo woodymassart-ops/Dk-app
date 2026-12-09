@@ -1,3 +1,4 @@
+import {equipmentSlots} from './equipment';
 import {initial,maxHealth,type Character} from './rules';
 
 export const characterKey='ebon-runeforged-v9';
@@ -22,6 +23,9 @@ export function parseCharacter(raw:string):Character {
   }
 
   const entry=(row:Record<string,unknown>)=>strings(row.name)&&strings(row.detail)&&finite(row.value)&&(row.image===undefined||typeof row.image==='string'&&row.image.startsWith('data:image/jpeg;base64,'));
+  const itemSlot=(value:unknown)=>value===undefined||equipmentSlots.some(slot=>slot===value);
+  const itemEffects=(value:unknown)=>value===undefined||record(value)&&
+    ['armor','attack','dc','baseArmor','dexLimit'].every(key=>value[key]===undefined||finite(value[key]));
   const collections=[c.effects,c.fighters,c.items,c.quests,c.relicFragments,c.relicPowers,c.npcs,c.factions,c.places,c.abilitiesCustom];
   const slots=[c.slots,c.maxSlots];
   if(
@@ -37,6 +41,8 @@ export function parseCharacter(raw:string):Character {
     !Array.isArray(c.concentrationChecks)||!c.concentrationChecks.every(dc=>Number.isInteger(dc)&&dc>=10&&dc<=30)||
     !Array.isArray(c.prepared)||!c.prepared.every(strings)||!Array.isArray(c.favoriteSpells)||!c.favoriteSpells.every(strings)||
     !collections.every(list=>rows(list,entry))||
+    !rows(c.items,row=>itemSlot(row.slot)&&itemSlot(row.equippedSlot)&&itemEffects(row.effects)&&
+      (row.requiresAttunement===undefined||typeof row.requiresAttunement==='boolean'))||
     !rows(c.combatLog,row=>finite(row.round)&&strings(row.text))||
     !rows(c.journal,row=>strings(row.title)&&strings(row.text)&&strings(row.date))||
     !rows(c.summons,row=>strings(row.name)&&finite(row.hp)&&finite(row.max)&&finite(row.ac))||

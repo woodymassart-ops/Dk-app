@@ -1,3 +1,4 @@
+import {equipmentStats} from './equipment';
 import {PDFDocument,StandardFonts,rgb,type PDFFont} from 'pdf-lib';
 import {maxHealth,mod,proficiency,type Character} from './rules';
 import {permanentlyPrepared,warcraftSpells} from './warcraftSpells';
@@ -75,7 +76,7 @@ export async function characterPdf(c:Character){
   line(c.name,30,heading);
   line('Niveau '+c.level+' - '+c.spec,13,bold,muted);
   section('Vitalit\u00e9 et combat',[
-    'PV '+c.hp+' / '+maxHealth(c)+(c.tempHp?' (+'+c.tempHp+' temporaires)':'')+'   |   CA '+c.ac+'   |   Vitesse '+c.speed+' pieds',
+    'PV '+c.hp+' / '+maxHealth(c)+(c.tempHp?' (+'+c.tempHp+' temporaires)':'')+'   |   CA '+equipmentStats(c).ac+'   |   Vitesse '+c.speed+' pieds',
     'Ma\u00eetrise +'+proficiencyBonus+'   |   DD '+(8+proficiencyBonus+mod(c.abilities.CHA))+'   |   Initiative '+mod(c.abilities.DEX),
     ...Object.entries(c.abilities).map(([name,value])=>name+' '+value+' ('+(mod(value)>=0?'+':'')+mod(value)+')'),
   ]);
