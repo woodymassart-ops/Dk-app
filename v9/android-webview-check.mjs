@@ -92,10 +92,12 @@ try{
     })()`);
     await until("document.querySelector('#settings-transfer input[type=file]:enabled') !== null",'enabled Android file input');
     console.log('Android transfer file input enabled.');
-    const document=await send('DOM.getDocument',{depth:0});
-    const input=await send('DOM.querySelector',{nodeId:document.root.nodeId,selector:'#settings-transfer input[type=file]'});
-    if(!input.nodeId)throw Error('Android file input not found');
-    await send('DOM.setFileInputFiles',{nodeId:input.nodeId,files:[fixture]},15000);
+    const input=await send('Runtime.evaluate',{
+      expression:"document.querySelector('#settings-transfer input[type=file]:enabled')",
+      objectGroup:'mordrim-transfer',
+    },15000);
+    if(!input.result.objectId)throw Error('Android file input not found');
+    await send('DOM.setFileInputFiles',{objectId:input.result.objectId,files:[fixture]},15000);
     const preview=await until(`(() => {
       const dialog=document.querySelector('[data-app-dialog]');
       if(dialog?.textContent.includes('Mordrim - test Windows'))return {ready:true};
