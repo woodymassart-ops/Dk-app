@@ -14,7 +14,7 @@ export function parseCharacter(raw:string):Character {
   }
 
   const defaults=initial();
-  const c={...defaults,...data};
+  const c={...defaults,freeRuneUsed:true,...data};
   for(const key of Object.keys(defaults) as (keyof Character)[]){
     if(typeof c[key]!==typeof defaults[key]||(typeof defaults[key]==='number'&&!finite(c[key]))){
       throw new Error('Champ invalide : '+key);

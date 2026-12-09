@@ -54,3 +54,7 @@
 
 /* Private rules library */
 .library-controls{display:flex;flex-wrap:wrap;gap:8px;align-items:end;margin:12px 0}.library-controls label{width:90px}.library-controls span{align-self:center}.library-page{width:100%;min-width:0;overflow:auto;background:#050a10;padding:8px;min-height:120px}.library-page canvas{display:block;max-width:none;margin:auto}.library-links button{min-height:44px}.library input[type=file]{font-size:13px;max-width:100%}.library p{overflow-wrap:anywhere}@media(max-width:600px){.library-controls{gap:5px}.library-controls button{padding:7px 10px}.library-controls label{width:65px}.library-links button{flex:1 1 42%;font-size:12px}}
+
+fieldset.fields{border:0;margin:0;padding:0;min-inline-size:0}
+.profile-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:end}.profile-actions>label{flex:1 1 11rem;min-width:0}.profile-actions>button{flex:0 0 auto}
+.training-banner{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px;padding:8px 12px;border:1px solid #9c8560;background:#211e1a}

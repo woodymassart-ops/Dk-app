@@ -2,7 +2,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const CHARACTER = 'ebon-runeforged-v9';
-const KEYS = ['dk-sheet-v1', 'mordrim-builds', 'ebon-v4-vault', CHARACTER, 'mordrim-builds-v1', 'mordrim-rail'];
+const KEYS = ['dk-sheet-v1', 'mordrim-builds', 'ebon-v4-vault', CHARACTER, 'mordrim-builds-v1', 'mordrim-profiles-v1', 'mordrim-rail'];
 const BACKUP_PREFIXES = [CHARACTER + '-backup-', CHARACTER + '-legacy-'];
 
 function allowsKey(key) {

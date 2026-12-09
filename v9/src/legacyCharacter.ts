@@ -39,7 +39,7 @@ export function readCharacterImport(raw:string):{character:Character;legacy:bool
     ...c,level,maxSlots,name:source.name,spec:source.spec,
     hp:legacyNumber(source.hp),maxhp:legacyNumber(source.maxhp),ac:legacyNumber(source.ac),
     speed:legacyNumber(source.speed),movement:0,hitDice:0,
-    channel:legacyNumber(source.channel),channelMax:level>=11?3:2,
+    freeRuneUsed:source.freeRune!==false,channel:legacyNumber(source.channel),channelMax:level>=11?3:2,
     slots:maxSlots.map((count,i)=>count-Array.from({length:count},(_,j)=>Boolean(spent[i+'-'+j])).filter(Boolean).length),
     abilities:Object.fromEntries(Object.keys(c.abilities).map(key=>[key,legacyNumber(source[key])])),
     weapon:source.weapon,prepared:source.prepared,notes:source.notes,
