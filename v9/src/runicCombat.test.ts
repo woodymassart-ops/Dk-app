@@ -1,6 +1,6 @@
 import {expect,test} from 'vitest';
-import {clearConcentration,health,initial,longRest,maxHealth,nextTurn} from './rules';
-import {deathCoil,deathCoilPool,runeStrike,spendSpell} from './runicCombat';
+import {clearConcentration,completeShortRest,health,initial,longRest,maxHealth,nextTurn} from './rules';
+import {deathCoil,deathCoilPool,runeStrike,runicPower,spendSpell} from './runicCombat';
 
 test('free Rune Strike spends one bonus action and refreshes on long rest',()=>{
   const base=initial();
@@ -70,4 +70,15 @@ test('Vampiric Blood raises the cap without healing, uses slot-sized healing dic
   expect(clearConcentration(healed)).toMatchObject({hp:34,concentration:'',vampiricBlood:null});
   const expired=Array.from({length:10}).reduce<ReturnType<typeof initial>>(current=>nextTurn(current),healed);
   expect(expired).toMatchObject({hp:34,vampiricBlood:null});
+});
+
+test('Runic Power spends a distinct use and Blood recovers confirmed damage only',()=>{
+  const base={...initial(),hp:14};
+  const strike=runeStrike(base,{slot:0,celestial:false,critical:false},()=>0);
+  expect(runicPower(strike,3)).toBe(strike);
+  const powered=runicPower(strike,2);
+  expect(powered).toMatchObject({hp:16,channel:1,runicPowerReady:false});
+  expect(runicPower(powered,2)).toBe(powered);
+  expect(completeShortRest(powered).channel).toBe(2);
+  expect(completeShortRest(base).channel).toBe(2);
 });

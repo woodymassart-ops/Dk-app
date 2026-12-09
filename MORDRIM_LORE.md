@@ -18,3 +18,4 @@ Lame symbolisant coexistence Lumière/Ombre. Forme deux lames en Givre, deux mai
 Mordrim ne reçoit pas les soins des autres membres du groupe (convention RP). Ne pas confondre avec une interdiction universelle de tous les soins ; distinguer soins personnels, repos, exceptions MJ. Les révélations manquantes à Sigil restent réservées au MJ. L'archive originale prime sur le texte condensé. 
 ## Assets
 Mordrim_Lore_8_chapitres.zip : images de chapitres. Vérifier les fichiers réellement présents, notamment le souvenir d'Uther ; ne pas masquer silencieusement une image manquante. Export texte complet pour MJ/Discord et illustrations existantes à préserver.
+- `v9/public/lore/uther.webp` : illustration originale de la scène de mentorat, ajoutée avec l'accord du joueur. Elle illustre un souvenir avant la mort des deux personnages. Les huit images historiques restent dans le Codex et sa galerie.

@@ -13,6 +13,7 @@ export function runeStrike(
     ...character,
     bonus:true,
     freeRuneUsed:character.freeRuneUsed||slot===0,
+    runicPowerReady:true,
     spellSlotSpent:character.spellSlotSpent||slot>0,
     slots:character.slots.map((value,index)=>index+1===slot?value-1:value),
     rolls:[{label:'Rune Strike',...result},...character.rolls].slice(0,50),
@@ -54,10 +55,24 @@ export function spendSpell(character:Character,spell:SpellCast,slot:number):Char
   return {
     ...current,
     spellSlotSpent:true,
+    runicPowerReady:false,
     slots:character.slots.map((value,index)=>index+1===slot?value-1:value),
     action:character.action||!bonus,
     bonus:character.bonus||bonus,
     concentration:spell.concentration?spell.name:character.concentration,
     vampiricBlood:spell.name==='Vampiric Blood'?{slot,untilRound:character.round+10}:current.vampiricBlood,
   };
+}
+
+export function runicPower(character:Character,damage:number,random=Math.random):Character{
+  if(character.level<3||!character.runicPowerReady||character.rolls[0]?.label!=='Rune Strike'||character.channel<1)return character;
+  const next={...character,channel:character.channel-1,runicPowerReady:false};
+  if(character.spec==='Blood'){
+    if(!Number.isFinite(damage)||damage<0||damage>(character.rolls[0]?.total??0))return character;
+    return health(next,damage,random);
+  }
+  if(character.spec==='Frost'){
+    return {...next,rolls:[{label:'Runic Power / Dégâts de froid',...roll(2,6,0,random)},...next.rolls].slice(0,50)};
+  }
+  return {...next,effects:[...next.effects,{name:'Runic Power / Malédiction',value:2,detail:'La cible retranche 1d6 à sa prochaine sauvegarde avant la fin de ton prochain tour. Termine l’effet après ce jet.'}]};
 }
