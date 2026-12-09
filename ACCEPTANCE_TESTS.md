@@ -19,3 +19,5 @@ CI doit réussir pour le commit livré, avec APK et EXE générés. Installer et
 - Windows natif : exporter la fiche chiffrée, modifier le nom, rejeter une mauvaise phrase, restaurer avec la bonne phrase, vérifier la copie de secours et la sauvegarde native à la fermeture.
 
 - Tablette tactile émulée : vérifier le menu compact en portrait (820 × 1 180), le menu latéral en paysage et les raccourcis Campagne/Sauvegardes avec le focus, le feuilletage du Grimoire et l’accès au Sanctuaire. La recette sur appareil reste distincte.
+
+- Recette croisée Android émulé : restaurer le fichier Windows synthétique produit par Electron, confirmer le nom de la fiche et vérifier la copie Android interne. Le sélecteur système et le partage sur téléphone restent à valider sur appareil physique.

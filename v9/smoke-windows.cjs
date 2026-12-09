@@ -58,6 +58,8 @@ async function verifyPortableBackup(app,window,profile){
   const buffer=await waitForFile(path.join(profile,names[0]));
   assert.equal(buffer.includes(Buffer.from('Mordrim - test Windows')),false);
   const file={name:names[0],mimeType:'application/json',buffer};
+  await fs.mkdir('transfer-recette',{recursive:true});
+  await fs.writeFile('transfer-recette/windows.mordrim',buffer);
 
   await window.locator('.sidebar').getByRole('button',{name:'Personnage',exact:true}).click();
   await window.getByRole('textbox',{name:'Nom',exact:true}).fill('Mordrim - avant restauration');

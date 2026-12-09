@@ -1,4 +1,4 @@
-import {writeFile} from 'node:fs/promises';
+import {readFile,writeFile} from 'node:fs/promises';
 import {setTimeout as delay} from 'node:timers/promises';
 
 const end=Date.now()+90_000;
@@ -51,6 +51,54 @@ try{
     }finally{controller.abort();calls.delete(id)}
 
   }
+  async function evaluate(expression){
+    const reply=await send('Runtime.evaluate',{returnByValue:true,expression});
+    if(reply.exceptionDetails)throw Error(reply.exceptionDetails.exception?.description??reply.exceptionDetails.text);
+    return reply.result.value;
+  }
+  async function until(expression,label){
+    for(let attempt=0;attempt<25;attempt++){
+      try{
+        const result=await evaluate(expression);
+        if(result)return result;
+      }catch(error){
+        if(socket.readyState!==WebSocket.OPEN)throw error;
+        if(!/context was destroyed|Cannot find context|timed out/.test(String(error)))throw error;
+      }
+      await delay(400);
+    }
+    throw Error('Timed out waiting for '+label);
+  }
+  async function verifyWindowsTransfer(){
+    const backup=await readFile('v9/transfer-recette/windows.mordrim','utf8');
+    const opened=await evaluate(`(() => {
+      if(window.Capacitor?.getPlatform()!=='android')throw Error('Native Android plugins are unavailable');
+      const settings=document.querySelector('.hud button[aria-label="Paramètres"]');
+      if(!settings)return false;
+      settings.click();
+      return true;
+    })()`);
+    if(!opened)throw Error('Unable to open Android settings');
+    await until("document.querySelector('#settings-transfer input[type=password]') !== null",'Android transfer settings');
+    await evaluate(`(() => {
+      const phrase=document.querySelector('#settings-transfer input[type=password]');
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(phrase,'phrase temporaire de recette Windows');
+      phrase.dispatchEvent(new Event('input',{bubbles:true}));
+    })()`);
+    await until("document.querySelector('#settings-transfer input[type=file]:enabled') !== null",'enabled Android file input');
+    await evaluate(`(() => {
+      const input=document.querySelector('#settings-transfer input[type=file]');
+      const data=new DataTransfer();
+      data.items.add(new File([${JSON.stringify(backup)}],'windows.mordrim',{type:'application/json'}));
+      input.files=data.files;
+      input.dispatchEvent(new Event('change',{bubbles:true}));
+    })()`);
+    await until("document.querySelector('[data-app-dialog]')?.textContent.includes('Mordrim - test Windows')",'Windows backup preview on Android');
+    await evaluate(`[...document.querySelectorAll('[data-app-dialog] button')].find(button=>button.textContent==='Confirmer').click()`);
+    await until(`document.querySelector('.hero h2')?.textContent==='Mordrim - test Windows'
+      && /^mordrim-avant-restauration-\\d+\\.mordrim$/.test(localStorage.getItem('mordrim-recovery-file')??'')`,'restored Windows character and Android recovery file');
+    console.log('Android restored the encrypted Windows fixture and created its internal recovery file.');
+  }
   await send('Runtime.enable');
   await send('Log.enable');
   let state,reloaded=false,probeError;
@@ -73,6 +121,7 @@ try{
     }
     if(state?.hero==='Mordrim'&&state.navigation?.includes('Personnage')){
       console.log('Android WebView rendered the default character and mobile navigation.');
+      await verifyWindowsTransfer();
       try{
         const screenshot=await send('Page.captureScreenshot',{format:'png',fromSurface:true,captureBeyondViewport:false},8000);
         const png=Buffer.from(screenshot.data,'base64');

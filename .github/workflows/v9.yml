@@ -199,6 +199,12 @@ jobs:
           npm install --no-save playwright --no-audit --no-fund
           node smoke-windows.cjs
       - uses: actions/upload-artifact@v4
+        if: matrix.platform == 'Windows'
+        with:
+          name: Mordrim-Synthetic-Windows-Transfer
+          path: v9/transfer-recette/windows.mordrim
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
         if: always() && matrix.platform == 'Windows'
         with:
           name: Runeforged-Windows-Native-Screenshots
@@ -217,6 +223,10 @@ jobs:
         with:
           name: Runeforged-V12-Preview-Android
           path: project/EbonBladeCompanionV2/android/app/build/outputs/apk/debug
+      - uses: actions/download-artifact@v4
+        with:
+          name: Mordrim-Synthetic-Windows-Transfer
+          path: v9/transfer-recette
       - name: Enable the Android test emulator
         run: sudo chown "$(id -u):$(id -g)" /dev/kvm
       - name: Smoke Android on the packaged APK
