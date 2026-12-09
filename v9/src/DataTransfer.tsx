@@ -1,9 +1,12 @@
+import {characterKey,parseCharacter} from './characterStorage';
+import {profileKey,parseProfiles} from './profileStorage';
+import {buildsKey,parseBuilds} from './buildStorage';
 import React,{useState} from 'react';
 import {downloadJson,parseBackup,replaceBackup,snapshot} from './portableBackup';
 import {androidFiles,keepAndroidRecovery,recoveryKey,shareAndroidRecovery,shareTextFile} from './androidFiles';
 import {decryptBackup,encryptBackup} from './encryptedBackup';
 
-export default function DataTransfer({disabled,confirmRestore}:{disabled:boolean;confirmRestore:(run:()=>Promise<void>)=>void}){
+export default function DataTransfer({disabled,confirmRestore}:{disabled:boolean;confirmRestore:(description:string,run:()=>Promise<void>)=>void}){
   const [message,setMessage]=useState(''),[phrase,setPhrase]=useState(''),[encrypted,setEncrypted]=useState(true),[busy,setBusy]=useState(false);
   const supported=typeof crypto!=='undefined'&&!!crypto.subtle;
   async function exportFile(passphrase:string,filename:string,recovery=false){
@@ -37,7 +40,16 @@ export default function DataTransfer({disabled,confirmRestore}:{disabled:boolean
       if(file.size>20_000_000)throw new Error();
       const raw=await file.text();
       const contents=parseBackup(encrypted?await decryptBackup(raw,passphrase):raw);
-      confirmRestore(()=>restoreContents(contents,passphrase));
+      const incoming=parseCharacter(contents[characterKey]);
+      const profiles=contents[profileKey]?parseProfiles(contents[profileKey]).profiles.length:1;
+      const builds=contents[buildsKey]?parseBuilds(contents[buildsKey]).length:0;
+      const current=snapshot(localStorage).values[characterKey];
+      let localName='fiche locale';
+      if(current){
+        try{localName=parseCharacter(current).name||localName}catch{}
+      }
+      const description='Fiche actuelle : '+localName+'. Fiche du fichier : '+incoming.name+' (niveau '+incoming.level+'). '+profiles+' profil(s) et '+builds+' build(s) dans le fichier.';
+      confirmRestore(description,()=>restoreContents(contents,passphrase));
     }catch{setMessage('Fichier invalide ou phrase secrète incorrecte.')}
     finally{setBusy(false)}
   }

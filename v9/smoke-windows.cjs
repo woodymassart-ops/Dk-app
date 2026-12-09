@@ -70,7 +70,7 @@ async function verifyPortableBackup(app,window,profile){
 
   await phrase.fill(secret);
   await input.setInputFiles(file);
-  await window.getByRole('heading',{name:'Restaurer la sauvegarde portable',exact:true}).waitFor();
+  await window.getByRole('dialog',{name:'Restaurer la sauvegarde portable'}).getByText(/avant restauration.*test Windows/).waitFor();
   await window.getByRole('button',{name:'Confirmer',exact:true}).click();
   await waitForFile(path.join(profile,names[1]));
   await window.locator('.hero').getByRole('heading',{name:'Mordrim - test Windows',exact:true}).waitFor();
