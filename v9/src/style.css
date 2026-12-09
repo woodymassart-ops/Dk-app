@@ -98,3 +98,17 @@ select:focus-visible,summary:focus-visible{outline:2px solid var(--rune);outline
 }
 .spell-favorite{min-width:44px;color:#edcc83}.leaf-actions>label:not(.check){min-width:0}.leaf-actions select{max-width:100%}
 .campaign-image{display:block;width:min(100%,400px);max-height:270px;object-fit:contain;object-position:left;border-radius:4px}
+
+.spell-slots{margin:0 0 16px}
+.spell-slots summary,.rest-overview summary{min-height:44px;align-content:center;cursor:pointer}
+.spell-slots .stats{margin-block:12px}
+.spell-slots .stats button{min-width:44px}
+.rest-resources{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(126px,100%),1fr));gap:10px;margin-bottom:0}
+.rest-resources div{border:1px solid #53697d;border-radius:6px;padding:10px 12px;background:#0d1826}
+.rest-resources dt{color:#c4d6e2}
+.rest-resources dd{font:1.55rem Georgia,serif;color:#e4cda2;margin:4px 0 0}
+.rest-options section,.rest-options>section{min-width:0}
+.rest-prepare{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(212px,100%),1fr));gap:8px;list-style:none;padding:0}
+.rest-prepare li{display:flex;align-items:center;justify-content:space-between;gap:6px;border-bottom:1px solid #3c5163;padding:3px 4px;min-height:44px}
+.rest-prepare label{min-width:0;overflow-wrap:anywhere}
+.rest-prepare small{white-space:nowrap}

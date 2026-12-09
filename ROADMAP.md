@@ -53,3 +53,8 @@ Le [run 48202375398](https://github.com/woodymassart-ops/Dk-app/actions/runs/482
 - Le sac présente des résumés repliables avec la configuration détaillée à la demande. Les visuels du portrait et du bas de menu ont été renouvelés.
 
 Données adaptées du *System Reference Document 5.2.1* de Wizards of the Coast LLC, disponible sur [D&D Beyond](https://www.dndbeyond.com/srd) sous [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/legalcode). Adaptations françaises, sélection et intégration des effets par le projet. Progression de référence dans le [tableau du Paladin 2024](https://www.dndbeyond.com/sources/dnd/br-2024/character-classes#Paladin).
+
+### Préversion 12.0.0-beta.4
+- Le Sanctuaire présente les ressources, le repos court et long, puis la préparation des sorts dans une liste filtrable. Le Liber Mortis garde la consultation, les favoris et le lancement. Les ajustements manuels d’emplacements restent dans le Grimoire.
+- Sur l’application Windows empaquetée, la recette exporte le fichier chiffré, modifie la fiche, rejette une mauvaise phrase, restaure la fiche exportée et vérifie la création du fichier chiffré d’avant restauration. L’application sauvegarde la fiche restaurée à sa fermeture.
+- La restauration croisée sur Android physique, la tablette et la distribution Android signée restent à valider.

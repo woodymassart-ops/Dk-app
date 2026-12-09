@@ -14,3 +14,6 @@ Suivre .github/workflows/v9.yml : extraire archive V2 dans project/, images webp
 ## Validation visuelle et native
 Captures réelles de chaque page PC et mobile + menu compact, grimoire, dés, lore, forge, bibliothèque. Pas de mockup comme preuve. Vérifier lisibilité, focus clavier, touch, absence de fenêtre blanche et régressions par rapport à V12. 
 CI doit réussir pour le commit livré, avec APK et EXE générés. Installer et lancer sur plateformes réelles quand possible ; distinguer test émulateur/smoke/build d'un test réel. Fournir liens exacts vers release ou artefacts, version, résultat et limites. 
+
+- Grimoire et Repos : vérifier que les deux écrans se distinguent à 390 et 1 440 px et que les changements de préparation restent visibles à la consultation.
+- Windows natif : exporter la fiche chiffrée, modifier le nom, rejeter une mauvaise phrase, restaurer avec la bonne phrase, vérifier la copie de secours et la sauvegarde native à la fermeture.
