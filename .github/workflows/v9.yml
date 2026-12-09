@@ -20,24 +20,14 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Extract and verify lore artwork
-        shell: bash
-        run: |
-          mkdir -p v9/public/lore
-          for archive in Mordrim_Lore_Runeforged.zip Mordrim_Lore_8_chapitres.zip; do
-            if [ -f "$archive" ]; then
-              unzip -jo "$archive" '*.webp' -d v9/public/lore
-              break
-            fi
-          done
-          for i in 01 02 03 04 05 06 07 08; do test -s "v9/public/lore/chapter-$i.webp" || exit 1; done
-          mkdir -p project
-          unzip -oq EbonBladeCompanion_V2_GitHub.zip -d project
-          node v9/extract-catalog.cjs
-          node v9/extract-biography.cjs
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - name: Extract and verify packaged sources
+        run: |
+          python v9/extract-sources.py
+          node v9/extract-catalog.cjs
+          node v9/extract-biography.cjs
       - name: Bundle offline rulebooks
         run: |
           python -m pip install pypdf==5.9.0
@@ -75,24 +65,14 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Extract and verify lore artwork
-        shell: bash
-        run: |
-          mkdir -p v9/public/lore
-          for archive in Mordrim_Lore_Runeforged.zip Mordrim_Lore_8_chapitres.zip; do
-            if [ -f "$archive" ]; then
-              unzip -jo "$archive" '*.webp' -d v9/public/lore
-              break
-            fi
-          done
-          for i in 01 02 03 04 05 06 07 08; do test -s "v9/public/lore/chapter-$i.webp" || exit 1; done
-          mkdir -p project
-          unzip -oq EbonBladeCompanion_V2_GitHub.zip -d project
-          node v9/extract-catalog.cjs
-          node v9/extract-biography.cjs
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - name: Extract and verify packaged sources
+        run: |
+          python v9/extract-sources.py
+          node v9/extract-catalog.cjs
+          node v9/extract-biography.cjs
       - name: Bundle offline rulebooks
         run: |
           python -m pip install pypdf==5.9.0

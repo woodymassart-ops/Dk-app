@@ -99,3 +99,5 @@ Données adaptées du *System Reference Document 5.2.1* de Wizards of the Coast 
 - Le [run 48336592025](https://github.com/woodymassart-ops/Dk-app/actions/runs/48336592025) atteint le sélecteur. La sonde expire pendant l’injection du fichier. Le fichier synthétique est désormais copié dans le répertoire privé de l’APK de débogage émulé et sélectionné avec la commande DevTools dédiée.
 
 - Le [run 48339766129](https://github.com/woodymassart-ops/Dk-app/actions/runs/48339766129) a lu le fichier généré par Windows et atteint la confirmation sur Android. La connexion à l’émulateur s’interrompt au rechargement. La recette ouvre une nouvelle connexion après confirmation et contrôle aussi le fichier de secours dans le stockage natif.
+
+- Le [run 48342974588](https://github.com/woodymassart-ops/Dk-app/actions/runs/48342974588) a préparé l’APK. Le runner Windows ne disposait plus d’unzip. L’extraction des archives et le contrôle des illustrations passent désormais par Python sur les deux plateformes.
