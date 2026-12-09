@@ -1,3 +1,4 @@
+import {areaSpells} from './areaSpells';
 import React,{useEffect,useMemo,useRef,useState} from 'react';
 import {spells,type Character} from './rules';
 import {permanentlyPrepared,warcraftSpells} from './warcraftSpells';
@@ -6,8 +7,9 @@ import type {SpellCast} from './runicCombat';
 type Original={name:string;level:number;original:(string|number|boolean)[]};
 const roman=['I','II','III','IV','V','VI'];
 const special=new Map(warcraftSpells.map(spell=>[spell.name,spell]));
-export default function Spellbook({character,cast,original,openSource,openRest,favorite}:{character:Character;cast:(s:SpellCast,slot:number,target?:SpellTarget)=>void;favorite:(name:string)=>void;openRest:()=>void;original:Original[];openSource:(page:number)=>void}){
+export default function Spellbook({character,cast,original,openSource,openRest,favorite}:{character:Character;cast:(s:SpellCast,slot:number,target?:SpellTarget|SpellTarget[])=>void;favorite:(name:string)=>void;openRest:()=>void;original:Original[];openSource:(page:number)=>void}){
  const [search,setSearch]=useState(''),[tab,setTab]=useState('all'),[level,setLevel]=useState('all'),[spread,setSpread]=useState(0),[direction,setDirection]=useState('next'),[turning,setTurning]=useState(false),[mobile,setMobile]=useState(()=>matchMedia('(max-width:700px)').matches);
+ const [areas,setAreas]=useState<Record<string,{name:string;saved:boolean|null}[]>>({});
  const [targets,setTargets]=useState<Record<string,{name:string;saved:boolean|null}>>({});
  const [chosenSlots,setChosenSlots]=useState<Record<string,number>>({});
  const timer=useRef<ReturnType<typeof setTimeout>|null>(null),touch=useRef<number|null>(null);
@@ -42,7 +44,12 @@ export default function Spellbook({character,cast,original,openSource,openRest,f
    summary:source.name==='Vampiric Blood'?source.summary:'Confirme les conditions de lancement et applique les effets avec le MJ. '+source.summary,
  }:undefined;
  const castable=manual??s.engine;
- const targeted=resolvedSpells.has(s.name);
+ const area=areaSpells.has(s.name);
+ const targeted=!area&&resolvedSpells.has(s.name);
+ const rows=areas[s.name]??(s.name==='Bonestorm'?[]:[{name:'',saved:null}]);
+ const names=rows.map(row=>row.name.trim().toLowerCase());
+ const validZone=(rows.length>0||s.name==='Bonestorm')&&rows.every(row=>row.name.trim()&&row.saved!==null)&&new Set(names).size===rows.length;
+ const updateZone=(updated:typeof rows)=>setAreas(previous=>({...previous,[s.name]:updated}));
  const choice=targets[s.name]??{name:'',saved:null};
 
  return <article className="book-leaf" key={s.name}><div className="leaf-ornament">◇ ───── ᚱ ───── ◇</div><small>ARCANE {roman[Math.max(0,Math.min(5,s.level-1))]} · {s.level===0?'Mineur':'Niveau '+s.level}</small><h3>{s.name}</h3><button className="spell-favorite" aria-label={'Favori : '+s.name} aria-pressed={starred} onClick={()=>favorite(s.name)}>{starred?'★':'☆'}</button><div className="spell-sigil" aria-hidden="true">{s.engine?.concentration?'✧':special.has(s.name)?'ᚱ':'✦'}</div>{source&&<>
@@ -61,9 +68,21 @@ export default function Spellbook({character,cast,original,openSource,openRest,f
        <option value="">Résultat du jet</option><option value="true">Réussi</option><option value="false">Raté</option>
      </select></label>
    </>}
-   <button disabled={!prepared(s.name)||character.spellSlotSpent||!(character.slots[slot-1]>0)||(targeted&&(!choice.name.trim()||choice.saved===null))}
-     onClick={()=>cast(castable,slot,targeted&&choice.saved!==null?{name:choice.name,saved:choice.saved}:undefined)}>
-       {targeted?'Résoudre sur la cible':manual&&source?.name!=='Vampiric Blood'?'Consommer et résoudre avec le MJ':'Invoquer le sort'}
+   {area&&<fieldset className="area-targets">
+     <legend>Cibles dans la zone</legend>
+     {rows.map((row,index)=><div className="fields" key={index}>
+       <label>Cible {index+1}<input value={row.name} onChange={event=>updateZone(rows.map((entry,i)=>i===index?{...row,name:event.target.value}:entry))}/></label>
+       <label>Sauvegarde {index+1}<select value={row.saved===null?'':String(row.saved)} onChange={event=>updateZone(rows.map((entry,i)=>i===index?{...row,saved:event.target.value===''?null:event.target.value==='true'}:entry))}>
+         <option value="">Résultat du jet</option><option value="true">Réussi</option><option value="false">Raté</option>
+       </select></label>
+       <button aria-label={'Retirer la cible '+(index+1)} onClick={()=>updateZone(rows.filter((_,i)=>i!==index))}>Retirer</button>
+     </div>)}
+     <button disabled={rows.length>=12} onClick={()=>updateZone([...rows,{name:'',saved:null}])}>Ajouter une cible</button>
+     {new Set(names.filter(Boolean)).size<names.filter(Boolean).length&&<p role="status">Donne un nom distinct à chaque cible.</p>}
+   </fieldset>}
+   <button disabled={!prepared(s.name)||character.spellSlotSpent||!(character.slots[slot-1]>0)||(targeted&&(!choice.name.trim()||choice.saved===null))||(area&&!validZone)}
+     onClick={()=>cast(castable,slot,area?rows.map(row=>({name:row.name,saved:row.saved===true})):targeted&&choice.saved!==null?{name:choice.name,saved:choice.saved}:undefined)}>
+       {area?'Résoudre la zone':targeted?'Résoudre sur la cible':manual&&source?.name!=='Vampiric Blood'?'Consommer et résoudre avec le MJ':'Invoquer le sort'}
    </button>
  </>:<small>{source?.name==='Rune Strike'?'Lancer depuis Arsenal runique en Combat.':'Résolution manuelle selon les règles du MJ.'}</small>}</div><div className="leaf-number">{index*perPage+i+1}</div></article>})}{!mobile&&display.length===1&&<article className="book-leaf blank-leaf" aria-hidden="true"><span>ᛟ</span><p>Les runes gardent le silence.</p></article>}</div>{turning&&<div className="turn-sheet" aria-hidden="true"><span>ᚱ</span></div>}</div><footer className="book-controls"><button aria-label="Page précédente" disabled={index===0||turning} onClick={()=>flip(index-1)}>❮ Précédent</button><span aria-live="polite">Page {index+1} / {pages}</span><button aria-label="Page suivante" disabled={index>=pages-1||turning} onClick={()=>flip(index+1)}>Suivant ❯</button></footer></section>
 }

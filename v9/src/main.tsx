@@ -1,3 +1,4 @@
+import {resolveAreaSpell} from './areaSpells';
 import Rest from './Rest';
 import {equipmentStats} from './equipment';
 import React,{lazy,Suspense,useEffect,useState} from 'react';
@@ -152,7 +153,7 @@ function toggleTraining(){
 }
 function feedback(){if(c.vibration)navigator.vibrate?.(20);if(c.sound)try{const a=new AudioContext(),o=a.createOscillator(),g=a.createGain();o.connect(g);g.connect(a.destination);o.frequency.value=440;g.gain.value=.035;o.start();o.stop(a.currentTime+.12);o.onended=()=>{void a.close()}}catch{}}
 function dice(label:string,n=count,sides=die,m=bonus){const r=rollWithMode(n,sides,m,mode);setVisual({sides,value:r.dice[0]});setSequence(s=>s+1);setC(o=>({...o,rolls:[{label,...r},...o.rolls].slice(0,50)}));setRolling(true);setTimeout(()=>setRolling(false),1100);feedback()}
-function cast(spell:SpellCast,slot:number,target?:SpellTarget){
+function cast(spell:SpellCast,slot:number,target?:SpellTarget|SpellTarget[]){
   if(!c.prepared.includes(spell.name)&&!permanentlyPrepared(spell.name,c))return;
   if(spendSpell(c,spell,slot)===c){
     setToast(c.spellSlotSpent?'Un emplacement a déjà été dépensé ce tour.':'Action ou emplacement indisponible.');
@@ -160,8 +161,8 @@ function cast(spell:SpellCast,slot:number,target?:SpellTarget){
   }
   setModal({
     title:spell.name,
-    body:(target?'Cible : '+target.name+' (sauvegarde '+(target.saved?'réussie':'ratée')+'). ':'')+spell.summary+' Emplacement de niveau '+slot+'.'+(spell.concentration&&c.concentration?' Remplace la concentration actuelle.':''),
-    run:()=>setC(target?resolveTargetedSpell(c,spell,slot,target):spendSpell(c,spell,slot)),
+    body:(Array.isArray(target)?target.length+' cible(s) dans la zone. ':target?'Cible : '+target.name+' (sauvegarde '+(target.saved?'réussie':'ratée')+'). ':'')+spell.summary+' Emplacement de niveau '+slot+'.'+(spell.concentration&&c.concentration?' Remplace la concentration actuelle.':''),
+    run:()=>setC(current=>Array.isArray(target)?resolveAreaSpell(current,spell,slot,target):target?resolveTargetedSpell(current,spell,slot,target):spendSpell(current,spell,slot)),
   });
 }
 function applyHealing(){

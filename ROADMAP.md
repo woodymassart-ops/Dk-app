@@ -58,3 +58,8 @@ Données adaptées du *System Reference Document 5.2.1* de Wizards of the Coast 
 - Le Sanctuaire présente les ressources, le repos court et long, puis la préparation des sorts dans une liste filtrable. Le Liber Mortis garde la consultation, les favoris et le lancement. Les ajustements manuels d’emplacements restent dans le Grimoire.
 - Sur l’application Windows empaquetée, la recette exporte le fichier chiffré, modifie la fiche, rejette une mauvaise phrase, restaure la fiche exportée et vérifie la création du fichier chiffré d’avant restauration. L’application sauvegarde la fiche restaurée à sa fermeture.
 - La restauration croisée sur Android physique, la tablette et la distribution Android signée restent à valider.
+
+### Préversion 12.0.0-beta.5
+- Death and Decay, Frostscythe, Remorseless Winter et Bonestorm consomment un seul emplacement. Le moteur partage le jet de dégâts, applique chaque sauvegarde et consigne les effets par cible. Les positions et l’expiration des effets sur les créatures sont suivies à table.
+
+- La [recette bêta 4](https://github.com/woodymassart-ops/Dk-app/actions/runs/48290267233) a produit les packages Windows et Android, validé le transfert chiffré natif Windows et lancé l’application Android sur émulateur. La recette croisée sur téléphone et tablette reste ouverte.
