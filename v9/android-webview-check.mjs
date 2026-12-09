@@ -73,9 +73,14 @@ try{
     }
     if(state?.hero==='Mordrim'&&state.navigation?.includes('Personnage')){
       console.log('Android WebView rendered the default character and mobile navigation.');
-      await delay(2000);
-      const screenshot=await send('Page.captureScreenshot',{format:'png',fromSurface:true,captureBeyondViewport:false},18000);
-      await writeFile('v9/screenshots-android/WebView.png',Buffer.from(screenshot.data,'base64'));
+      try{
+        const screenshot=await send('Page.captureScreenshot',{format:'png',fromSurface:true,captureBeyondViewport:false},8000);
+        const png=Buffer.from(screenshot.data,'base64');
+        if(png.subarray(0,8).toString('hex')!=='89504e470d0a1a0a')throw Error('Invalid PNG from WebView');
+        await writeFile('v9/screenshots-android/WebView.png',png);
+      }catch(error){
+        console.warn('WebView screenshot unavailable; Android framebuffer capture will be tried:',String(error));
+      }
       process.exitCode=0;
       break;
     }

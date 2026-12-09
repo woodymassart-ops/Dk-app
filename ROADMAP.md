@@ -74,3 +74,5 @@ Données adaptées du *System Reference Document 5.2.1* de Wizards of the Coast 
 - La [recette Android bêta 6](https://github.com/woodymassart-ops/Dk-app/actions/runs/48292483403) a installé et lancé l’APK. La connexion à l’émulateur s’est interrompue pendant la sonde WebView. La recette conserve désormais le diagnostic de la sonde et vérifie chaque capture avant de l’ajouter aux artefacts.
 
 - La confirmation du transfert affiche la fiche actuelle et celle du fichier, ainsi que le nombre de profils et de builds importés avant le remplacement.
+
+- Le [run 48299268874](https://github.com/woodymassart-ops/Dk-app/actions/runs/48299268874) a validé Windows et détecté la fiche et le menu Android dans la WebView. La capture DevTools a expiré, puis le job a atteint sa limite pendant les diagnostics. La capture du framebuffer sert de repli et les commandes de diagnostic ont une durée bornée. La validation visuelle reste ouverte.

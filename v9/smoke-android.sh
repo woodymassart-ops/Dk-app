@@ -12,7 +12,7 @@ adb shell wm density 280
 startup="$(adb shell am start -W -n "$activity" | tr -d '\r')"
 printf '%s\n' "$startup"
 if ! grep -Fxq 'Status: ok' <<< "$startup"; then
-  adb logcat -d -t 200
+  timeout -k 2 8 adb logcat -d -t 200 || true
   exit 1
 fi
 pid=""
@@ -24,7 +24,7 @@ for attempt in $(seq 1 16); do
   sleep 1
 done
 if [ -z "$pid" ]; then
-  adb logcat -d -t 350
+  timeout -k 2 8 adb logcat -d -t 350 || true
   exit 1
 fi
 adb forward tcp:9222 "localabstract:webview_devtools_remote_$pid"
@@ -32,19 +32,19 @@ status=0
 node v9/android-webview-check.mjs || status=$?
 capture=v9/screenshots-android/Personnage.png
 for attempt in 1 2 3; do
-  if timeout 8 adb exec-out screencap -p > "$capture" &&
+  if timeout -k 2 8 adb exec-out screencap -p > "$capture" &&
      [ "$(od -An -tx1 -N8 "$capture" | tr -d ' \n')" = 89504e470d0a1a0a ]; then
     break
   fi
   if [ "$attempt" -eq 3 ]; then
     rm -f -- "$capture"
-    if [ "$status" -eq 0 ]; then status=1; fi
+    if [ "$status" -eq 0 ] && [ ! -s v9/screenshots-android/WebView.png ]; then status=1; fi
   else
     sleep 2
   fi
 done
 if [ "$status" -ne 0 ]; then
-  adb logcat -d --pid="$pid" || true
-  adb logcat -d -t 350
+  timeout -k 2 8 adb logcat -d --pid="$pid" || true
+  timeout -k 2 8 adb logcat -d -t 350 || true
   exit "$status"
 fi
