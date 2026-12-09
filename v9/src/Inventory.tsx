@@ -70,10 +70,20 @@ export default function Inventory({character,onChange,locked}:{character:Charact
         <summary>Ajouter depuis le catalogue D&D</summary>
         <label>Rechercher un objet<input type="search" value={query} onChange={event=>setQuery(event.target.value)} placeholder="Bouclier, potion, épée…"/></label>
         <ul className="item-results">
-          {matching.slice(0,query.trim()?matching.length:8).map(item=><li key={item.name}>
-            <div><strong>{item.name}</strong><small>{item.detail}</small></div>
-            <button aria-label={'Ajouter '+item.name+' au sac'} onClick={()=>onChange({items:[...items,{...item}]})}>Ajouter</button>
-          </li>)}
+          {matching.slice(0,query.trim()?matching.length:8).map(item=>{
+            const added={...character,items:[...items,{...item}]};
+            const equipped=item.slot?assignEquipment(added,items.length,item.slot):undefined;
+            const preview=equipped?equipmentStats({...added,...equipped}):null;
+            return <li key={item.name}>
+              <div><strong>{item.name}</strong><small>{item.detail}</small>
+                {preview&&<small>{preview.ac!==stats.ac?'CA '+stats.ac+' → '+preview.ac+' · ':''}{preview.attack!==stats.attack?'Attaque '+signed(stats.attack)+' → '+signed(preview.attack)+' · ':''}{character.equipment[item.slot!]?'Remplace '+character.equipment[item.slot!]:item.slot}</small>}
+              </div>
+              <div className="row">
+                <button aria-label={'Ajouter '+item.name+' au sac'} onClick={()=>onChange({items:added.items})}>Ajouter</button>
+                {equipped&&<button disabled={locked} aria-label={'Ajouter et équiper '+item.name} onClick={()=>onChange(equipped)}>Ajouter et équiper</button>}
+              </div>
+            </li>;
+          })}
         </ul>
         <small>{matching.length===0?'Aucun objet trouvé.':!query.trim()&&matching.length>8?'Saisis un nom pour chercher dans tout le catalogue.':null}</small>
         <p><small>Données adaptées du SRD 5.2.1, © Wizards of the Coast LLC, sous licence CC BY 4.0.</small></p>

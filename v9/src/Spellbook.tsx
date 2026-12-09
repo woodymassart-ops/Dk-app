@@ -50,6 +50,11 @@ export default function Spellbook({character,cast,original,openSource,openRest,f
  const names=rows.map(row=>row.name.trim().toLowerCase());
  const validZone=(rows.length>0||s.name==='Bonestorm')&&rows.every(row=>row.name.trim()&&row.saved!==null)&&new Set(names).size===rows.length;
  const updateZone=(updated:typeof rows)=>setAreas(previous=>({...previous,[s.name]:updated}));
+ const blocked=!prepared(s.name)?'Ce sort doit être préparé pour cette configuration.':
+   character.spellSlotSpent?'Un emplacement a déjà été dépensé ce tour.':
+   castable&&(castable.action==='Bonus'?character.bonus:character.action)?(castable.action==='Bonus'?'Action bonus déjà utilisée.':'Action déjà utilisée.'):
+   !character.slots[slot-1]?'Aucun emplacement disponible à ce niveau.':
+   area&&!validZone?'Indique un nom et le jet de sauvegarde pour chaque cible.':'';
  const choice=targets[s.name]??{name:'',saved:null};
 
  return <article className="book-leaf" key={s.name}><div className="leaf-ornament">◇ ───── ᚱ ───── ◇</div><small>ARCANE {roman[Math.max(0,Math.min(5,s.level-1))]} · {s.level===0?'Mineur':'Niveau '+s.level}</small><h3>{s.name}</h3><button className="spell-favorite" aria-label={'Favori : '+s.name} aria-pressed={starred} onClick={()=>favorite(s.name)}>{starred?'★':'☆'}</button><div className="spell-sigil" aria-hidden="true">{s.engine?.concentration?'✧':special.has(s.name)?'ᚱ':'✦'}</div>{source&&<>
@@ -80,7 +85,8 @@ export default function Spellbook({character,cast,original,openSource,openRest,f
      <button disabled={rows.length>=12} onClick={()=>updateZone([...rows,{name:'',saved:null}])}>Ajouter une cible</button>
      {new Set(names.filter(Boolean)).size<names.filter(Boolean).length&&<p role="status">Donne un nom distinct à chaque cible.</p>}
    </fieldset>}
-   <button disabled={!prepared(s.name)||character.spellSlotSpent||!(character.slots[slot-1]>0)||(targeted&&(!choice.name.trim()||choice.saved===null))||(area&&!validZone)}
+   {(blocked||targeted&&(!choice.name.trim()||choice.saved===null))&&<p className="spell-blocked">{blocked||'Indique la cible et son jet de sauvegarde.'}</p>}
+   <button disabled={!!blocked||(targeted&&(!choice.name.trim()||choice.saved===null))}
      onClick={()=>cast(castable,slot,area?rows.map(row=>({name:row.name,saved:row.saved===true})):targeted&&choice.saved!==null?{name:choice.name,saved:choice.saved}:undefined)}>
        {area?'Résoudre la zone':targeted?'Résoudre sur la cible':manual&&source?.name!=='Vampiric Blood'?'Consommer et résoudre avec le MJ':'Invoquer le sort'}
    </button>

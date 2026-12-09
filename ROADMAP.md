@@ -63,3 +63,7 @@ Données adaptées du *System Reference Document 5.2.1* de Wizards of the Coast 
 - Death and Decay, Frostscythe, Remorseless Winter et Bonestorm consomment un seul emplacement. Le moteur partage le jet de dégâts, applique chaque sauvegarde et consigne les effets par cible. Les positions et l’expiration des effets sur les créatures sont suivies à table.
 
 - La [recette bêta 4](https://github.com/woodymassart-ops/Dk-app/actions/runs/48290267233) a produit les packages Windows et Android, validé le transfert chiffré natif Windows et lancé l’application Android sur émulateur. La recette croisée sur téléphone et tablette reste ouverte.
+
+### Préversion 12.0.0-beta.6
+- En combat avec initiative, un seul bouton avance dans l’ordre et renouvelle les ressources de tour au retour du personnage. Le panneau affiche le combattant actif et le suivant. L’initiative de la fiche sert de valeur par défaut si le personnage n’est pas saisi dans la liste.
+- Le grimoire explique les blocages de lancement. Le catalogue d’équipement peut ajouter et équiper en un clic et montre l’effet sur la CA ou l’attaque avant application.

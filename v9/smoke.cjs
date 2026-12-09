@@ -331,10 +331,8 @@ async function verifyEquipment(page){
   const startingDefense=Number(await defense.locator('b').textContent());
   await inventory.getByText('Ajouter depuis le catalogue D&D',{exact:true}).click();
   await inventory.getByRole('searchbox',{name:'Rechercher un objet'}).fill('bouclier');
-  await inventory.getByRole('button',{name:'Ajouter Bouclier au sac'}).click();
-  const shield=inventory.locator('.bag-item').filter({hasText:'Bouclier'});
-  await shield.locator('summary').first().click();
-  await shield.getByRole('button',{name:'Équiper',exact:true}).click();
+  await inventory.getByText('CA '+startingDefense+' → '+(startingDefense+2),{exact:false}).waitFor();
+  await inventory.getByRole('button',{name:'Ajouter et équiper Bouclier',exact:true}).click();
   assert.equal(Number(await defense.locator('b').textContent()),startingDefense+2);
   await nav.getByRole('button',{name:'Personnage',exact:true}).click();
   const sheetDefense=page.locator('main .stats div').filter({has:page.getByText('CA',{exact:true})}).first();
