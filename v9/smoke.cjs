@@ -215,7 +215,8 @@ async function verifyCampaign(page) {
   await journal.getByRole('heading',{name:'Fragments de Sigil',exact:true}).waitFor();
   const campaignSearch=page.getByRole('searchbox',{name:'Rechercher dans toute la campagne'});
   await campaignSearch.fill('pôrte');
-  await page.getByRole('link',{name:'Porte · Lieux et cartes',exact:true}).waitFor();
+  await page.getByRole('link',{name:'Porte · Lieux et cartes',exact:true}).click();
+  assert.equal(await page.evaluate(()=>document.activeElement?.id),'campaign-places-entry-0');
   await campaignSearch.fill('fragments');
   await page.getByRole('link',{name:'Fragments de Sigil · Journal',exact:true}).waitFor();
   const download=page.waitForEvent('download');

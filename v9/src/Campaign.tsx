@@ -23,10 +23,10 @@ export default function Campaign({character,onChange,confirmDelete}:{character:C
     {label:'Lieux et cartes',section:'campaign-places',entries:character.places},
   ];
   const results=campaignNeedle?[
-    ...journal.filter(entry=>searchable(entry.title+' '+entry.text+' '+(entry.kind??'')).includes(campaignNeedle))
-      .map(entry=>({name:entry.title,section:'campaign-journal',group:'Journal'})),
-    ...groups.flatMap(group=>group.entries.filter(entry=>searchable(entry.name+' '+entry.detail).includes(campaignNeedle))
-      .map(entry=>({name:entry.name,section:group.section,group:group.label}))),
+    ...journal.flatMap((entry,index)=>searchable(entry.title+' '+entry.text+' '+(entry.kind??'')).includes(campaignNeedle)
+      ? [{name:entry.title,section:'campaign-journal',target:'campaign-journal-entry-'+index,group:'Journal'}]:[]),
+    ...groups.flatMap(group=>group.entries.flatMap((entry,index)=>searchable(entry.name+' '+entry.detail).includes(campaignNeedle)
+      ? [{name:entry.name,section:group.section,target:group.section+'-entry-'+index,group:group.label}]:[])),
   ]:[];
 
   const currentDate=()=>new Date().toLocaleDateString('sv-SE');
@@ -75,7 +75,7 @@ export default function Campaign({character,onChange,confirmDelete}:{character:C
       <label>Rechercher dans toute la campagne<input type="search" value={campaignQuery} onChange={event=>setCampaignQuery(event.target.value)} placeholder="Nom, lieu ou mot-clé"/></label>
       {campaignNeedle&&<>
         <p role="status">{results.length===0?'Aucun résultat':results.length+' résultat(s)'+(results.length>12?' · 12 premiers affichés':'')}</p>
-        <ul>{results.slice(0,12).map((result,index)=><li key={index}><a href={'#'+result.section}>{result.name} · {result.group}</a></li>)}</ul>
+        <ul>{results.slice(0,12).map((result,index)=><li key={index}><a href={'#'+result.target} onClick={result.section==='campaign-journal'?()=>setQuery(''):undefined}>{result.name} · {result.group}</a></li>)}</ul>
       </>}
     </section>
     <section id="campaign-journal"  tabIndex={-1}>
@@ -92,7 +92,7 @@ export default function Campaign({character,onChange,confirmDelete}:{character:C
       {exportMessage&&<p role="status">{exportMessage}</p>}
       {journal.map((entry,index)=>({entry,index})).filter(({entry})=>
         [entry.title,entry.text,entry.date,entry.kind??''].some(value=>searchable(value).includes(needle)),
-      ).map(({entry,index})=><article className="entry" key={index}>
+      ).map(({entry,index})=><article id={'campaign-journal-entry-'+index} tabIndex={-1} className="entry" key={index}>
         <small>{entry.date}{entry.kind?' · '+entry.kind:''}</small><h3>{entry.title}</h3><p>{entry.text}</p>
         <div className="row">
           <button onClick={()=>{setEditing(index);setTitle(entry.title);setText(entry.text);setDate(entry.date);setKind(entry.kind??'')}}>Modifier</button>

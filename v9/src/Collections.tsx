@@ -80,7 +80,7 @@ export function Collection({id,title,entries,onChange,numeric='Valeur',illustrat
       <button className="primary" type="submit" disabled={!name.trim()||imageBusy}>{editing===null?'Ajouter':'Enregistrer'}</button>
       {editing!==null&&<button type="button" disabled={imageBusy} onClick={reset}>Annuler</button>}
     </form>
-    {entries.map((entry,index)=><article className="entry" key={index}>
+    {entries.map((entry,index)=><article id={id?id+'-entry-'+index:undefined} tabIndex={id?-1:undefined} className="entry" key={index}>
       <strong>{entry.name}</strong>
       <p>{entry.detail}</p>
       {illustrations&&entry.image?.startsWith('data:image/jpeg;base64,')&&<img className="campaign-image" loading="lazy" src={entry.image} alt={entry.name}/>}

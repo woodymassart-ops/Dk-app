@@ -119,3 +119,6 @@ select:focus-visible,summary:focus-visible{outline:2px solid var(--rune);outline
 .section-links a{display:inline-flex;align-items:center;min-height:44px;padding:8px 12px;border:1px solid #53697d;border-radius:5px;background:#121d2a;color:#e3e8ed}
 .section-links a:focus-visible,main section[tabindex="-1"]:focus-visible{outline:2px solid var(--rune);outline-offset:3px}
 main section[id]{scroll-margin-top:calc(110px + env(safe-area-inset-top,0px))}
+
+main article[id][tabindex="-1"]{scroll-margin-top:calc(110px + env(safe-area-inset-top,0px))}
+main article[id][tabindex="-1"]:focus-visible{outline:2px solid var(--rune);outline-offset:3px}
