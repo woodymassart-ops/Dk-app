@@ -45,7 +45,10 @@ export default function Campaign({character,onChange,confirmDelete}:{character:C
     setTimeout(()=>URL.revokeObjectURL(url),1000);
   }
   return <>
-    <section>
+    <nav className="section-links" aria-label="Rubriques de la campagne">
+      <a href="#campaign-journal">Journal</a><a href="#campaign-quests">Quêtes</a><a href="#campaign-people">PNJ</a><a href="#campaign-factions">Factions</a><a href="#campaign-places">Lieux et cartes</a>
+    </nav>
+    <section id="campaign-journal" tabIndex={-1}>
       <h2>Journal de Sigil</h2>
       <form onSubmit={save}>
         <label>Titre<input value={title} onChange={event=>setTitle(event.target.value)} required/></label>
@@ -69,10 +72,10 @@ export default function Campaign({character,onChange,confirmDelete}:{character:C
       </article>)}
     </section>
     <div className="columns">
-      <Collection title="Quêtes de campagne" entries={character.quests} onChange={quests=>onChange({quests})} numeric="Progression"/>
-      <Collection title="Personnages rencontrés" illustrations entries={character.npcs} onChange={npcs=>onChange({npcs})} numeric="Relation"/>
-      <Collection title="Factions" entries={character.factions} onChange={factions=>onChange({factions})} numeric="Réputation"/>
-      <Collection title="Lieux et cartes" illustrations entries={character.places} onChange={places=>onChange({places})} numeric="Visites"/>
+      <Collection id="campaign-quests" title="Quêtes de campagne" entries={character.quests} onChange={quests=>onChange({quests})} numeric="Progression"/>
+      <Collection id="campaign-people" title="Personnages rencontrés" illustrations entries={character.npcs} onChange={npcs=>onChange({npcs})} numeric="Relation"/>
+      <Collection id="campaign-factions" title="Factions" entries={character.factions} onChange={factions=>onChange({factions})} numeric="Réputation"/>
+      <Collection id="campaign-places" title="Lieux et cartes" illustrations entries={character.places} onChange={places=>onChange({places})} numeric="Visites"/>
     </div>
   </>;
 }

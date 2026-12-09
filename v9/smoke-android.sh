@@ -30,8 +30,19 @@ fi
 adb forward tcp:9222 "localabstract:webview_devtools_remote_$pid"
 status=0
 node v9/android-webview-check.mjs || status=$?
-adb exec-out screencap -p > v9/screenshots-android/Personnage.png
-test "$(od -An -tx1 -N8 v9/screenshots-android/Personnage.png | tr -d ' \n')" = 89504e470d0a1a0a
+capture=v9/screenshots-android/Personnage.png
+for attempt in 1 2 3; do
+  if timeout 8 adb exec-out screencap -p > "$capture" &&
+     [ "$(od -An -tx1 -N8 "$capture" | tr -d ' \n')" = 89504e470d0a1a0a ]; then
+    break
+  fi
+  if [ "$attempt" -eq 3 ]; then
+    rm -f -- "$capture"
+    if [ "$status" -eq 0 ]; then status=1; fi
+  else
+    sleep 2
+  fi
+done
 if [ "$status" -ne 0 ]; then
   adb logcat -d --pid="$pid" || true
   adb logcat -d -t 350

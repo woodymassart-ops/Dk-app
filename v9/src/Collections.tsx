@@ -2,7 +2,8 @@ import React,{useState} from 'react';
 
 export type Entry={name:string;detail:string;value:number;image?:string};
 
-export function Collection({title,entries,onChange,numeric='Valeur',illustrations=false}:{
+export function Collection({id,title,entries,onChange,numeric='Valeur',illustrations=false}:{
+  id?:string;
   title:string;
   entries:Entry[];
   onChange:(values:Entry[])=>void;
@@ -59,7 +60,7 @@ export function Collection({title,entries,onChange,numeric='Valeur',illustration
     finally{setImageBusy(false)}
   }
 
-  return <section className="collection">
+  return <section id={id} tabIndex={id?-1:undefined} className="collection">
     <h2>{title}</h2>
     <form onSubmit={save}>
       <div className="fields">

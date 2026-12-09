@@ -67,3 +67,8 @@ Données adaptées du *System Reference Document 5.2.1* de Wizards of the Coast 
 ### Préversion 12.0.0-beta.6
 - En combat avec initiative, un seul bouton avance dans l’ordre et renouvelle les ressources de tour au retour du personnage. Le panneau affiche le combattant actif et le suivant. L’initiative de la fiche sert de valeur par défaut si le personnage n’est pas saisi dans la liste.
 - Le grimoire explique les blocages de lancement. Le catalogue d’équipement peut ajouter et équiper en un clic et montre l’effet sur la CA ou l’attaque avant application.
+
+### Navigation de campagne et paramètres
+- Accès directs au journal, aux quêtes, aux PNJ, aux factions et aux cartes. Les paramètres distinguent les préférences, les sauvegardes et les outils de campagne.
+
+- La [recette Android bêta 6](https://github.com/woodymassart-ops/Dk-app/actions/runs/48292483403) a installé et lancé l’APK. La connexion à l’émulateur s’est interrompue pendant la sonde WebView. La recette conserve désormais le diagnostic de la sonde et vérifie chaque capture avant de l’ajouter aux artefacts.

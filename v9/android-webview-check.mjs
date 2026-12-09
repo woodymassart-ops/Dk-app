@@ -27,6 +27,10 @@ try{
   ]);
   let nextId=0;
   const calls=new Map(),diagnostics=[];
+  socket.addEventListener('close',()=>{
+    for(const settle of calls.values())settle({error:{message:'WebView debugging connection closed'}});
+    calls.clear();
+  });
   socket.addEventListener('message',({data})=>{
     const packet=JSON.parse(data);
     if(packet.id&&calls.has(packet.id)){
@@ -38,12 +42,13 @@ try{
   async function send(method,params={},timeout=8000){
     const id=++nextId;
     const pending=new Promise(resolve=>calls.set(id,resolve));
-    socket.send(JSON.stringify({id,method,params}));
+    const controller=new AbortController();
     try{
-      const reply=await Promise.race([pending,delay(timeout,undefined,{ref:false}).then(()=>{throw Error(method+' timed out')})]);
+      socket.send(JSON.stringify({id,method,params}));
+      const reply=await Promise.race([pending,delay(timeout,undefined,{signal:controller.signal}).then(()=>{throw Error(method+' timed out')})]);
       if(reply.error)throw Error(method+': '+reply.error.message);
       return reply.result;
-    }finally{calls.delete(id)}
+    }finally{controller.abort();calls.delete(id)}
 
   }
   await send('Runtime.enable');
@@ -62,6 +67,7 @@ try{
       state=result.result.value;
     }catch(error){
       probeError=String(error);
+      if(socket.readyState!==WebSocket.OPEN)break;
       await delay(800);
       continue;
     }

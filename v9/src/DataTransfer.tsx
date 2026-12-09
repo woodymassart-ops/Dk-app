@@ -52,7 +52,7 @@ export default function DataTransfer({disabled,confirmRestore}:{disabled:boolean
     finally{setPhrase('');setBusy(false)}
   }
 
-  return <section>
+  return <section id="settings-transfer" tabIndex={-1}>
     <h2>Sauvegarde portable</h2>
     <p>Transfère les profils, fiches, builds et préférences avec le service ou le support de ton choix. Les PDF privés restent dans la bibliothèque de chaque appareil.</p>
     <label>Format<select disabled={busy||disabled} value={encrypted?'encrypted':'plain'} onChange={event=>{
