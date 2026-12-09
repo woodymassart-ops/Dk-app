@@ -36,3 +36,14 @@ export function resolveAreaSpell(character:Character,spell:SpellCast,slot:number
   if(healing)events.push({round:character.round,text:spell.name+' - Mordrim : '+(current.hp-spent.hp)+' PV récupérés.'});
   return {...current,rolls:[...rolls,...current.rolls].slice(0,50),combatLog:[...events,...current.combatLog].slice(0,40)};
 }
+
+export function decayHitBonus(character:Character,effectKey:string,random=Math.random):Character{
+  const curse=character.effects.find(effect=>effect.spellEffect===effectKey&&effect.value>0);
+  if(!curse||!effectKey.startsWith('Death and Decay / '))return character;
+  const bonus=roll(1,6,0,random);
+  return {
+    ...character,
+    rolls:[{label:'Death and Decay / Frappe maudite',...bonus},...character.rolls].slice(0,50),
+    combatLog:[{round:character.round,text:curse.name+' : '+bonus.total+' dégâts nécrotiques supplémentaires.'},...character.combatLog].slice(0,40),
+  };
+}

@@ -1,6 +1,6 @@
 import {expect,test} from 'vitest';
 import {initial} from './rules';
-import {resolveAreaSpell} from './areaSpells';
+import {decayHitBonus,resolveAreaSpell} from './areaSpells';
 
 const spell={name:'Death and Decay',level:2,action:'Action',concentration:false,summary:''};
 const targets=[{name:'Garde',saved:false},{name:'Sentinelle',saved:true}];
@@ -33,4 +33,16 @@ test('Bonestorm heals once even when nobody is in the emanation',()=>{
   expect(cast.hp).toBe(14);
   expect(cast.slots[4]).toBe(0);
   expect(cast.rolls).toHaveLength(1);
+});
+
+test('confirming damage against a cursed target adds only one necrotic die',()=>{
+  const base={...initial(),slots:[0,1,0,0,0]};
+  const cast=resolveAreaSpell(base,spell,2,targets,()=>0);
+  const bonus=decayHitBonus(cast,'Death and Decay / garde',()=>0.5);
+  expect(bonus.rolls[0]).toMatchObject({dice:[4],total:4});
+  expect(bonus.hp).toBe(cast.hp);
+  expect(bonus.slots).toEqual(cast.slots);
+  expect(decayHitBonus(cast,'Death and Decay / sentinelle')).toBe(cast);
+  const ended={...cast,effects:[]};
+  expect(decayHitBonus(ended,'Death and Decay / garde')).toBe(ended);
 });

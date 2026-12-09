@@ -110,3 +110,5 @@ Le développement passe en `13.0.0-beta.1`. Le moteur de combat couvre déjà l�
 Le numéro affiché dans l’application et celui des packages proviennent du même manifeste. Les clés des sauvegardes et l’identifiant Android de préversion restent compatibles. La recette croisée et la distribution Android signée restent des critères de livraison V16.
 
 - Chains of Ice et Remorseless Winter suivent la fin du prochain tour de la cible lorsque son nom correspond à un participant unique. Death and Decay expire à la fin du prochain tour de Mordrim. Les effets des cibles hors initiative restent disponibles pour un retrait manuel.
+
+- Death and Decay propose un jet de dégâts nécrotiques supplémentaires lorsque le joueur confirme qu’une attaque a blessé une cible encore maudite. Le jet reste visible dans l’historique, sans dépenser un deuxième emplacement.

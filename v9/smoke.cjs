@@ -392,6 +392,10 @@ async function verifyAreaSpell(page){
   await nav.getByRole('button',{name:'Combat',exact:true}).click();
   await page.getByText(/Death and Decay - Garde.*Maudite/).waitFor();
   await page.getByText(/Death and Decay - Sentinelle.*réussi/).waitFor();
+  const curses=page.locator('section').filter({has:page.getByRole('heading',{name:'Cibles maudites',exact:true})});
+  await curses.getByRole('button',{name:/Garde/}).click();
+  await page.getByRole('button',{name:'Confirmer',exact:true}).click();
+  await page.getByText(/Death and Decay .* Garde.*supplémentaires/).waitFor();
 }
 
 async function verifyTabletTouch(browser,url){
