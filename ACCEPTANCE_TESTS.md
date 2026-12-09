@@ -17,3 +17,5 @@ CI doit réussir pour le commit livré, avec APK et EXE générés. Installer et
 
 - Grimoire et Repos : vérifier que les deux écrans se distinguent à 390 et 1 440 px et que les changements de préparation restent visibles à la consultation.
 - Windows natif : exporter la fiche chiffrée, modifier le nom, rejeter une mauvaise phrase, restaurer avec la bonne phrase, vérifier la copie de secours et la sauvegarde native à la fermeture.
+
+- Tablette tactile émulée : vérifier le menu compact en portrait (820 × 1 180), le menu latéral en paysage et les raccourcis Campagne/Sauvegardes avec le focus, le feuilletage du Grimoire et l’accès au Sanctuaire. La recette sur appareil reste distincte.
