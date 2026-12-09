@@ -83,3 +83,5 @@ Données adaptées du *System Reference Document 5.2.1* de Wizards of the Coast 
 - Le [run 48307048269](https://github.com/woodymassart-ops/Dk-app/actions/runs/48307048269) passe après isolation du test Android. La WebView contient la fiche mais l’image système montre encore l’ouverture : le rendu natif de ce build reste à confirmer visuellement.
 
 - Scourge Strike gère le prérequis de touche, les dés par niveau d’emplacement et le critique. Le JS de Constitution détermine si l’empoisonnement est inscrit dans le journal. Le MJ confirme les jets suivants et la fin de l’effet.
+
+- Scourge Strike et Frostscythe alimentent les effets actifs pour dix tours. L’empoisonnement peut être retiré après une sauvegarde réussie. Les notes d’effets manuelles restent conservées après expiration ou repos long.

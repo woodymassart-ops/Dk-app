@@ -27,11 +27,11 @@ export function health(c:Character,delta:number,random=Math.random):Character{
   return {...c,death,hp:clamp(c.hp+delta,0,maximum)};
 }
 export function nextTurn(c:Character):Character{
-  const next={...c,round:c.round+1,runicPowerReady:false,spellSlotSpent:false,effects:c.effects.map(e=>({...e,value:Math.max(0,e.value-1)})),action:false,bonus:false,reaction:false,movement:c.speed};
+  const next={...c,round:c.round+1,runicPowerReady:false,spellSlotSpent:false,effects:c.effects.map(e=>({...e,value:Math.max(0,e.value-1)})).filter(e=>!e.spellEffect||e.value>0),action:false,bonus:false,reaction:false,movement:c.speed};
   return c.vampiricBlood&&next.round>=c.vampiricBlood.untilRound?clearConcentration(next):next;
 }
 export const completeShortRest=(c:Character):Character=>({...c,channel:Math.min(c.channelMax,c.channel+1)});
-export const longRest=(c:Character):Character=>c.death.dead?c:({...clearConcentration(c),hp:c.maxhp,tempHp:0,death:initial().death,slots:[...c.maxSlots],hitDice:c.level,channel:c.channelMax,freeRuneUsed:false,runicPowerReady:false,deathCoilSpent:0,spellSlotSpent:false,action:false,bonus:false,reaction:false,movement:c.speed});
+export const longRest=(c:Character):Character=>c.death.dead?c:({...clearConcentration(c),effects:c.effects.filter(effect=>!effect.spellEffect),hp:c.maxhp,tempHp:0,death:initial().death,slots:[...c.maxSlots],hitDice:c.level,channel:c.channelMax,freeRuneUsed:false,runicPowerReady:false,deathCoilSpent:0,spellSlotSpent:false,action:false,bonus:false,reaction:false,movement:c.speed});
 export function roll(n:number,sides:number,modifier=0,random=Math.random){const dice=Array.from({length:clamp(Math.floor(n),1,100)},()=>1+Math.floor(random()*sides));return{dice,modifier,total:dice.reduce((a,b)=>a+b,0)+modifier}}
 export type RollMode='normal'|'adv'|'dis';
 

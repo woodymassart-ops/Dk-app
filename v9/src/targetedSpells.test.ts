@@ -1,5 +1,5 @@
 import {expect,test} from 'vitest';
-import {initial} from './rules';
+import {initial,nextTurn,longRest} from './rules';
 import {resolveTargetedSpell} from './targetedSpells';
 
 const targeted={name:'Death Grip',level:1,action:'Bonus',concentration:false,summary:''};
@@ -49,4 +49,16 @@ test('Scourge Strike adds its damage on a melee hit regardless of the save',()=>
   expect(saved.rolls[0].total).toBe(6);
   expect(saved.combatLog[0].text).not.toContain('empoisonn');
   expect(resolveTargetedSpell(base,spell,2,{...target,hit:false})).toBe(base);
+});
+
+
+test('tracked poison expires after ten turns or a long rest while manual effects remain',()=>{
+  const base={...initial(),effects:[{name:'Rappel manuel',detail:'',value:1}]};
+  const spell={...targeted,name:'Scourge Strike'};
+  const poisoned=resolveTargetedSpell(base,spell,1,{name:'Garde',hit:true,saved:false},()=>0);
+  expect(poisoned.effects[1]).toMatchObject({name:'Scourge Strike · Garde',value:10});
+  const afterNine=Array.from({length:9}).reduce<typeof poisoned>(current=>nextTurn(current),poisoned);
+  expect(afterNine.effects[1].value).toBe(1);
+  expect(nextTurn(afterNine).effects).toEqual([{name:'Rappel manuel',detail:'',value:0}]);
+  expect(longRest(poisoned).effects).toEqual(base.effects);
 });

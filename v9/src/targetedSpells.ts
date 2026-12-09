@@ -1,3 +1,4 @@
+import {trackOneMinuteEffect} from './spellEffects';
 import {health,roll,type Character} from './rules';
 import {spendSpell,type SpellCast} from './runicCombat';
 
@@ -36,9 +37,10 @@ export function resolveTargetedSpell(character:Character,spell:SpellCast,slot:nu
     const effect=target.saved
       ? 'JS de Constitution réussi.'
       : 'JS de Constitution raté : empoisonnée pendant 1 minute. Nouveau jet à la fin de chacun de ses tours.';
+    const current=target.saved?spent:trackOneMinuteEffect(spent,spell.name,name,'Empoisonnement. Retirer cet effet dès que la cible réussit un JS de Constitution en fin de tour.');
     return log(damage.total+' dégâts nécrotiques'+(target.critical?' (critique)':'')+'. '+effect,{
-      ...spent,
-      rolls:[{label:'Scourge Strike / '+name,...damage},...spent.rolls].slice(0,50),
+      ...current,
+      rolls:[{label:'Scourge Strike / '+name,...damage},...current.rolls].slice(0,50),
     });
   }
 

@@ -1,3 +1,4 @@
+import {trackOneMinuteEffect} from './spellEffects';
 import {health,roll,type Character} from './rules';
 import {spendSpell,type SpellCast} from './runicCombat';
 import type {SpellTarget} from './targetedSpells';
@@ -19,12 +20,15 @@ export function resolveAreaSpell(character:Character,spell:SpellCast,slot:number
   const spent=spendSpell(character,spell,slot);
   if(spent===character)return character;
   const healing=area.heal?roll(4,6,0,random):null;
-  const current=healing?health(spent,healing.total,random):spent;
+  let current=healing?health(spent,healing.total,random):spent;
   const damage=targets.length?roll(area.dice(slot),area.sides,0,random):null;
   const rolls=[...(healing?[{label:spell.name+' / Soin',...healing}]:[]),...(damage?[{label:spell.name+' / Zone',...damage}]:[])];
   const events=targets.map((target,index)=>{
     const total=target.saved?Math.floor(damage!.total/2):damage!.total;
     const effect=target.saved?area.saved:area.failed;
+    if(spell.name==='Frostscythe'&&!target.saved&&effect){
+      current=trackOneMinuteEffect(current,spell.name,names[index],effect);
+    }
     return {round:character.round,text:spell.name+' - '+names[index]+' : '+total+' dégâts '+area.type+'. JS '+(target.saved?'réussi.':'raté.')+(effect?' '+effect:'')};
   });
   if(healing)events.push({round:character.round,text:spell.name+' - Mordrim : '+(current.hp-spent.hp)+' PV récupérés.'});
