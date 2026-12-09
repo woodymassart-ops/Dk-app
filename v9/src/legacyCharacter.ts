@@ -1,0 +1,49 @@
+import {initial,type Character} from './rules';
+import {parseCharacter} from './characterStorage';
+
+const legacySlots=[
+  [2,0,0,0,0],[2,0,0,0,0],[3,0,0,0,0],[3,0,0,0,0],
+  [4,2,0,0,0],[4,2,0,0,0],[4,3,0,0,0],[4,3,0,0,0],
+  [4,3,2,0,0],[4,3,2,0,0],[4,3,3,0,0],[4,3,3,0,0],
+  [4,3,3,1,0],[4,3,3,1,0],[4,3,3,2,0],[4,3,3,2,0],
+  [4,3,3,3,1],[4,3,3,3,1],[4,3,3,3,2],[4,3,3,3,2],
+];
+
+function object(value:unknown):Record<string,unknown>{
+  if(typeof value!=='object'||value===null||Array.isArray(value))throw new Error('Format invalide');
+  return value as Record<string,unknown>;
+}
+
+function legacyNumber(value:unknown){
+  if(typeof value==='number'&&Number.isFinite(value))return value;
+  if(typeof value==='string'&&value.trim()!==''&&Number.isFinite(Number(value)))return Number(value);
+  throw new Error('Valeur historique invalide');
+}
+
+export function readCharacterImport(raw:string):{character:Character;legacy:boolean}{
+  const envelope=object(JSON.parse(raw));
+  if(Array.isArray(envelope.slots))return {character:parseCharacter(raw),legacy:false};
+
+  const source=envelope.format==='ebon-blade-backup-v1'
+    ? object(JSON.parse(String(object(envelope.storage)['dk-sheet-v1'])))
+    : envelope;
+  const spent=object(source.spent);
+  const c=initial();
+  const level=legacyNumber(source.level);
+  const maxSlots=legacySlots[level-1];
+  if(!maxSlots||typeof source.name!=='string'||!Array.isArray(source.prepared)){
+    throw new Error('Fiche historique invalide');
+  }
+
+  const character={
+    ...c,level,maxSlots,name:source.name,spec:source.spec,
+    hp:legacyNumber(source.hp),maxhp:legacyNumber(source.maxhp),ac:legacyNumber(source.ac),
+    speed:legacyNumber(source.speed),movement:0,hitDice:0,
+    channel:legacyNumber(source.channel),channelMax:level>=11?3:2,
+    slots:maxSlots.map((count,i)=>count-Array.from({length:count},(_,j)=>Boolean(spent[i+'-'+j])).filter(Boolean).length),
+    abilities:Object.fromEntries(Object.keys(c.abilities).map(key=>[key,legacyNumber(source[key])])),
+    weapon:source.weapon,prepared:source.prepared,notes:source.notes,
+    equipment:{...c.equipment,Armure:'',Arme:source.weapon},
+  };
+  return {character:parseCharacter(JSON.stringify(character)),legacy:true};
+}

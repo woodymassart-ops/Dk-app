@@ -1,0 +1,68 @@
+import {initial,type Character} from './rules';
+
+export const characterKey='ebon-runeforged-v9';
+
+const record=(value:unknown):value is Record<string,unknown>=>typeof value==='object'&&value!==null&&!Array.isArray(value);
+const finite=(value:unknown):value is number=>typeof value==='number'&&Number.isFinite(value);
+const strings=(value:unknown):value is string=>typeof value==='string';
+const rows=(value:unknown,test:(row:Record<string,unknown>)=>boolean)=>Array.isArray(value)&&value.every(row=>record(row)&&test(row));
+
+export function parseCharacter(raw:string):Character {
+  const data:unknown=JSON.parse(raw);
+  if(!record(data)||!strings(data.name)||!finite(data.hp)||!Array.isArray(data.slots)){
+    throw new Error('Format de fiche incompatible.');
+  }
+
+  const defaults=initial();
+  const c={...defaults,...data};
+  for(const key of Object.keys(defaults) as (keyof Character)[]){
+    if(typeof c[key]!==typeof defaults[key]||(typeof defaults[key]==='number'&&!finite(c[key]))){
+      throw new Error('Champ invalide : '+key);
+    }
+  }
+
+  const entry=(row:Record<string,unknown>)=>strings(row.name)&&strings(row.detail)&&finite(row.value);
+  const collections=[c.effects,c.fighters,c.items,c.quests,c.abilitiesCustom];
+  const slots=[c.slots,c.maxSlots];
+  if(
+    !['Blood','Frost','Unholy'].includes(c.spec)||
+    c.level<1||c.level>20||c.hp<0||c.maxhp<1||c.hp>c.maxhp||
+    !record(c.abilities)||!Object.keys(defaults.abilities).every(key=>finite(c.abilities[key as keyof Character['abilities']]))||
+    !record(c.equipment)||!Object.values(c.equipment).every(strings)||
+    !slots.every(list=>Array.isArray(list)&&list.length===5&&list.every(n=>finite(n)&&n>=0))||
+    !Array.isArray(c.prepared)||!c.prepared.every(strings)||
+    !collections.every(list=>rows(list,entry))||
+    !rows(c.journal,row=>strings(row.title)&&strings(row.text)&&strings(row.date))||
+    !rows(c.summons,row=>strings(row.name)&&finite(row.hp)&&finite(row.max)&&finite(row.ac))||
+    !rows(c.rolls,row=>strings(row.label)&&Array.isArray(row.dice)&&row.dice.every(finite)&&finite(row.modifier)&&finite(row.total))
+  ){
+    throw new Error('Données de fiche invalides.');
+  }
+  return c;
+}
+
+export function readCharacter(storage:Storage):{character:Character;protectedSave:boolean} {
+  try{
+    const raw=storage.getItem(characterKey);
+    return {character:raw===null?initial():parseCharacter(raw),protectedSave:false};
+  }catch{
+    return {character:initial(),protectedSave:true};
+  }
+}
+
+export function restoreCharacter(storage:Storage,character:Character,source?:string){
+  const previous=storage.getItem(characterKey);
+  if(previous!==null){
+    const timestamp=new Date().toISOString();
+    let revision=0;
+    while(storage.getItem(characterKey+'-backup-'+timestamp+'-'+revision)!==null)revision++;
+    storage.setItem(characterKey+'-backup-'+timestamp+'-'+revision,previous);
+  }
+  if(source!==undefined){
+    const timestamp=new Date().toISOString();
+    let revision=0;
+    while(storage.getItem(characterKey+'-legacy-'+timestamp+'-'+revision)!==null)revision++;
+    storage.setItem(characterKey+'-legacy-'+timestamp+'-'+revision,source);
+  }
+  storage.setItem(characterKey,JSON.stringify(character));
+}
