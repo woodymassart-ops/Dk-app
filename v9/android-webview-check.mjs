@@ -83,19 +83,30 @@ try{
     console.log('Android transfer settings opened.');
     await evaluate(`(() => {
       const phrase=document.querySelector('#settings-transfer input[type=password]');
-      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(phrase,'phrase temporaire de recette Windows');
-      phrase.dispatchEvent(new Event('input',{bubbles:true}));
+      setTimeout(()=>{
+        Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(phrase,'phrase temporaire de recette Windows');
+        phrase.dispatchEvent(new Event('input',{bubbles:true}));
+      },0);
+      return true;
     })()`);
     await until("document.querySelector('#settings-transfer input[type=file]:enabled') !== null",'enabled Android file input');
+    console.log('Android transfer file input enabled.');
     await evaluate(`(() => {
       const input=document.querySelector('#settings-transfer input[type=file]');
       const data=new DataTransfer();
       data.items.add(new File([${JSON.stringify(backup)}],'windows.mordrim',{type:'application/json'}));
-      input.files=data.files;
-      input.dispatchEvent(new Event('change',{bubbles:true}));
+      setTimeout(()=>{
+        input.files=data.files;
+        input.dispatchEvent(new Event('change',{bubbles:true}));
+      },0);
+      return true;
     })()`);
     await until("document.querySelector('[data-app-dialog]')?.textContent.includes('Mordrim - test Windows')",'Windows backup preview on Android');
-    await evaluate(`[...document.querySelectorAll('[data-app-dialog] button')].find(button=>button.textContent==='Confirmer').click()`);
+    await evaluate(`(() => {
+      const button=[...document.querySelectorAll('[data-app-dialog] button')].find(item=>item.textContent==='Confirmer');
+      setTimeout(()=>button.click(),0);
+      return true;
+    })()`);
     await until(`document.querySelector('.hero h2')?.textContent==='Mordrim - test Windows'
       && /^mordrim-avant-restauration-\\d+\\.mordrim$/.test(localStorage.getItem('mordrim-recovery-file')??'')`,'restored Windows character and Android recovery file');
     console.log('Android restored the encrypted Windows fixture and created its internal recovery file.');
