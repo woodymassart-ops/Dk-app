@@ -1,4 +1,4 @@
-import {readFile,writeFile} from 'node:fs/promises';
+import {writeFile} from 'node:fs/promises';
 import {setTimeout as delay} from 'node:timers/promises';
 
 const end=Date.now()+90_000;
@@ -70,7 +70,8 @@ try{
     throw Error('Timed out waiting for '+label);
   }
   async function verifyWindowsTransfer(){
-    const backup=await readFile('v9/transfer-recette/windows.mordrim','utf8');
+    const fixture=process.env.MORDRIM_ANDROID_TEST_FILE;
+    if(!fixture)throw Error('Missing Windows fixture path on Android');
     const opened=await evaluate(`(() => {
       if(window.Capacitor?.getPlatform()!=='android')throw Error('Native Android plugins are unavailable');
       const settings=document.querySelector('.hud button[aria-label="Paramètres"]');
@@ -91,16 +92,10 @@ try{
     })()`);
     await until("document.querySelector('#settings-transfer input[type=file]:enabled') !== null",'enabled Android file input');
     console.log('Android transfer file input enabled.');
-    await evaluate(`(() => {
-      const input=document.querySelector('#settings-transfer input[type=file]');
-      const data=new DataTransfer();
-      data.items.add(new File([${JSON.stringify(backup)}],'windows.mordrim',{type:'application/json'}));
-      setTimeout(()=>{
-        input.files=data.files;
-        input.dispatchEvent(new Event('change',{bubbles:true}));
-      },0);
-      return true;
-    })()`);
+    const document=await send('DOM.getDocument',{depth:0});
+    const input=await send('DOM.querySelector',{nodeId:document.root.nodeId,selector:'#settings-transfer input[type=file]'});
+    if(!input.nodeId)throw Error('Android file input not found');
+    await send('DOM.setFileInputFiles',{nodeId:input.nodeId,files:[fixture]},15000);
     await until("document.querySelector('[data-app-dialog]')?.textContent.includes('Mordrim - test Windows')",'Windows backup preview on Android');
     await evaluate(`(() => {
       const button=[...document.querySelectorAll('[data-app-dialog] button')].find(item=>item.textContent==='Confirmer');

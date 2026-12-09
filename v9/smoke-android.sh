@@ -27,6 +27,10 @@ if [ -z "$pid" ]; then
   timeout -k 2 8 adb logcat -d -t 350 || true
   exit 1
 fi
+adb shell run-as "$package" mkdir -p files
+adb shell -T run-as "$package" tee files/recette-windows.mordrim < v9/transfer-recette/windows.mordrim > /dev/null
+fixture_dir="$(adb shell run-as "$package" pwd | tr -d '\r')"
+export MORDRIM_ANDROID_TEST_FILE="$fixture_dir/files/recette-windows.mordrim"
 adb forward tcp:9222 "localabstract:webview_devtools_remote_$pid"
 status=0
 node v9/android-webview-check.mjs || status=$?
