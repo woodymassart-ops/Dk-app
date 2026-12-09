@@ -31,11 +31,14 @@ export const itemCatalog:CatalogItem[]=[
 
 export function equipmentStats(character:Character){
   let baseArmor=character.ac, armor=0, attack=0, dc=0;
+  const contributions:{slot:EquipmentSlot;name:string;effects:EquipmentEffects;active:boolean}[]=[];
   for(const slot of equipmentSlots){
     const item=character.items.find(entry=>entry.equippedSlot===slot&&character.equipment[slot]===entry.name&&entry.value>0);
-    if(!item||item.requiresAttunement&&!item.attuned)continue;
-    const effects=item.effects;
-    if(!effects)continue;
+    const effects=item?.effects;
+    if(!item||!effects)continue;
+    const active=!item.requiresAttunement||!!item.attuned;
+    contributions.push({slot,name:item.name,effects,active});
+    if(!active)continue;
     if(slot==='Armure'&&effects.baseArmor!==undefined){
       const dex=mod(character.abilities.DEX);
       baseArmor=effects.dexLimit===0?effects.baseArmor:effects.baseArmor+Math.min(dex,effects.dexLimit??Infinity);
@@ -45,7 +48,7 @@ export function equipmentStats(character:Character){
     dc+=effects.dc??0;
   }
   const pb=proficiency(character.level);
-  return {ac:baseArmor+armor,attack:pb+mod(character.abilities.FOR)+attack,dc:8+pb+mod(character.abilities.CHA)+dc};
+  return {ac:baseArmor+armor,attack:pb+mod(character.abilities.FOR)+attack,dc:8+pb+mod(character.abilities.CHA)+dc,baseArmor,contributions};
 }
 
 export function assignEquipment(character:Character,index:number,slot:EquipmentSlot):Partial<Character>{

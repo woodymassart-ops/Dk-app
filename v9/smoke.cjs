@@ -344,6 +344,8 @@ async function verifyEquipment(page){
   await inventory.getByRole('searchbox',{name:'Rechercher un objet'}).fill('bouclier');
   await inventory.getByText('CA '+startingDefense+' → '+(startingDefense+2),{exact:false}).waitFor();
   await inventory.getByRole('button',{name:'Ajouter et équiper Bouclier',exact:true}).click();
+  await inventory.getByText('Détail des bonus d’équipement',{exact:true}).click();
+  await inventory.getByRole('listitem').filter({hasText:/Bouclier.*CA \+2/}).waitFor();
   assert.equal(Number(await defense.locator('b').textContent()),startingDefense+2);
   await nav.getByRole('button',{name:'Personnage',exact:true}).click();
   const sheetDefense=page.locator('main .stats div').filter({has:page.getByText('CA',{exact:true})}).first();

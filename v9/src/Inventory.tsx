@@ -46,6 +46,18 @@ export default function Inventory({character,onChange,locked}:{character:Charact
     <section>
       <h2>Arsenal et reliques</h2>
       <div className="equipment-summary"><p className="equipment-stats" role="status">CA <strong>{stats.ac}</strong> · Attaque <strong>{signed(stats.attack)}</strong> · DD des sorts <strong>{stats.dc}</strong></p><a href="#inventory-bag">Aller au sac</a></div>
+      {stats.contributions.length>0&&<details>
+        <summary>Détail des bonus d’équipement</summary>
+        <p>CA avant bonus d’objets : {stats.baseArmor}</p>
+        <ul>{stats.contributions.map(({slot,name,effects,active})=><li key={slot}>
+          <strong>{name}</strong> · {active?[
+            effects.baseArmor!==undefined?'CA d’armure calculée : '+stats.baseArmor:'',
+            effects.armor?'CA '+signed(effects.armor):'',
+            effects.attack?'Attaque '+signed(effects.attack):'',
+            effects.dc?'DD des sorts '+signed(effects.dc):'',
+          ].filter(Boolean).join(' · ')||'Aucun bonus chiffré':'Harmonisation requise'}
+        </li>)}</ul>
+      </details>}
       <div className="equipment-layout">
         <img src="./lore/arsenal.webp" alt="" loading="lazy"/>
         <fieldset className="inventory" disabled={locked}>
@@ -121,6 +133,7 @@ export default function Inventory({character,onChange,locked}:{character:Charact
               {([['armor','CA'],['attack','Attaque'],['dc','DD des sorts']] as const).map(([effect,label])=><label key={effect}>{label}<input type="number" min="-10" max="10" value={item.effects?.[effect]??0} onChange={event=>change(index,{effects:{...item.effects,[effect]:Math.max(-10,Math.min(10,Math.trunc(+event.target.value)))}})}/></label>)}
             </div>
           </details>
+          <label className="check"><input type="checkbox" checked={!!item.requiresAttunement} onChange={event=>change(index,{requiresAttunement:event.target.checked})}/> Nécessite une harmonisation</label>
           <label className="check"><input type="checkbox" checked={!!item.attuned} onChange={event=>change(index,{attuned:event.target.checked})}/> Harmonisé{item.requiresAttunement?' (requis pour activer le bonus)':''}</label>
           <div className="row">
             <button className="primary" disabled={locked||!item.slot||!item.name.trim()||item.value<1} onClick={()=>{if(item.slot)onChange(assignEquipment(character,index,item.slot))}}>Équiper</button>
