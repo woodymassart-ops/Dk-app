@@ -76,3 +76,5 @@ Données adaptées du *System Reference Document 5.2.1* de Wizards of the Coast 
 - La confirmation du transfert affiche la fiche actuelle et celle du fichier, ainsi que le nombre de profils et de builds importés avant le remplacement.
 
 - Le [run 48299268874](https://github.com/woodymassart-ops/Dk-app/actions/runs/48299268874) a validé Windows et détecté la fiche et le menu Android dans la WebView. La capture DevTools a expiré, puis le job a atteint sa limite pendant les diagnostics. La capture du framebuffer sert de repli et les commandes de diagnostic ont une durée bornée. La validation visuelle reste ouverte.
+
+- Le [run 48304403153](https://github.com/woodymassart-ops/Dk-app/actions/runs/48304403153) a terminé le build et la recette Windows. L’émulateur Android s’est déconnecté après installation et lancement. La recette Android s’exécute désormais sur une machine CI distincte et installe l’APK téléchargé depuis les artefacts du même run.
