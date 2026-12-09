@@ -155,6 +155,29 @@ jobs:
             echo "The release APK enables debugging"
             exit 1
           fi
+      - name: Test release signing with a disposable key
+        if: matrix.platform == 'Android'
+        shell: bash
+        run: |
+          set -euo pipefail
+          temp_dir="$(mktemp -d)"
+          trap 'rm -f -- "$temp_dir/test-keystore.p12" "$temp_dir/test-release.apk"; rmdir -- "$temp_dir"' EXIT
+          export MORDRIM_ANDROID_KEYSTORE="$temp_dir/test-keystore.p12"
+          export MORDRIM_ANDROID_KEY_ALIAS=mordrim-ci-test
+          export MORDRIM_ANDROID_STORE_PASSWORD
+          MORDRIM_ANDROID_STORE_PASSWORD="$(openssl rand -hex 24)"
+          export MORDRIM_ANDROID_KEY_PASSWORD="$MORDRIM_ANDROID_STORE_PASSWORD"
+          keytool -genkeypair -storetype PKCS12 -keystore "$MORDRIM_ANDROID_KEYSTORE" \
+            -storepass:env MORDRIM_ANDROID_STORE_PASSWORD -alias "$MORDRIM_ANDROID_KEY_ALIAS" \
+            -keyalg RSA -keysize 2048 -validity 30 -dname 'CN=Mordrim CI disposable key' -noprompt
+          MORDRIM_ANDROID_CERT_SHA256="$(keytool -exportcert -keystore "$MORDRIM_ANDROID_KEYSTORE" \
+            -storepass:env MORDRIM_ANDROID_STORE_PASSWORD -alias "$MORDRIM_ANDROID_KEY_ALIAS" \
+            | openssl dgst -sha256 -r | cut -d ' ' -f1)"
+          export MORDRIM_ANDROID_CERT_SHA256
+          bash v9/sign-android-release.sh \
+            project/EbonBladeCompanionV2/android/app/build/outputs/apk/release/app-release-unsigned.apk \
+            "$temp_dir/test-release.apk"
+          test -s "$temp_dir/test-release.apk"
       - uses: actions/upload-artifact@v4
         if: matrix.platform == 'Android'
         with:

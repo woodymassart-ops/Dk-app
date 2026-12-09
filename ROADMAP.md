@@ -87,3 +87,5 @@ Données adaptées du *System Reference Document 5.2.1* de Wizards of the Coast 
 - Scourge Strike et Frostscythe alimentent les effets actifs pour dix tours. L’empoisonnement peut être retiré après une sauvegarde réussie. Les notes d’effets manuelles restent conservées après expiration ou repos long.
 
 - La chaîne Android prépare aussi un APK release non débogable et non signé. Pour une distribution directe, le script de signature locale aligne l’APK, vérifie sa signature et compare l’empreinte au certificat de distribution choisi. Le coffre de clés et ses mots de passe restent hors du dépôt et des exécutions publiques. Une mise à jour de l’application historique exige son certificat existant. Les packages d’essai gardent l’identifiant de préversion. [Signature Android](https://developer.android.com/tools/apksigner)
+
+- Le [run 48321114100](https://github.com/woodymassart-ops/Dk-app/actions/runs/48321114100) a produit l’APK release non signé en plus des deux packages d’essai. La CI suivante vérifie la signature avec un certificat jetable et détruit cet APK signé après la vérification. La distribution conserve une clé distincte.
