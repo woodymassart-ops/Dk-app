@@ -1,6 +1,6 @@
 import React,{useState} from 'react';
 
-export type Entry={name:string;detail:string;value:number;image?:string;spellEffect?:string};
+export type Entry={name:string;detail:string;value:number;image?:string;spellEffect?:string;turnOwner?:{kind:'caster'}|{kind:'target';name:string}};
 
 export function Collection({id,title,entries,onChange,numeric='Valeur',illustrations=false}:{
   id?:string;

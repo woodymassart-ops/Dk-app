@@ -1,4 +1,4 @@
-import {trackOneMinuteEffect} from './spellEffects';
+import {trackNextCasterTurn,trackNextTargetTurn,trackOneMinuteEffect} from './spellEffects';
 import {health,roll,type Character} from './rules';
 import {spendSpell,type SpellCast} from './runicCombat';
 import type {SpellTarget} from './targetedSpells';
@@ -26,8 +26,10 @@ export function resolveAreaSpell(character:Character,spell:SpellCast,slot:number
   const events=targets.map((target,index)=>{
     const total=target.saved?Math.floor(damage!.total/2):damage!.total;
     const effect=target.saved?area.saved:area.failed;
-    if(spell.name==='Frostscythe'&&!target.saved&&effect){
-      current=trackOneMinuteEffect(current,spell.name,names[index],effect);
+    if(effect){
+      if(spell.name==='Frostscythe')current=trackOneMinuteEffect(current,spell.name,names[index],effect);
+      if(spell.name==='Death and Decay')current=trackNextCasterTurn(current,spell.name,names[index],effect);
+      if(spell.name==='Remorseless Winter')current=trackNextTargetTurn(current,spell.name,names[index],effect);
     }
     return {round:character.round,text:spell.name+' - '+names[index]+' : '+total+' dégâts '+area.type+'. JS '+(target.saved?'réussi.':'raté.')+(effect?' '+effect:'')};
   });

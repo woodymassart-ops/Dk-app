@@ -108,3 +108,5 @@ Données adaptées du *System Reference Document 5.2.1* de Wizards of the Coast 
 Le développement passe en `13.0.0-beta.1`. Le moteur de combat couvre déjà l’initiative et les tours, les dés, les dégâts et soins runiques, les sorts de zone à plusieurs cibles et le suivi de certains effets d’une minute. Cette étape ouvre la recette V13. Les durées dépendantes du tour des cibles et les règles laissées au MJ restent à confirmer.
 
 Le numéro affiché dans l’application et celui des packages proviennent du même manifeste. Les clés des sauvegardes et l’identifiant Android de préversion restent compatibles. La recette croisée et la distribution Android signée restent des critères de livraison V16.
+
+- Chains of Ice et Remorseless Winter suivent la fin du prochain tour de la cible lorsque son nom correspond à un participant unique. Death and Decay expire à la fin du prochain tour de Mordrim. Les effets des cibles hors initiative restent disponibles pour un retrait manuel.

@@ -1,4 +1,4 @@
-import {trackOneMinuteEffect} from './spellEffects';
+import {trackNextTargetTurn,trackOneMinuteEffect} from './spellEffects';
 import {health,roll,type Character} from './rules';
 import {spendSpell,type SpellCast} from './runicCombat';
 
@@ -47,8 +47,9 @@ export function resolveTargetedSpell(character:Character,spell:SpellCast,slot:nu
   const base=roll(slot,10,0,random);
   const total=target.saved?Math.floor(base.total/2):base.total;
   const note='Vitesse divisée par deux jusqu’à la fin du prochain tour de la cible.';
+  const slowed=target.saved?spent:trackNextTargetTurn(spent,spell.name,name,note);
   const current={
-    ...spent,
+    ...slowed,
     rolls:[{label:spell.name+' / '+name,dice:base.dice,modifier:total-base.total,total},...spent.rolls].slice(0,50),
   };
   return log(total+' d\u00e9g\u00e2ts de froid.'+(target.saved?' JS r\u00e9ussi.':' JS rat\u00e9. '+note),current);
