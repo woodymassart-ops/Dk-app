@@ -5,7 +5,8 @@ import {profileKey,parseProfiles} from './profileStorage';
 const allowed=new Set([characterKey,profileKey,buildsKey,'mordrim-rail','dk-sheet-v1','mordrim-builds','ebon-v4-vault']);
 const prefixes=[characterKey+'-backup-',characterKey+'-legacy-'];
 const permitted=(key:string)=>allowed.has(key)||prefixes.some(prefix=>key.startsWith(prefix));
-const format='mordrim-portable-v1';
+export const portableBackupFormat='mordrim-portable-v1';
+const format=portableBackupFormat;
 
 export function snapshot(storage:Storage){
   const values:Record<string,string>={};

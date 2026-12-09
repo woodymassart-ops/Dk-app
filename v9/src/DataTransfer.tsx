@@ -2,9 +2,9 @@ import {characterKey,parseCharacter} from './characterStorage';
 import {profileKey,parseProfiles} from './profileStorage';
 import {buildsKey,parseBuilds} from './buildStorage';
 import React,{useState} from 'react';
-import {downloadJson,parseBackup,replaceBackup,snapshot} from './portableBackup';
+import {downloadJson,parseBackup,portableBackupFormat,replaceBackup,snapshot} from './portableBackup';
 import {androidFiles,keepAndroidRecovery,recoveryKey,shareAndroidRecovery,shareTextFile} from './androidFiles';
-import {decryptBackup,encryptBackup} from './encryptedBackup';
+import {decryptBackup,encryptBackup,encryptedBackupFormat} from './encryptedBackup';
 
 export default function DataTransfer({disabled,confirmRestore}:{disabled:boolean;confirmRestore:(description:string,run:()=>Promise<void>)=>void}){
   const [message,setMessage]=useState(''),[phrase,setPhrase]=useState(''),[encrypted,setEncrypted]=useState(true),[busy,setBusy]=useState(false);
@@ -37,9 +37,31 @@ export default function DataTransfer({disabled,confirmRestore}:{disabled:boolean
     setBusy(true);
     setMessage('');
     try{
-      if(file.size>20_000_000)throw new Error();
+      if(file.size>20_000_000){
+        setMessage('Fichier trop volumineux. La limite d’import est de 20 Mo.');
+        return;
+      }
       const raw=await file.text();
-      const contents=parseBackup(encrypted?await decryptBackup(raw,passphrase):raw);
+      const format=JSON.parse(raw)?.format;
+      if(format!==encryptedBackupFormat&&format!==portableBackupFormat){
+        setMessage('Ce fichier ne contient pas une sauvegarde portable Mordrim.');
+        return;
+      }
+      if(encrypted&&format===portableBackupFormat){
+        setMessage('Ce fichier est un JSON non chiffré. Choisis ce format puis sélectionne à nouveau le fichier.');
+        return;
+      }
+      if(!encrypted&&format===encryptedBackupFormat){
+        setMessage('Ce fichier est chiffré. Choisis le format chiffré et saisis la phrase secrète.');
+        return;
+      }
+      let contents;
+      if(encrypted){
+        let plain;
+        try{plain=await decryptBackup(raw,passphrase)}
+        catch{setMessage('Phrase secrète incorrecte ou fichier chiffré altéré.');return}
+        contents=parseBackup(plain);
+      }else contents=parseBackup(raw);
       const incoming=parseCharacter(contents[characterKey]);
       const profiles=contents[profileKey]?parseProfiles(contents[profileKey]).profiles.length:1;
       const builds=contents[buildsKey]?parseBuilds(contents[buildsKey]).length:0;
@@ -50,7 +72,7 @@ export default function DataTransfer({disabled,confirmRestore}:{disabled:boolean
       }
       const description='Fiche actuelle : '+localName+'. Fiche du fichier : '+incoming.name+' (niveau '+incoming.level+'). '+profiles+' profil(s) et '+builds+' build(s) dans le fichier.';
       confirmRestore(description,()=>restoreContents(contents,passphrase));
-    }catch{setMessage('Fichier invalide ou phrase secrète incorrecte.')}
+    }catch{setMessage('Impossible de lire cette sauvegarde. Sélectionne un export portable Mordrim valide.')}
     finally{setBusy(false)}
   }
 

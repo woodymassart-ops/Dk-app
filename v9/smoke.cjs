@@ -233,6 +233,10 @@ async function verifyEncryptedBackup(page) {
   const phrase=section.getByLabel(/Phrase secr/);
   const input=section.getByLabel('Restaurer une sauvegarde portable');
   const secret='phrase de test pour Mordrim';
+  await section.getByRole('combobox',{name:/Format/}).selectOption('plain');
+  await input.setInputFiles({name:'fiche.json',mimeType:'application/json',buffer:Buffer.from('{}')});
+  await section.getByRole('status').filter({hasText:/pas une sauvegarde portable/}).waitFor();
+  await section.getByRole('combobox',{name:/Format/}).selectOption('encrypted');
   await phrase.fill(secret);
   const pending=page.waitForEvent('download');
   await section.getByRole('button',{name:'Exporter la sauvegarde portable',exact:true}).click();

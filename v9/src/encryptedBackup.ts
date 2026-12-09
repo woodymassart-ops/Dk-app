@@ -1,4 +1,5 @@
-const format='mordrim-encrypted-v1';
+export const encryptedBackupFormat='mordrim-encrypted-v1';
+const format=encryptedBackupFormat;
 const encoder=new TextEncoder();
 const context=encoder.encode(format);
 
