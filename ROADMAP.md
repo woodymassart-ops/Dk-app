@@ -103,3 +103,8 @@ Données adaptées du *System Reference Document 5.2.1* de Wizards of the Coast 
 - Le [run 48342974588](https://github.com/woodymassart-ops/Dk-app/actions/runs/48342974588) a préparé l’APK. Le runner Windows ne disposait plus d’unzip. L’extraction des archives et le contrôle des illustrations passent désormais par Python sur les deux plateformes.
 
 - Le [run 48346117781](https://github.com/woodymassart-ops/Dk-app/actions/runs/48346117781) confirme les packages Windows et Android après la correction d’extraction. L’émulateur se déconnecte après le choix du fichier. La recette vérifie son empreinte sur Android, consigne le refus du fichier s’il est affiché et alloue davantage de mémoire à l’émulateur.
+
+### V13 Runic Warfare bêta 1
+Le développement passe en `13.0.0-beta.1`. Le moteur de combat couvre déjà l’initiative et les tours, les dés, les dégâts et soins runiques, les sorts de zone à plusieurs cibles et le suivi de certains effets d’une minute. Cette étape ouvre la recette V13. Les durées dépendantes du tour des cibles et les règles laissées au MJ restent à confirmer.
+
+Le numéro affiché dans l’application et celui des packages proviennent du même manifeste. Les clés des sauvegardes et l’identifiant Android de préversion restent compatibles. La recette croisée et la distribution Android signée restent des critères de livraison V16.
