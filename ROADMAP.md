@@ -41,3 +41,4 @@ Sources techniques du chiffrement : [paramètres AES-GCM](https://developer.mozi
 
 ### Vérification Android de la bêta 2
 Le [run 48202375398](https://github.com/woodymassart-ops/Dk-app/actions/runs/48202375398) a fourni les packages Android et Windows. La capture Android de cette exécution est blanche : l'activité avait démarré sans preuve du chargement de Mordrim. Le smoke contrôle désormais le contenu de la WebView avant la capture et conserve les diagnostics en cas d'échec.
+- La version active conserve des copies automatiques locales sur Windows et Android. La restauration garde les données précédentes, y compris si elles sont illisibles. Les copies locales restent dans le profil de l’appareil.

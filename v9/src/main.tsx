@@ -25,6 +25,8 @@ import Campaign from './Campaign';
 import GameGuide from './GameGuide';
 import Inventory from './Inventory';
 import DataTransfer from './DataTransfer';
+import RecoveryHistory from './RecoveryHistory';
+import {saveRecovery} from './automaticBackup';
 import PdfExport from './PdfExport';
 const pages=['Personnage','Combat','Grimoire','Inventaire','Repos','Lore','Campagne','Paramètres','Bibliothèque'] as const;
 type Page=typeof pages[number];
@@ -99,6 +101,19 @@ async function importLegacyProfiles(file:File){
     setModal({title:'Importer le coffre V4',body:count+' profil(s) à ajouter. Le profil actif reste identique.',run:()=>saveProfiles(updated)});
   }catch{setToast('Import refusé. Vérifie le format, la taille et les archives déjà importées.')}
 }
+
+useEffect(()=>{
+  if(protectedSave||training)return;
+  const save=()=>{void saveRecovery(localStorage).catch(()=>{})};
+  save();
+  const timer=window.setInterval(save,60_000);
+  const onHide=()=>{if(document.visibilityState==='hidden')save()};
+  document.addEventListener('visibilitychange',onHide);
+  return ()=>{
+    window.clearInterval(timer);
+    document.removeEventListener('visibilitychange',onHide);
+  };
+},[protectedSave,training]);
 
 async function importCharacter(file:File){
   if(locked||training)return;
@@ -200,6 +215,7 @@ return <div className={'app '+(c.motion?'':'quiet')} data-spec={c.spec} data-rai
   if(file)void importCharacter(file);
 }}/></label><p role="status">{storageMessage}</p><button disabled={protectedSave||locked||!!training} onClick={()=>setModal({title:'Nouvelle fiche',body:'Réinitialiser les données de cette version uniquement ?',run:()=>setC(initial())})}>Réinitialiser la fiche</button><p>Import des fiches React V11/V12 et transfert partiel des fiches historiques V2.</p></section>}
 {page==='Paramètres'&&<DataTransfer disabled={locked||!!training} confirmRestore={run=>setModal({title:'Restaurer la sauvegarde portable',body:'La sauvegarde remplace les fiches, builds et profils actuels. Une copie de secours sera exportée avant la restauration.',run})}/>}
+{page==='Paramètres'&&<RecoveryHistory disabled={locked||!!training} confirmRestore={run=>setModal({title:'Restaurer une copie automatique',body:'La fiche actuelle sera conservée dans une copie locale avant restauration.',run})}/>}
 {page==='Bibliothèque'&&<Suspense fallback={<p role="status">Ouverture de la bibliothèque…</p>}><Library initialPage={libraryPage}/></Suspense>}</main><nav className="bottom">{[0,1,2,4].map(i=><button key={i} aria-current={page===pages[i]?'page':undefined} onClick={()=>go(pages[i])}><i>{glyph[i]}</i>{pages[i]}</button>)}<button onClick={()=>setMore(!more)} aria-expanded={more}><i>☰</i>Plus</button></nav>{more&&<div className="more">{[3,5,6,7,8].map(i=><button key={i} onClick={()=>go(pages[i])}>{glyph[i]} {pages[i]}</button>)}</div>}{modal&&<div className="shade" onClick={()=>{if(!modalBusy)setModal(null)}}><section data-app-dialog role="dialog" aria-modal="true" aria-labelledby="modal-heading" className="dialog" onClick={e=>e.stopPropagation()}><small>ᚱ EBON BLADE</small><h2 id="modal-heading">{modal.title}</h2><p>{modal.body}</p><div className="row"><button autoFocus disabled={modalBusy} onClick={()=>setModal(null)}>Annuler</button><button className="primary" disabled={modalBusy} onClick={async()=>{
   setModalBusy(true);
   try{await modal.run();setModal(null);feedback()}
