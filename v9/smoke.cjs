@@ -337,6 +337,9 @@ async function verifyEquipment(page){
   await shield.locator('summary').first().click();
   await shield.getByRole('button',{name:'Équiper',exact:true}).click();
   assert.equal(Number(await defense.locator('b').textContent()),startingDefense+2);
+  await nav.getByRole('button',{name:'Personnage',exact:true}).click();
+  const sheetDefense=page.locator('main .stats div').filter({has:page.getByText('CA',{exact:true})}).first();
+  assert.equal(Number(await sheetDefense.locator('b').textContent()),startingDefense+2);
   await page.reload();
   await nav.getByRole('button',{name:'Inventaire',exact:true}).click();
   assert.equal(Number(await defense.locator('b').textContent()),startingDefense+2);
