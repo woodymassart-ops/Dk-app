@@ -112,3 +112,5 @@ Le numéro affiché dans l’application et celui des packages proviennent du m�
 - Chains of Ice et Remorseless Winter suivent la fin du prochain tour de la cible lorsque son nom correspond à un participant unique. Death and Decay expire à la fin du prochain tour de Mordrim. Les effets des cibles hors initiative restent disponibles pour un retrait manuel.
 
 - Death and Decay propose un jet de dégâts nécrotiques supplémentaires lorsque le joueur confirme qu’une attaque a blessé une cible encore maudite. Le jet reste visible dans l’historique, sans dépenser un deuxième emplacement.
+
+- Préparation Soulforge : la Forge compare les CA et bonus d’attaque d’équipement réellement appliqués. La prévisualisation indique aussi l’évolution du DD et des emplacements maximum avant application.

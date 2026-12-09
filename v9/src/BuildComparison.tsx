@@ -1,7 +1,6 @@
 import React,{useState} from 'react';
-import {mod,proficiency,type Character} from './rules';
-
-type Stats=Pick<Character,'level'|'ac'|'maxhp'|'abilities'>;
+import {mod,type Character} from './rules';
+import {equipmentStats} from './equipment';
 
 export function hitChance(attack:number,defense:number){
   return Math.max(.05,Math.min(.95,(21+attack-defense)/20));
@@ -12,7 +11,7 @@ export function expectedDamage(attack:number,defense:number,diceAverage:number,b
   return (hitChance(attack,defense)-.05)*normal+.05*critical;
 }
 
-export default function BuildComparison({current,candidate,label}:{current:Stats;candidate:Stats;label:string}){
+export default function BuildComparison({current,candidate,label}:{current:Character;candidate:Character;label:string}){
   const [targetAc,setTargetAc]=useState(15),[attacks,setAttacks]=useState(1),[dice,setDice]=useState(7);
   const [enemyBonus,setEnemyBonus]=useState(5),[enemyDice,setEnemyDice]=useState(7);
   const inputs=[
@@ -25,7 +24,7 @@ export default function BuildComparison({current,candidate,label}:{current:Stats
   const average=new Intl.NumberFormat('fr',{maximumFractionDigits:1});
   return <details>
     <summary>Comparer les d&eacute;g&acirc;ts et la survie</summary>
-    <p>Attaques de Force avec ma&icirc;trise. Une attaque adverse par tour. Estimation sans sorts, r&eacute;sistances ni avantage.</p>
+    <p>Attaques de Force avec ma&icirc;trise. Bonus au jet d’attaque et CA d’équipement pris en compte. Une attaque adverse par tour. Estimation hors sorts, résistances et avantage.</p>
     <div className="fields">{inputs.map(input=><label key={input.label}>{input.label}
       <input type="number" min={input.min} max={input.max} value={input.value} onChange={event=>{
         input.set(Math.max(input.min,Math.min(input.max,Number(event.target.value)||0)));
@@ -34,8 +33,9 @@ export default function BuildComparison({current,candidate,label}:{current:Stats
     <div className="stats">
       {([{name:'Fiche actuelle',build:current},{name:label,build:candidate}]).map(({name,build})=>{
         const strength=mod(build.abilities.FOR);
-        const dealt=attacks*expectedDamage(proficiency(build.level)+strength,targetAc,dice,strength);
-        const taken=expectedDamage(enemyBonus,build.ac,enemyDice,0);
+        const stats=equipmentStats(build);
+        const dealt=attacks*expectedDamage(stats.attack,targetAc,dice,strength);
+        const taken=expectedDamage(enemyBonus,stats.ac,enemyDice,0);
         return <div key={name}><small>{name}</small><p>{average.format(dealt)} d&eacute;g&acirc;ts / tour</p><p>{average.format(build.maxhp/taken)} tours estim&eacute;s depuis les PV max</p></div>;
       })}
     </div>
