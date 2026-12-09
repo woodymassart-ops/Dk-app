@@ -1,6 +1,9 @@
 name: Runeforged V11
 on:
   workflow_dispatch:
+  pull_request:
+    branches: [main]
+    paths: ['v9/**', '.github/workflows/v9.yml', 'EbonBladeCompanion_V2_GitHub.zip', 'Mordrim_Lore_8_chapitres.zip', 'Mordrim_Lore_Runeforged.zip']
   push:
     branches: [main]
     paths: ['v9/**', '.github/workflows/v9.yml', 'Mordrim_Lore_8_chapitres.zip', 'Mordrim_Lore_Runeforged.zip']

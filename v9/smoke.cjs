@@ -1,2 +1,62 @@
 const {chromium}=require('playwright'),assert=require('node:assert/strict'),http=require('node:http'),fs=require('node:fs'),path=require('node:path');
-(async()=>{const server=http.createServer((req,res)=>{try{const f=path.join(process.cwd(),'dist',req.url==='/'?'index.html':req.url);res.setHeader('Content-Type',f.endsWith('.js')?'application/javascript':f.endsWith('.css')?'text/css':f.endsWith('.webp')?'image/webp':'text/html');res.end(fs.readFileSync(f))}catch{res.statusCode=404;res.end()}});await new Promise(r=>server.listen(0,'127.0.0.1',r));let browser;try{browser=await chromium.launch({args:['--no-sandbox']});const p=await browser.newPage({viewport:{width:390,height:844},reducedMotion:'reduce'}),errors=[];p.on('pageerror',e=>errors.push(e.message));await p.goto('http://127.0.0.1:'+server.address().port);await p.locator('.hero').waitFor();fs.mkdirSync('screenshots',{recursive:true});assert.equal(await p.locator('iframe').count(),0);assert.equal(await p.locator('.hp').count(),1);await p.locator('.bottom').getByRole('button',{name:'Combat'}).click();await p.getByRole('button',{name:'Dégâts',exact:true}).click();assert.match(await p.locator('.hp').textContent(),/29 \/ 34/);await p.getByRole('button',{name:'Nouveau tour'}).click();assert.match(await p.locator('.sectiontop').textContent(),/ROUND 2/);await p.locator('.bottom').getByRole('button',{name:'Repos'}).click();await p.getByRole('button',{name:'Repos long',exact:true}).click();await p.getByRole('button',{name:'Confirmer',exact:true}).click();assert.match(await p.locator('.hp').textContent(),/34 \/ 34/);await p.locator('.bottom').getByRole('button',{name:'Grimoire'}).click();await p.locator('.book-leaf').first().waitFor();const before=await p.locator('.book-leaf h3').first().textContent();await p.getByRole('button',{name:'Page suivante'}).click();assert.notEqual(await p.locator('.book-leaf h3').first().textContent(),before);await p.getByRole('button',{name:'Page précédente'}).click();assert.equal(await p.locator('.book-leaf h3').first().textContent(),before);await p.getByRole('textbox',{name:'Rechercher un sort'}).fill('Bless');await p.locator('.book-leaf h3').filter({hasText:'Bless'}).first().waitFor();await p.getByRole('textbox',{name:'Rechercher un sort'}).fill('');for(const width of [320,390,768,1024,1440,1920]){await p.setViewportSize({width,height:900});const mobile=width<1000;for(const name of ['Personnage','Combat','Grimoire','Repos','Lore','Inventaire','Campagne','Paramètres']){if(mobile&&['Lore','Inventaire','Campagne','Paramètres'].includes(name)){await p.locator('.bottom').getByRole('button',{name:'Plus'}).click();await p.locator('.more').getByRole('button',{name}).click()}else await p.locator(mobile?'.bottom':'.sidebar').getByRole('button',{name}).click();assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'Overflow '+name+' '+width);if(name==='Lore'){await p.locator('.chapter').evaluate(img=>img.decode());assert.ok(await p.locator('.chapter').evaluate(img=>img.naturalWidth>0));assert.equal(await p.locator('.biography-facts>div').count(),8);await p.getByRole('button',{name:'Lire la chronique originale intégrale'}).click();assert.equal(await p.locator('#full-biography article.original-chapter').count(),11);assert.match(await p.locator('#full-biography').textContent(),/Tant que je me tiendrai debout/);assert.match(await p.locator('#full-biography').textContent(),/Zereth Mortis/);assert.match(await p.locator('#full-biography').textContent(),/niveau 17/);await p.getByRole('button',{name:'Fermer la chronique originale intégrale'}).click();await p.locator('.codex nav button').nth(6).click();assert.match(await p.locator('.codex .original-chronicle').textContent(),/saronite/);await p.locator('.codex nav button').first().click()}if(width===390||width===1440)await p.screenshot({path:'screenshots/'+name+'-'+width+'.png'});}}assert.deepEqual(errors,[]);console.log('V9 single interface, combat, rest and responsive navigation passed')}finally{await browser?.close();server.close()}})().catch(e=>{console.error(e);process.exitCode=1});
+(async()=>{const server=http.createServer((req,res)=>{try{const f=path.join(process.cwd(),'dist',req.url==='/'?'index.html':req.url);res.setHeader('Content-Type',(f.endsWith('.js')||f.endsWith('.mjs'))?'application/javascript':f.endsWith('.css')?'text/css':f.endsWith('.webp')?'image/webp':f.endsWith('.pdf')?'application/pdf':'text/html');res.end(fs.readFileSync(f))}catch{res.statusCode=404;res.end()}});await new Promise(r=>server.listen(0,'127.0.0.1',r));let browser;try{browser=await chromium.launch({executablePath:process.env.MORDRIM_SMOKE_CHROMIUM,args:['--no-sandbox']});const p=await browser.newPage({viewport:{width:390,height:844},reducedMotion:'reduce'}),errors=[];p.on('pageerror',e=>errors.push(e.message));await p.goto('http://127.0.0.1:'+server.address().port);await p.locator('.hero').waitFor();fs.mkdirSync('screenshots',{recursive:true});assert.equal(await p.locator('iframe').count(),0);assert.equal(await p.locator('.hp').count(),1);await p.locator('.bottom').getByRole('button',{name:'Combat'}).click();await p.getByRole('button',{name:'Dégâts',exact:true}).click();assert.match(await p.locator('.hp').textContent(),/29 \/ 34/);await p.getByRole('button',{name:'Nouveau tour'}).click();assert.match(await p.locator('.sectiontop').textContent(),/ROUND 2/);await p.locator('.bottom').getByRole('button',{name:'Repos'}).click();await p.getByRole('button',{name:'Repos long',exact:true}).click();await p.getByRole('button',{name:'Confirmer',exact:true}).click();assert.match(await p.locator('.hp').textContent(),/34 \/ 34/);await p.locator('.bottom').getByRole('button',{name:'Grimoire'}).click();await p.locator('.book-leaf').first().waitFor();const before=await p.locator('.book-leaf h3').first().textContent();await p.getByRole('button',{name:'Page suivante'}).click();assert.notEqual(await p.locator('.book-leaf h3').first().textContent(),before);await p.getByRole('button',{name:'Page précédente'}).click();assert.equal(await p.locator('.book-leaf h3').first().textContent(),before);await p.getByRole('textbox',{name:'Rechercher un sort'}).fill('Bless');await p.locator('.book-leaf h3').filter({hasText:'Bless'}).first().waitFor();await p.getByRole('textbox',{name:'Rechercher un sort'}).fill('');for(const width of [320,390,768,1024,1440,1920]){await p.setViewportSize({width,height:900});const mobile=width<1000;if(width===1440)await verifyRail(p);for(const name of ['Personnage','Combat','Grimoire','Repos','Lore','Inventaire','Campagne','Paramètres','Bibliothèque']){if(mobile&&['Lore','Inventaire','Campagne','Paramètres','Bibliothèque'].includes(name)){await p.locator('.bottom').getByRole('button',{name:'Plus'}).click();await p.locator('.more').getByRole('button',{name}).click()}else await p.locator(mobile?'.bottom':'.sidebar').getByRole('button',{name}).click();assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'Overflow '+name+' '+width);if(name==='Lore'){await p.locator('.chapter').evaluate(img=>img.decode());assert.ok(await p.locator('.chapter').evaluate(img=>img.naturalWidth>0));assert.equal(await p.locator('.biography-facts>div').count(),8);await p.getByRole('button',{name:'Lire la chronique originale intégrale'}).click();assert.equal(await p.locator('#full-biography article.original-chapter').count(),11);assert.match(await p.locator('#full-biography').textContent(),/Tant que je me tiendrai debout/);assert.match(await p.locator('#full-biography').textContent(),/Zereth Mortis/);assert.match(await p.locator('#full-biography').textContent(),/niveau 17/);await p.getByRole('button',{name:'Fermer la chronique originale intégrale'}).click();await p.locator('.codex nav button').nth(6).click();assert.match(await p.locator('.codex .original-chronicle').textContent(),/saronite/);await p.locator('.codex nav button').first().click()}if(name==='Personnage'&&width===1440)await verifyForge(p);if(name==='Bibliothèque'&&(width===390||width===1440))await verifyLibrary(p);if(width===390||width===1440)await p.screenshot({path:'screenshots/'+name+'-'+width+'.png'});}}assert.deepEqual(errors,[]);console.log('V9 single interface, combat, rest and responsive navigation passed')}finally{await browser?.close();server.close()}})().catch(e=>{console.error(e);process.exitCode=1});
+async function verifyLibrary(page) {
+  const srd = page.getByRole('button', {name:'D&D 2024 — Règles fondamentales', exact:true});
+  const paladin = page.getByRole('button', {name:'Paladin — D&D 2024', exact:true});
+  const wow = page.getByRole('button', {name:'World of Warcraft — Dungeons & Dragons', exact:true});
+  await srd.click();
+  await paladin.click();
+  await wow.click();
+  await paladin.click();
+  await page.waitForFunction(() => {
+    const canvas = document.querySelector('.library canvas');
+    if (!canvas || canvas.width <= 300) return false;
+    return canvas.getContext('2d').getImageData(0,0,canvas.width,canvas.height).data.some(value => value > 0);
+  });
+  const control = page.getByRole('spinbutton',{name:'Page PDF'});
+  const pages = Number(await control.getAttribute('max'));
+  assert.ok(pages > 1 && pages < 20, 'The embedded Paladin annex is selected');
+  await control.fill('2');
+  await page.locator('.library canvas[aria-label^="Page 2"]').waitFor();
+  await page.getByRole('button',{name:'Zoomer',exact:true}).click();
+  await page.locator('.library input[type=file]').setInputFiles({
+    name:'invalide.pdf', mimeType:'application/pdf', buffer:Buffer.from('PDF invalide')
+  });
+  await page.locator('.library [role=status]').filter({hasText:'ouvrage précédent est conservé'}).waitFor();
+  assert.equal(Number(await control.getAttribute('max')),pages);
+  await wow.click();
+  await paladin.click();
+  await page.locator('.library canvas').waitFor();
+}
+
+async function verifyRail(page) {
+  const app = page.locator('.app');
+  await page.getByRole('button',{name:/tracter le menu/}).click();
+  assert.equal(await app.getAttribute('data-rail'),'compact');
+  await page.reload();
+  await app.waitFor();
+  assert.equal(await app.getAttribute('data-rail'),'compact');
+  await page.screenshot({path:'screenshots/Menu-compact-1440.png'});
+  await page.getByRole('button',{name:/ployer le menu/}).click();
+}
+
+async function verifyForge(page) {
+  const forge = page.locator('.forge');
+  await forge.getByRole('button',{name:'Givre',exact:true}).click();
+  await forge.getByRole('button',{name:'Niveau 10',exact:true}).click();
+  await forge.getByRole('button',{name:'Comparer le preset'}).click();
+  const dialog = page.getByRole('dialog',{name:'',exact:true});
+  assert.match(await dialog.innerText(),/104/);
+  const original = await page.evaluate(()=>localStorage.getItem('ebon-runeforged-v9'));
+  await dialog.getByRole('button',{name:'Annuler',exact:true}).click();
+  assert.equal(await page.evaluate(()=>localStorage.getItem('ebon-runeforged-v9')),original);
+  await forge.getByRole('button',{name:'Comparer le preset'}).click();
+  await page.screenshot({path:'screenshots/Forge-1440.png'});
+  await dialog.getByRole('button',{name:'Appliquer',exact:true}).click();
+  await page.waitForFunction(()=>JSON.parse(localStorage.getItem('ebon-runeforged-v9')).level===10);
+  const state = await page.evaluate(()=>JSON.parse(localStorage.getItem('ebon-runeforged-v9')));
+  assert.equal(state.spec,'Frost');
+  assert.deepEqual(state.slots,JSON.parse(original).slots);
+  assert.equal(state.hp,JSON.parse(original).hp);
+  assert.match(await forge.innerText(),/Avant modification/);
+}

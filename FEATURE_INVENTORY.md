@@ -17,3 +17,9 @@ Les éléments ci-dessous sont une liste de contrôle, pas une certification d'e
 | Guide/MJ/Références | rubriques historiques V3 | auditer chaque panneau et réintégrer sans menus doubles |
 ## Pistes sources
 v3/v3.js : applyPreset, restoreBuild, applyPointBuyV11 et onglets. v4/v4.js : comparaison, verrouillage, profils, archivage avant preset, entraînement. v5/dice.js : dés historiques ; v6–7 : panneaux et navigation ; v8/src/main.tsx : accès classique aux profils et presets, import JSON, inventaire. Archive V2 : contenu de référence, inspecter sans l'écraser.
+
+## Constats de la reprise
+- Archive V2 : la variable `catalog` fournit 61 lignes, et l'extracteur restitue les 61. Le total attendu de 71 reste à expliquer. Les 11 sections canoniques et les 8 faits sont présents ; l'archive graphique fournit 8 WebP et aucun fichier `uther.webp`.
+- Forge : les valeurs historiques de `applyPreset` et les coûts et bonus de `applyPointBuyV11` sont repris dans la V12. Le smoke vérifie l'annulation, la copie préalable et la conservation des PV et emplacements. L'origine, les compétences et les dons ne sont pas encore des champs structurés.
+- Sauvegardes historiques : `dk-sheet-v1`, `mordrim-builds`, `ebon-v4-vault`. Sauvegardes actives : `ebon-runeforged-v9`, `mordrim-builds-v1`. Le wrapper Electron V2 ne collecte que les deux premiers champs historiques. Son export natif ne couvre donc pas la fiche React courante ; corriger avant d'annoncer une sauvegarde complète.
+- Bibliothèque : l'ouvrage précédent est conservé si la lecture ou l'enregistrement de son remplaçant échoue. Le smoke couvre les changements d'ouvrage, le rendu et le rejet d'un PDF invalide.
