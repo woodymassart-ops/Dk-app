@@ -236,7 +236,7 @@ jobs:
           target: google_apis
           arch: x86_64
           profile: pixel_2
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-snapshot -camera-back none -no-boot-anim -memory 2048 -cores 2
+          emulator-options: -no-window -gpu swiftshader -feature -Vulkan -noaudio -no-snapshot -camera-back none -no-boot-anim -memory 2048 -cores 2
           disable-animations: true
           script: bash v9/smoke-android.sh
       - uses: actions/upload-artifact@v4

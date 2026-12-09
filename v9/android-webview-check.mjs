@@ -51,8 +51,8 @@ try{
     }finally{controller.abort();calls.delete(id)}
 
   }
-  async function evaluate(expression){
-    const reply=await send('Runtime.evaluate',{returnByValue:true,expression});
+  async function evaluate(expression,timeout=8000){
+    const reply=await send('Runtime.evaluate',{returnByValue:true,expression},timeout);
     if(reply.exceptionDetails)throw Error(reply.exceptionDetails.exception?.description??reply.exceptionDetails.text);
     return reply.result.value;
   }
@@ -77,9 +77,10 @@ try{
       if(!settings)return false;
       settings.click();
       return true;
-    })()`);
+    })()`,16000);
     if(!opened)throw Error('Unable to open Android settings');
     await until("document.querySelector('#settings-transfer input[type=password]') !== null",'Android transfer settings');
+    console.log('Android transfer settings opened.');
     await evaluate(`(() => {
       const phrase=document.querySelector('#settings-transfer input[type=password]');
       Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(phrase,'phrase temporaire de recette Windows');
