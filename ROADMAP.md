@@ -4,7 +4,7 @@
 Récupérer CI actuelle, corriger erreur TypeScript/PDF et toute régression, tester build local, identifier archive source et inventaire complet. Comparer captures PC/mobile réelles à V12 validée. Fixer la stratégie de migration et de distribution privée Warcraft.
 ### Reprise du 9 décembre 2026
 - Base étudiée : `main` (`f7f10ee`). Le correctif TypeScript déjà présent compile localement ; le run [48189150424](https://github.com/woodymassart-ops/Dk-app/actions/runs/48189150424) a réussi sur le commit `0c84b65`.
-- Tests locaux : 7 tests V2, 4 tests V9, build Vite, extraction de 61 entrées du catalogue et des 11 chapitres originaux. Smoke Chromium de 320 à 1 920 px avec captures PC et mobile, incluant la bibliothèque, la Forge et le menu compact.
+- Tests locaux : 7 tests V2, 4 tests V9, build Vite, extraction de 61 entrées du catalogue historique, complétées par 10 sorts Warcraft vérifiés et des 11 chapitres originaux. Smoke Chromium de 320 à 1 920 px avec captures PC et mobile, incluant la bibliothèque, la Forge et le menu compact.
 - Bibliothèque : SRD français 5.2.1 compilé (380 pages), annexe Paladin (7 pages avec attribution), rendu PDF et rejet d'un import invalide testés. La recette native est en attente.
 - Les valeurs des presets et le Point Buy sont tirés du code historique. Il reste à valider les règles de campagne, retrouver l'illustration d'Uther et comparer le rendu à la référence approuvée.
 - La restauration React est testée, avec rejet d'un JSON invalide et copie de secours. Le transfert V2 importe la fiche et ses ressources, avec conservation du fichier source. Profils, verrouillage et reprise des données V4 restent requis pour la recette V12. Les versions V13 à V16 restent ouvertes.

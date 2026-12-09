@@ -8,18 +8,18 @@ async function stored(key:string,file?:File):Promise<File|undefined>{const d=awa
 const books=[{id:'wow',title:'World of Warcraft — Dungeons & Dragons',url:''},{id:'dnd',title:'D&D 2024 — Règles fondamentales',url:'https://www.dndbeyond.com/sources/dnd/br-2024'},{id:'paladin',title:'Paladin — D&D 2024',url:'https://www.dndbeyond.com/classes/2190881-paladin'}] as const;
 type BookId = typeof books[number]['id'];
 
-export default function Library(){
+export default function Library({initialPage=10}:{initialPage?:number}){
   const [book,setBook]=useState<BookId>('wow');
   return <section className="library">
     <h2>Bibliothèque d’Azeroth</h2>
     <nav className="row library-links" aria-label="Ouvrages">
       {books.map(b=><button key={b.id} aria-pressed={book===b.id} onClick={()=>setBook(b.id)}>{b.title}</button>)}
     </nav>
-    <BookReader key={book} book={book}/>
+    <BookReader key={book} book={book} initialPage={initialPage}/>
   </section>;
 }
 
-function BookReader({book}:{book:BookId}){const [doc,setDoc]=useState<PDFDocumentProxy|null>(null),[file,setFile]=useState<File|null>(null),[page,setPage]=useState(book==='wow'?10:1),[zoom,setZoom]=useState(1),[status,setStatus]=useState(''),[width,setWidth]=useState(600);const canvas=useRef<HTMLCanvasElement>(null),wrap=useRef<HTMLDivElement>(null);
+function BookReader({book,initialPage}:{book:BookId;initialPage:number}){const [doc,setDoc]=useState<PDFDocumentProxy|null>(null),[file,setFile]=useState<File|null>(null),[page,setPage]=useState(book==='wow'?initialPage:1),[zoom,setZoom]=useState(1),[status,setStatus]=useState(''),[width,setWidth]=useState(600);const canvas=useRef<HTMLCanvasElement>(null),wrap=useRef<HTMLDivElement>(null);
 const importRequest=useRef<ReturnType<typeof getDocument> | undefined>(undefined);
 const [importing,setImporting]=useState(false);
 const fileChanged=useRef(false);
@@ -59,7 +59,7 @@ async function importBook(candidate:File){
     if(mounted.current)setImporting(false);
   }
 }
-useEffect(()=>{let active=true;setFile(null);setDoc(null);setPage(book==='wow'?10:1);setStatus('');(async()=>{let f:File|undefined;try{f=await stored(book)}catch{}if(!f&&book!=='wow'){try{const r=await fetch('./books/'+book+'.pdf');if(!r.ok)throw Error('PDF absent');const blob=await r.blob();if(await blob.slice(0,5).text()!=='%PDF-')throw Error('PDF invalide');f=new File([blob],book==='dnd'?'D&D 2024 — SRD 5.2.1.pdf':'Paladin 2024 — SRD 5.2.1.pdf',{type:'application/pdf'})}catch{if(active)setStatus('PDF intégré indisponible dans cette compilation.')}}if(active&&!fileChanged.current&&f)setFile(f)})();return()=>{active=false}},[book]);
+useEffect(()=>{let active=true;setFile(null);setDoc(null);setPage(book==='wow'?initialPage:1);setStatus('');(async()=>{let f:File|undefined;try{f=await stored(book)}catch{}if(!f&&book!=='wow'){try{const r=await fetch('./books/'+book+'.pdf');if(!r.ok)throw Error('PDF absent');const blob=await r.blob();if(await blob.slice(0,5).text()!=='%PDF-')throw Error('PDF invalide');f=new File([blob],book==='dnd'?'D&D 2024 — SRD 5.2.1.pdf':'Paladin 2024 — SRD 5.2.1.pdf',{type:'application/pdf'})}catch{if(active)setStatus('PDF intégré indisponible dans cette compilation.')}}if(active&&!fileChanged.current&&f)setFile(f)})();return()=>{active=false}},[book,initialPage]);
 useEffect(()=>{const el=wrap.current;if(!el)return;const obs=new ResizeObserver(()=>setWidth(Math.max(100,el.clientWidth-16)));obs.observe(el);return()=>obs.disconnect()},[]);
 useEffect(()=>{if(!file)return;let active=true;let task:ReturnType<typeof getDocument>|undefined;setDoc(null);setStatus('Ouverture du PDF…');file.arrayBuffer().then(data=>{if(!active)return;task=getDocument({data});return task.promise}).then(d=>{if(d&&active){setDoc(d);setPage(p=>Math.max(1,Math.min(p,d.numPages)));setStatus('')}}).catch(()=>{if(active)setStatus('Impossible de lire ce PDF. Vérifie le fichier.')});return()=>{active=false;void task?.destroy()}},[file]);
 useEffect(()=>{if(!doc||!canvas.current)return;let active=true;let render:ReturnType<Awaited<ReturnType<PDFDocumentProxy['getPage']>>['render']>|undefined;doc.getPage(page).then(p=>{if(!active||!canvas.current)return;const c=canvas.current,v=p.getViewport({scale:1}),scale=Math.min(3,Math.max(.15,width/v.width*zoom)),vp=p.getViewport({scale:scale*Math.min(2,devicePixelRatio||1)});c.width=Math.ceil(vp.width);c.height=Math.ceil(vp.height);c.style.width=Math.round(v.width*scale)+'px';c.style.height='auto';const ctx=c.getContext('2d');if(ctx){render=p.render({canvasContext:ctx,viewport:vp});return render.promise}}).catch(e=>{if(active&&e?.name!=='RenderingCancelledException')setStatus('Erreur de rendu de la page.')});return()=>{active=false;render?.cancel()}},[doc,page,zoom,width]);
