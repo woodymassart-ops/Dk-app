@@ -1,12 +1,12 @@
-import {roll,type Character} from './rules';
+import {health,roll,type Character} from './rules';
 import {spendSpell,type SpellCast} from './runicCombat';
 
-export type SpellTarget={name:string;saved:boolean};
-export const resolvedSpells=new Set(['Death Grip','Chains of Ice']);
+export type SpellTarget={name:string;saved:boolean;hit?:boolean;critical?:boolean};
+export const resolvedSpells=new Set(['Death Grip','Chains of Ice','Leeching Strike']);
 
 export function resolveTargetedSpell(character:Character,spell:SpellCast,slot:number,target:SpellTarget,random=Math.random):Character{
   const name=target.name.trim();
-  if(!name||!resolvedSpells.has(spell.name))return character;
+  if(!name||!resolvedSpells.has(spell.name)||(spell.name==='Leeching Strike'&&!target.hit))return character;
   const spent=spendSpell(character,spell,slot);
   if(spent===character)return character;
 
@@ -17,6 +17,16 @@ export function resolveTargetedSpell(character:Character,spell:SpellCast,slot:nu
 
   if(spell.name==='Death Grip'){
     return log(target.saved?'JS de Force r\u00e9ussi.':'JS de Force rat\u00e9. Tirer vers l\u2019espace libre le plus proche \u00e0 5 pieds ou moins de Mordrim.');
+  }
+
+  if(spell.name==='Leeching Strike'){
+    const damage=roll(slot*(target.critical?2:1),8,0,random);
+    const healing=roll(slot,4,0,random);
+    const healed=health(spent,healing.total,random);
+    return log(damage.total+' dégâts nécrotiques'+(target.critical?' (critique)':'')+'. '+(healed.hp-spent.hp)+' PV récupérés.',{
+      ...healed,
+      rolls:[{label:'Leeching Strike / Dégâts',...damage},{label:'Leeching Strike / Soin',...healing},...healed.rolls].slice(0,50),
+    });
   }
 
   const base=roll(slot,10,0,random);

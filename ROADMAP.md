@@ -78,3 +78,6 @@ Données adaptées du *System Reference Document 5.2.1* de Wizards of the Coast 
 - Le [run 48299268874](https://github.com/woodymassart-ops/Dk-app/actions/runs/48299268874) a validé Windows et détecté la fiche et le menu Android dans la WebView. La capture DevTools a expiré, puis le job a atteint sa limite pendant les diagnostics. La capture du framebuffer sert de repli et les commandes de diagnostic ont une durée bornée. La validation visuelle reste ouverte.
 
 - Le [run 48304403153](https://github.com/woodymassart-ops/Dk-app/actions/runs/48304403153) a terminé le build et la recette Windows. L’émulateur Android s’est déconnecté après installation et lancement. La recette Android s’exécute désormais sur une machine CI distincte et installe l’APK téléchargé depuis les artefacts du même run.
+
+- Leeching Strike attend la confirmation de la touche de mêlée, applique l’emplacement choisi, double seulement les dés de dégâts sur critique et consigne les PV effectivement récupérés.
+- Le [run 48307048269](https://github.com/woodymassart-ops/Dk-app/actions/runs/48307048269) passe après isolation du test Android. La WebView contient la fiche mais l’image système montre encore l’ouverture : le rendu natif de ce build reste à confirmer visuellement.

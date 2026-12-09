@@ -162,7 +162,7 @@ function cast(spell:SpellCast,slot:number,target?:SpellTarget|SpellTarget[]){
   }
   setModal({
     title:spell.name,
-    body:(Array.isArray(target)?target.length+' cible(s) dans la zone. ':target?'Cible : '+target.name+' (sauvegarde '+(target.saved?'réussie':'ratée')+'). ':'')+spell.summary+' Emplacement de niveau '+slot+'.'+(spell.concentration&&c.concentration?' Remplace la concentration actuelle.':''),
+    body:(Array.isArray(target)?target.length+' cible(s) dans la zone. ':target?'Cible : '+target.name+(target.hit?(target.critical?' (touche critique). ':' (touche confirmée). '):' (sauvegarde '+(target.saved?'réussie':'ratée')+'). '):'')+spell.summary+' Emplacement de niveau '+slot+'.'+(spell.concentration&&c.concentration?' Remplace la concentration actuelle.':''),
     run:()=>setC(current=>Array.isArray(target)?resolveAreaSpell(current,spell,slot,target):target?resolveTargetedSpell(current,spell,slot,target):spendSpell(current,spell,slot)),
   });
 }

@@ -23,3 +23,16 @@ test('Chains of Ice rolls the upcast and halves damage if the target saved',()=>
   expect(cast.action).toBe(true);
   expect(resolveTargetedSpell(base,spell,2,{name:' ',saved:false})).toBe(base);
 });
+
+test('Leeching Strike requires a melee hit, and a critical only doubles damage dice',()=>{
+  const base={...initial(),hp:10,slots:[0,0,0,1,0]};
+  const spell={...targeted,name:'Leeching Strike',level:3};
+  const target={name:'Garde',saved:false};
+  expect(resolveTargetedSpell(base,spell,4,target,()=>0)).toBe(base);
+  const cast=resolveTargetedSpell(base,spell,4,{...target,hit:true,critical:true},()=>0);
+  expect(cast.slots[3]).toBe(0);
+  expect(cast.bonus).toBe(true);
+  expect(cast.rolls[0].dice).toHaveLength(8);
+  expect(cast.rolls[1].dice).toHaveLength(4);
+  expect(cast.hp).toBe(14);
+});
