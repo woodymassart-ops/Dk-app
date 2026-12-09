@@ -13,4 +13,10 @@ const input=fs.readFileSync(gradle,'utf8');
 if(!/\bversionCode\s+\d+/.test(input)||!/\bversionName\s+"[^"]+"/.test(input)){
   throw Error('Cannot locate Android version fields.');
 }
-fs.writeFileSync(gradle,input.replace(/\bversionCode\s+\d+/,'versionCode '+code).replace(/\bversionName\s+"[^"]+"/,'versionName "'+version+'"'));
+const {appId}=require('../project/EbonBladeCompanionV2/capacitor.config.json');
+const applicationId=beta?appId+'.preview':appId;
+if(!/\bapplicationId\s+"[^"]+"/.test(input))throw Error('Cannot locate Android applicationId.');
+fs.writeFileSync(gradle,input
+  .replace(/\bapplicationId\s+"[^"]+"/,'applicationId "'+applicationId+'"')
+  .replace(/\bversionCode\s+\d+/,'versionCode '+code)
+  .replace(/\bversionName\s+"[^"]+"/,'versionName "'+version+'"'));
