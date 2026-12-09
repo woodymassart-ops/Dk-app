@@ -1,4 +1,4 @@
-import {initial,type Character} from './rules';
+import {clamp,initial,mod,type Character} from './rules';
 import {parseCharacter} from './characterStorage';
 
 const legacySlots=[
@@ -35,11 +35,13 @@ export function readCharacterImport(raw:string):{character:Character;legacy:bool
     throw new Error('Fiche historique invalide');
   }
 
+  const pool=Math.max(1,1+mod(legacyNumber(source.CHA)));
+  const coil=source.coil===undefined?0:clamp(legacyNumber(source.coil),0,pool);
   const character={
     ...c,level,maxSlots,name:source.name,spec:source.spec,
     hp:legacyNumber(source.hp),maxhp:legacyNumber(source.maxhp),ac:legacyNumber(source.ac),
     speed:legacyNumber(source.speed),movement:0,hitDice:0,
-    freeRuneUsed:source.freeRune!==false,channel:legacyNumber(source.channel),channelMax:level>=11?3:2,
+    freeRuneUsed:source.freeRune!==false,deathCoilSpent:pool-coil,channel:legacyNumber(source.channel),channelMax:level>=11?3:2,
     slots:maxSlots.map((count,i)=>count-Array.from({length:count},(_,j)=>Boolean(spent[i+'-'+j])).filter(Boolean).length),
     abilities:Object.fromEntries(Object.keys(c.abilities).map(key=>[key,legacyNumber(source[key])])),
     weapon:source.weapon,prepared:source.prepared,notes:source.notes,

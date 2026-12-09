@@ -1,5 +1,6 @@
 import React,{useState} from 'react';
 import {type Character} from './rules';
+import {deathCoilPool,type CoilTarget} from './runicCombat';
 
 export default function RuneStrike({character,onConfirm}:{character:Character;onConfirm:(source:{slot:number;celestial:boolean;critical:boolean})=>void}){
   const [slot,setSlot]=useState(0),[hit,setHit]=useState(false),[celestial,setCelestial]=useState(false),[critical,setCritical]=useState(false);
@@ -19,5 +20,27 @@ export default function RuneStrike({character,onConfirm}:{character:Character;on
       setHit(false);
     }}>Lancer Rune Strike</button>
     {character.bonus&&<p>Action bonus consomm&eacute;e.</p>}
+  </details>;
+}
+
+export function DeathCoil({character,onConfirm}:{character:Character;onConfirm:(count:number,target:CoilTarget)=>void}){
+  const {remaining,perCast}=deathCoilPool(character);
+  const [count,setCount]=useState(1),[target,setTarget]=useState<CoilTarget|''>('');
+  return <details>
+    <summary>Death Coil</summary>
+    <p>{remaining} d8 disponibles. Action bonus, portée 60 pieds sur une cible visible. Confirme son jet de Constitution ou le soin d’un mort-vivant.</p>
+    <label>Dés dépensés<input type="number" min="1" max={perCast} value={count} onChange={event=>setCount(+event.target.value)}/></label>
+    <label>Résolution<select value={target} onChange={event=>setTarget(event.target.value as CoilTarget|'')}>
+      <option value="">Choisir</option>
+      <option value="failed">Dégâts : sauvegarde ratée</option>
+      <option value="saved">Dégâts : sauvegarde réussie</option>
+      <option value="self">Soin personnel</option>
+      <option value="undead">Soin d’un autre mort-vivant</option>
+    </select></label>
+    <button className="primary" disabled={!target||character.bonus||count<1||count>perCast||!Number.isInteger(count)} onClick={()=>{
+      if(!target)return;
+      onConfirm(count,target);
+      setTarget('');
+    }}>Lancer Death Coil</button>
   </details>;
 }

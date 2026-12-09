@@ -1,5 +1,5 @@
 'use strict';
-const {app, BrowserWindow, Menu, dialog, shell} = require('electron');
+const {app, BrowserWindow, Menu, dialog, ipcMain, shell} = require('electron');
 const fs = require('node:fs');
 const path = require('node:path');
 const {pathToFileURL} = require('node:url');
@@ -11,6 +11,12 @@ let win, timer, closing=false, busy=false;
 const page=path.join(__dirname,'index.html');
 const pageURL=pathToFileURL(page).href;
 const backupDir=()=>path.join(app.getPath('userData'),'backups');
+ipcMain.handle('mordrim:read-rulebook',async(event,book)=>{
+  if(event.sender!==win?.webContents||event.senderFrame?.url!==pageURL||!['dnd','paladin'].includes(book)){
+    throw new Error('Ouvrage indisponible.');
+  }
+  return new Uint8Array(await fs.promises.readFile(path.join(__dirname,'books',book+'.pdf')));
+});
 function report(e){dialog.showErrorBox('Ebon Blade Companion',String(e.message||e));}
 async function snapshot(){
   if(!win||win.isDestroyed()) throw new Error('Fenêtre indisponible.');
@@ -65,5 +71,5 @@ function menu(){Menu.setApplicationMenu(Menu.buildFromTemplate([
  {label:'Aide',submenu:[{label:'À propos',click:()=>dialog.showMessageBox(win,{title:'Ebon Blade Companion',message:'Ebon Blade Companion '+app.getVersion(),detail:'Application Windows hors ligne. Projet indépendant.'})}]}
 ]));}
 function openExternal(url){try{const u=new URL(url);if(['https:','http:'].includes(u.protocol))shell.openExternal(u.href).catch(console.error)}catch{}}
-async function createWindow(){closing=false;win=new BrowserWindow({width:1360,height:900,minWidth:360,minHeight:420,backgroundColor:'#080e18',title:'Ebon Blade Companion — Mordrim',icon:path.join(__dirname,'../assets/icon.ico'),webPreferences:{nodeIntegration:false,contextIsolation:true,sandbox:true,webSecurity:true,partition:'persist:ebonblade'}});win.webContents.setWindowOpenHandler(({url})=>{openExternal(url);return{action:'deny'}});win.webContents.on('will-navigate',(e,url)=>{if(url!==pageURL){e.preventDefault();openExternal(url)}});win.webContents.session.setPermissionRequestHandler((_wc,_permission,callback)=>callback(false));win.on('close',e=>{if(closing)return;e.preventDefault();closing=true;clearInterval(timer);autoBackup().finally(()=>{if(win&&!win.isDestroyed())win.destroy()})});win.on('closed',()=>{win=null;clearInterval(timer)});menu();await win.loadFile(page);timer=setInterval(autoBackup,60000);await autoBackup();}
+async function createWindow(){closing=false;win=new BrowserWindow({width:1360,height:900,minWidth:360,minHeight:420,backgroundColor:'#080e18',title:'Ebon Blade Companion — Mordrim',icon:path.join(__dirname,'../assets/icon.ico'),webPreferences:{preload:path.join(__dirname,'preload.cjs'),nodeIntegration:false,contextIsolation:true,sandbox:true,webSecurity:true,partition:'persist:ebonblade'}});win.webContents.setWindowOpenHandler(({url})=>{openExternal(url);return{action:'deny'}});win.webContents.on('will-navigate',(e,url)=>{if(url!==pageURL){e.preventDefault();openExternal(url)}});win.webContents.session.setPermissionRequestHandler((_wc,_permission,callback)=>callback(false));win.on('close',e=>{if(closing)return;e.preventDefault();closing=true;clearInterval(timer);autoBackup().finally(()=>{if(win&&!win.isDestroyed())win.destroy()})});win.on('closed',()=>{win=null;clearInterval(timer)});menu();await win.loadFile(page);timer=setInterval(autoBackup,60000);await autoBackup();}
 if(!app.requestSingleInstanceLock()){app.quit()}else{app.on('second-instance',()=>{if(win){if(win.isMinimized())win.restore();win.focus()}});app.whenReady().then(createWindow).catch(report);app.on('window-all-closed',()=>app.quit());}

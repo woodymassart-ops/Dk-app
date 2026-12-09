@@ -26,7 +26,7 @@ export function parseCharacter(raw:string):Character {
   const slots=[c.slots,c.maxSlots];
   if(
     !['Blood','Frost','Unholy'].includes(c.spec)||
-    c.level<1||c.level>20||c.hp<0||c.maxhp<1||c.hp>c.maxhp||
+    c.level<1||c.level>20||c.deathCoilSpent<0||c.hp<0||c.maxhp<1||c.hp>c.maxhp||
     !record(c.abilities)||!Object.keys(defaults.abilities).every(key=>finite(c.abilities[key as keyof Character['abilities']]))||
     !record(c.equipment)||!Object.values(c.equipment).every(strings)||
     !slots.every(list=>Array.isArray(list)&&list.length===5&&list.every(n=>finite(n)&&n>=0))||

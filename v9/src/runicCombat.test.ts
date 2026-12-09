@@ -1,6 +1,6 @@
 import {expect,test} from 'vitest';
 import {initial,longRest,nextTurn} from './rules';
-import {runeStrike} from './runicCombat';
+import {deathCoil,deathCoilPool,runeStrike} from './runicCombat';
 
 test('free Rune Strike spends one bonus action and refreshes on long rest',()=>{
   const base=initial();
@@ -27,4 +27,20 @@ test('a spent action, absent slot or insufficient character level leaves state u
     const source={slot:character.bonus||character.level===1?0:3,celestial:false,critical:false};
     expect(runeStrike(character,source)).toBe(character);
   }
+});
+
+test('Death Coil spends its dice separately from Channel Divinity and recovers at long rest',()=>{
+  const base={...initial(),hp:14};
+  const cast=deathCoil(base,2,'self',()=>0);
+  expect(cast.hp).toBe(16);
+  expect(cast.channel).toBe(base.channel);
+  expect(cast.bonus).toBe(true);
+  expect(deathCoilPool(cast)).toEqual({remaining:1,perCast:1});
+  expect(deathCoil(cast,1,'failed')).toBe(cast);
+  expect(deathCoilPool(longRest(cast))).toEqual({remaining:3,perCast:2});
+});
+test('Improved Death Coil adds its damage even on a successful saving throw',()=>{
+  const cast=deathCoil({...initial(),level:14},2,'saved',()=>0);
+  expect(cast.rolls[0].total).toBe(3);
+  expect(cast.slots).toEqual(initial().slots);
 });

@@ -1,17 +1,21 @@
 import React,{useState} from 'react';
-import {downloadBackup,downloadJson,parseBackup,replaceBackup,snapshot} from './portableBackup';
+import {downloadJson,parseBackup,replaceBackup,snapshot} from './portableBackup';
+import {androidFiles,keepAndroidRecovery,recoveryKey,shareAndroidRecovery,shareTextFile} from './androidFiles';
 import {decryptBackup,encryptBackup} from './encryptedBackup';
 
 export default function DataTransfer({disabled,confirmRestore}:{disabled:boolean;confirmRestore:(run:()=>Promise<void>)=>void}){
   const [message,setMessage]=useState(''),[phrase,setPhrase]=useState(''),[encrypted,setEncrypted]=useState(true),[busy,setBusy]=useState(false);
   const supported=typeof crypto!=='undefined'&&!!crypto.subtle;
-  async function exportFile(passphrase:string,filename:string){
+  async function exportFile(passphrase:string,filename:string,recovery=false){
     const backup=snapshot(localStorage);
-    if(encrypted){
-      const data=await encryptBackup(JSON.stringify(backup),passphrase);
-      downloadJson(data,filename+'.mordrim');
+    const extension=encrypted?'.mordrim':'.json';
+    const raw=JSON.stringify(backup,null,2);
+    const data=encrypted?await encryptBackup(raw,passphrase):raw;
+    if(androidFiles){
+      if(recovery)await keepAndroidRecovery(data,extension);
+      else await shareTextFile(data,filename+extension);
     }else{
-      downloadBackup(backup,filename+'.json');
+      downloadJson(data,filename+extension);
     }
   }
 
@@ -41,7 +45,7 @@ export default function DataTransfer({disabled,confirmRestore}:{disabled:boolean
   async function restoreContents(contents:Record<string,string>,passphrase:string){
     setBusy(true);
     try{
-      await exportFile(passphrase,'mordrim-avant-restauration');
+      await exportFile(passphrase,'mordrim-avant-restauration',true);
       replaceBackup(localStorage,contents);
       window.location.reload();
     }catch{setMessage('Restauration impossible. Les données précédentes ont été conservées.')}
@@ -66,6 +70,10 @@ export default function DataTransfer({disabled,confirmRestore}:{disabled:boolean
       event.currentTarget.value='';
       if(file)void importFile(file);
     }}/></label>
+    {androidFiles&&localStorage.getItem(recoveryKey)&&<button disabled={busy||disabled} onClick={()=>{
+      setBusy(true);
+      void shareAndroidRecovery().catch(()=>setMessage('Impossible de partager la copie de secours.')).finally(()=>setBusy(false));
+    }}>Partager la dernière copie de secours</button>}
     {message&&<p role="status">{message}</p>}
   </section>;
 }

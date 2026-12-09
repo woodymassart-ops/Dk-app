@@ -1,4 +1,4 @@
-name: Runeforged V11
+name: Runeforged V12 Preview
 on:
   workflow_dispatch:
   pull_request:
@@ -8,7 +8,7 @@ on:
     branches: [main]
     paths: ['v9/**', '.github/workflows/v9.yml', 'Mordrim_Lore_8_chapitres.zip', 'Mordrim_Lore_Runeforged.zip']
 concurrency:
-  group: runeforged-v11-${{ github.ref }}
+  group: runeforged-v12-preview-${{ github.ref }}
   cancel-in-progress: true
 permissions:
   contents: read
@@ -56,7 +56,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: Runeforged-V11-Screenshots
+          name: Runeforged-V12-Preview-Screenshots
           path: v9/screenshots/
   package:
     needs: verify
@@ -119,9 +119,10 @@ jobs:
           ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
         run: |
           npm install --no-audit --no-fund
-          npm install --no-save @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7
+          npm install --save-exact @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7 @capacitor/filesystem@7 @capacitor/share@7 --no-audit --no-fund
           npx cap add android
           npx cap sync android
+          node ../../v9/android-version.cjs
           cd android
           for attempt in 1 2 3; do
             if bash gradlew assembleDebug; then exit 0; fi
@@ -138,12 +139,24 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: matrix.platform == 'Android'
         with:
-          name: Runeforged-V11-Android
+          name: Runeforged-V12-Preview-Android
           path: project/EbonBladeCompanionV2/android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
       - uses: actions/upload-artifact@v4
         if: matrix.platform == 'Windows'
         with:
-          name: Runeforged-V11-Windows
+          name: Runeforged-V12-Preview-Windows
           path: project/EbonBladeCompanionV2/dist/*.exe
           if-no-files-found: error
+      - name: Smoke Windows on the packaged Electron app
+        if: matrix.platform == 'Windows'
+        working-directory: v9
+        run: |
+          npm install --no-save playwright --no-audit --no-fund
+          node smoke-windows.cjs
+      - uses: actions/upload-artifact@v4
+        if: always() && matrix.platform == 'Windows'
+        with:
+          name: Runeforged-Windows-Native-Screenshots
+          path: v9/screenshots-windows/
+          if-no-files-found: ignore

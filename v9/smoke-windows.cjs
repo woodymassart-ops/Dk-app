@@ -1,0 +1,31 @@
+'use strict';
+
+const assert=require('node:assert/strict');
+const fs=require('node:fs/promises');
+const os=require('node:os');
+const path=require('node:path');
+const {_electron}=require('playwright');
+
+async function main(){
+  const profile=await fs.mkdtemp(path.join(os.tmpdir(),'mordrim-windows-'));
+  const executablePath=path.resolve('..','project','EbonBladeCompanionV2','dist','win-unpacked','Ebon Blade Companion.exe');
+  const app=await _electron.launch({executablePath,env:{...process.env,APPDATA:profile},timeout:35000});
+  try{
+    const appData=await app.evaluate(({app})=>app.getPath('userData'));
+    assert.equal(appData,path.join(profile,'EbonBladeCompanion'));
+    const window=await app.firstWindow();
+    await window.locator('.hero').waitFor();
+    await window.evaluate(()=>window.mordrimBooks.read('paladin'));
+    await window.locator('.sidebar').getByRole('button',{name:/Biblioth/}).click();
+    await window.getByRole('button',{name:/Paladin/}).click();
+    await window.waitForFunction(()=>{
+      const canvas=document.querySelector('.library canvas');
+      if(!canvas||canvas.width<=300)return false;
+      return canvas.getContext('2d').getImageData(0,0,canvas.width,canvas.height).data.some(value=>value>0);
+    });
+    await fs.mkdir('screenshots-windows',{recursive:true});
+    await window.screenshot({path:'screenshots-windows/Bibliotheque.png'});
+  }finally{await app.close()}
+}
+
+main().catch(error=>{console.error(error);process.exitCode=1});

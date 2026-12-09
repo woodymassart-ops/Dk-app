@@ -53,10 +53,6 @@ export function replaceBackup(storage:Storage,values:Record<string,string>){
   }
 }
 
-export function downloadBackup(data:ReturnType<typeof snapshot>,filename:string){
-  downloadJson(JSON.stringify(data,null,2),filename);
-}
-
 export function downloadJson(json:string,filename:string){
   const url=URL.createObjectURL(new Blob([json],{type:'application/json'}));
   const link=document.createElement('a');
