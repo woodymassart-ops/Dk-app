@@ -21,7 +21,11 @@ trap 'rm -f -- "$temp_dir/aligned.apk" "$temp_dir/signed.apk" "$temp_dir/signed.
 "$tools/apksigner" sign --ks "$MORDRIM_ANDROID_KEYSTORE" --ks-key-alias "$MORDRIM_ANDROID_KEY_ALIAS" \
   --ks-pass env:MORDRIM_ANDROID_STORE_PASSWORD --key-pass env:MORDRIM_ANDROID_KEY_PASSWORD \
   --v4-signing-enabled false --out "$temp_dir/signed.apk" "$temp_dir/aligned.apk"
-certificates="$("$tools/apksigner" verify --print-certs -Werr "$temp_dir/signed.apk")"
+certificates="$("$tools/apksigner" verify --verbose --print-certs "$temp_dir/signed.apk")"
+if ! grep -Fxq 'Verified using v2 scheme (APK Signature Scheme v2): true' <<< "$certificates"; then
+  printf '%s\n' 'The APK Signature Scheme v2 verification is required.' >&2
+  exit 1
+fi
 actual="$(awk -F': ' '/^Signer #[0-9]+ certificate SHA-256 digest:/ {print tolower($2)}' <<< "$certificates")"
 expected="$(printf '%s' "$MORDRIM_ANDROID_CERT_SHA256" | tr '[:upper:]' '[:lower:]' | tr -d ':[:space:]')"
 if [[ ! "$expected" =~ ^[0-9a-f]{64}$ || "$actual" != "$expected" ]]; then
