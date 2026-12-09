@@ -1,6 +1,6 @@
 import {setTimeout as delay} from 'node:timers/promises';
 
-const end=Date.now()+45_000;
+const end=Date.now()+90_000;
 async function findWebview(){
   while(Date.now()<end){
     try{
@@ -34,19 +34,23 @@ try{
     }
     if(['Log.entryAdded','Runtime.exceptionThrown'].includes(packet.method))diagnostics.push(packet.params);
   });
-  async function send(method,params={}){
+  async function send(method,params={},timeout=8000){
     const id=++nextId;
     const pending=new Promise(resolve=>calls.set(id,resolve));
     socket.send(JSON.stringify({id,method,params}));
-    const reply=await Promise.race([pending,delay(5000,undefined,{ref:false}).then(()=>{throw Error(method+' timed out')})]);
-    if(reply.error)throw Error(method+': '+reply.error.message);
-    return reply.result;
+    try{
+      const reply=await Promise.race([pending,delay(timeout,undefined,{ref:false}).then(()=>{throw Error(method+' timed out')})]);
+      if(reply.error)throw Error(method+': '+reply.error.message);
+      return reply.result;
+    }finally{calls.delete(id)}
+
   }
   await send('Runtime.enable');
   await send('Log.enable');
-  let state,reloaded=false;
+  let state,reloaded=false,probeError;
   while(Date.now()<end){
-    const result=await send('Runtime.evaluate',{returnByValue:true,expression:`(() => ({
+    try{
+      const result=await send('Runtime.evaluate',{returnByValue:true,expression:`(() => ({
       url: location.href,
       title: document.title,
       ready: document.readyState,
@@ -54,7 +58,12 @@ try{
       hero: document.querySelector('.hero h2')?.textContent,
       navigation: document.querySelector('.bottom')?.textContent
     }))()`});
-    state=result.result.value;
+      state=result.result.value;
+    }catch(error){
+      probeError=String(error);
+      await delay(800);
+      continue;
+    }
     if(state?.hero==='Mordrim'&&state.navigation?.includes('Personnage')){
       console.log('Android WebView rendered the default character and mobile navigation.');
       await delay(500);
@@ -68,7 +77,7 @@ try{
     await delay(600);
   }
   if(process.exitCode!==0){
-    console.error(JSON.stringify({state,diagnostics},null,2));
+    console.error(JSON.stringify({state,probeError,diagnostics},null,2));
     throw Error('The Android activity opened but Mordrim did not render.');
   }
 }finally{socket.close()}

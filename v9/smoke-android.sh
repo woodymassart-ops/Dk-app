@@ -7,6 +7,8 @@ activity="$package/be.ebonblade.companion.MainActivity"
 mkdir -p v9/screenshots-android
 adb install "$apk"
 adb shell wm dismiss-keyguard
+adb shell wm size 720x1280
+adb shell wm density 280
 startup="$(adb shell am start -W -n "$activity" | tr -d '\r')"
 printf '%s\n' "$startup"
 if ! grep -Fxq 'Status: ok' <<< "$startup"; then
@@ -31,6 +33,7 @@ node v9/android-webview-check.mjs || status=$?
 adb exec-out screencap -p > v9/screenshots-android/Personnage.png
 test "$(od -An -tx1 -N8 v9/screenshots-android/Personnage.png | tr -d ' \n')" = 89504e470d0a1a0a
 if [ "$status" -ne 0 ]; then
+  adb logcat -d --pid="$pid" || true
   adb logcat -d -t 350
   exit "$status"
 fi
