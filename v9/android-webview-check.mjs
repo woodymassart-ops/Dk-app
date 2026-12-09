@@ -96,7 +96,14 @@ try{
     const input=await send('DOM.querySelector',{nodeId:document.root.nodeId,selector:'#settings-transfer input[type=file]'});
     if(!input.nodeId)throw Error('Android file input not found');
     await send('DOM.setFileInputFiles',{nodeId:input.nodeId,files:[fixture]},15000);
-    await until("document.querySelector('[data-app-dialog]')?.textContent.includes('Mordrim - test Windows')",'Windows backup preview on Android');
+    const preview=await until(`(() => {
+      const dialog=document.querySelector('[data-app-dialog]');
+      if(dialog?.textContent.includes('Mordrim - test Windows'))return {ready:true};
+      const status=document.querySelector('#settings-transfer [role=status]')?.textContent;
+      return status?{error:status}:null;
+    })()`,'Windows backup preview on Android');
+    if(preview.error)throw Error('Android import reported: '+preview.error);
+    console.log('Android decrypted the Windows fixture and showed its preview.');
     await evaluate(`(() => {
       const button=[...document.querySelectorAll('[data-app-dialog] button')].find(item=>item.textContent==='Confirmer');
       setTimeout(()=>button.click(),0);

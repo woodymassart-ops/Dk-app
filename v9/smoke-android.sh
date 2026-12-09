@@ -29,6 +29,12 @@ if [ -z "$pid" ]; then
 fi
 adb shell run-as "$package" mkdir -p files
 adb shell -T run-as "$package" tee files/recette-windows.mordrim < v9/transfer-recette/windows.mordrim > /dev/null
+expected_hash="$(sha256sum v9/transfer-recette/windows.mordrim | cut -d ' ' -f1)"
+actual_hash="$(adb exec-out run-as "$package" cat files/recette-windows.mordrim | sha256sum | cut -d ' ' -f1)"
+if [ "$expected_hash" != "$actual_hash" ]; then
+  echo "Android transfer fixture changed while copying"
+  exit 1
+fi
 fixture_dir="$(adb shell run-as "$package" pwd | tr -d '\r')"
 export MORDRIM_ANDROID_TEST_FILE="$fixture_dir/files/recette-windows.mordrim"
 adb forward tcp:9222 "localabstract:webview_devtools_remote_$pid"

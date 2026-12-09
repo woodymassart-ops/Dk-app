@@ -101,3 +101,5 @@ Données adaptées du *System Reference Document 5.2.1* de Wizards of the Coast 
 - Le [run 48339766129](https://github.com/woodymassart-ops/Dk-app/actions/runs/48339766129) a lu le fichier généré par Windows et atteint la confirmation sur Android. La connexion à l’émulateur s’interrompt au rechargement. La recette ouvre une nouvelle connexion après confirmation et contrôle aussi le fichier de secours dans le stockage natif.
 
 - Le [run 48342974588](https://github.com/woodymassart-ops/Dk-app/actions/runs/48342974588) a préparé l’APK. Le runner Windows ne disposait plus d’unzip. L’extraction des archives et le contrôle des illustrations passent désormais par Python sur les deux plateformes.
+
+- Le [run 48346117781](https://github.com/woodymassart-ops/Dk-app/actions/runs/48346117781) confirme les packages Windows et Android après la correction d’extraction. L’émulateur se déconnecte après le choix du fichier. La recette vérifie son empreinte sur Android, consigne le refus du fichier s’il est affiché et alloue davantage de mémoire à l’émulateur.
