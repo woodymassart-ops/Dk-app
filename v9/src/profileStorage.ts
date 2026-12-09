@@ -12,6 +12,10 @@ export const newProfileId=()=>Date.now().toString(36)+'-'+Math.random().toString
 export function readProfiles(storage:Storage,character:Character):Vault{
   const raw=storage.getItem(profileKey);
   if(raw===null)return {active:'initial',profiles:[{id:'initial',title:character.name,locked:false,character}]};
+  return parseProfiles(raw);
+}
+
+export function parseProfiles(raw:string):Vault{
   const vault=JSON.parse(raw) as Vault;
   const ids=new Set<string>();
   if(!Array.isArray(vault?.profiles)||typeof vault.active!=='string')throw new Error('Profils invalides.');

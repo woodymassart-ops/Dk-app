@@ -22,7 +22,7 @@ export function parseCharacter(raw:string):Character {
   }
 
   const entry=(row:Record<string,unknown>)=>strings(row.name)&&strings(row.detail)&&finite(row.value);
-  const collections=[c.effects,c.fighters,c.items,c.quests,c.abilitiesCustom];
+  const collections=[c.effects,c.fighters,c.items,c.quests,c.npcs,c.factions,c.places,c.abilitiesCustom];
   const slots=[c.slots,c.maxSlots];
   if(
     !['Blood','Frost','Unholy'].includes(c.spec)||
