@@ -3,15 +3,20 @@ import {mod,proficiency,type Character,type Item} from './rules';
 export const equipmentSlots=['Casque','Armure','Gants','Bottes','Arme','Secondaire','Anneau','Relique'] as const;
 export type EquipmentSlot=typeof equipmentSlots[number];
 export type EquipmentEffects={armor?:number;attack?:number;dc?:number;baseArmor?:number;dexLimit?:number};
-export type CatalogItem={name:string;detail:string;value:number;slot?:EquipmentSlot;effects?:EquipmentEffects;requiresAttunement?:boolean};
+export type CatalogItem={name:string;detail:string;value:number;slot?:EquipmentSlot;effects?:EquipmentEffects;requiresAttunement?:boolean;rarity?:string};
 
 export const itemCatalog:CatalogItem[]=[
+  {name:'Armure matelassée',slot:'Armure',detail:'Armure légère. Désavantage en Discrétion.',value:1,effects:{baseArmor:11}},
   {name:'Armure de cuir',slot:'Armure',detail:'Armure légère.',value:1,effects:{baseArmor:11}},
   {name:'Cuir clouté',slot:'Armure',detail:'Armure légère.',value:1,effects:{baseArmor:12}},
+  {name:'Armure de peau',slot:'Armure',detail:'Armure intermédiaire.',value:1,effects:{baseArmor:12,dexLimit:2}},
   {name:'Chemise de mailles',slot:'Armure',detail:'Armure intermédiaire.',value:1,effects:{baseArmor:13,dexLimit:2}},
+  {name:'Armure d’écailles',slot:'Armure',detail:'Armure intermédiaire. Désavantage en Discrétion.',value:1,effects:{baseArmor:14,dexLimit:2}},
   {name:'Cuirasse',slot:'Armure',detail:'Armure intermédiaire.',value:1,effects:{baseArmor:14,dexLimit:2}},
   {name:'Demi-plate',slot:'Armure',detail:'Armure intermédiaire.',value:1,effects:{baseArmor:15,dexLimit:2}},
+  {name:'Armure annelée',slot:'Armure',detail:'Armure lourde. Désavantage en Discrétion.',value:1,effects:{baseArmor:14,dexLimit:0}},
   {name:'Cotte de mailles',slot:'Armure',detail:'Armure lourde.',value:1,effects:{baseArmor:16,dexLimit:0}},
+  {name:'Clibanion',slot:'Armure',detail:'Armure lourde. Force 15 et désavantage en Discrétion.',value:1,effects:{baseArmor:17,dexLimit:0}},
   {name:'Armure de plaques',slot:'Armure',detail:'Armure lourde.',value:1,effects:{baseArmor:18,dexLimit:0}},
   {name:'Bouclier',slot:'Secondaire',detail:'Le bonus s’ajoute à la CA lorsque le bouclier est équipé.',value:1,effects:{armor:2}},
   {name:'Épée longue',slot:'Arme',detail:'1d8 tranchant · polyvalente 1d10.',value:1},
@@ -21,9 +26,17 @@ export const itemCatalog:CatalogItem[]=[
   {name:'Dague',slot:'Arme',detail:'1d4 perforant · finesse, légère, lancer.',value:1},
   {name:'Marteau de guerre',slot:'Arme',detail:'1d8 contondant · polyvalent 1d10.',value:1},
   {name:'Masse d’armes',slot:'Arme',detail:'1d6 contondant.',value:1},
-  {name:'Épée longue +1',slot:'Arme',detail:'Bonus de +1 à l’attaque. Ajouter aussi +1 aux dégâts de cette arme à table.',value:1,effects:{attack:1}},
-  {name:'Anneau de protection',slot:'Anneau',detail:'+1 à la CA et aux jets de sauvegarde. Appliquer le bonus aux sauvegardes à table.',value:1,effects:{armor:1},requiresAttunement:true},
-  {name:'Potion de soins',detail:'Rend 2d4 + 2 PV.',value:1},
+  {name:'Grande hache',slot:'Arme',detail:'1d12 tranchant · lourde et à deux mains.',value:1},
+  {name:'Maillet',slot:'Arme',detail:'2d6 contondants · lourd et à deux mains.',value:1},
+  {name:'Hallebarde',slot:'Arme',detail:'1d10 tranchant · allonge, lourde et à deux mains.',value:1},
+  {name:'Rapière',slot:'Arme',detail:'1d8 perforant · finesse.',value:1},
+  {name:'Lance',slot:'Arme',detail:'1d6 perforant · lancer, polyvalente 1d8.',value:1},
+  {name:'Arc court',slot:'Arme',detail:'1d6 perforant · munitions et à deux mains.',value:1},
+  {name:'Arc long',slot:'Arme',detail:'1d8 perforant · munitions, lourd et à deux mains.',value:1},
+  {name:'Arbalète légère',slot:'Arme',detail:'1d8 perforant · munitions, chargement et à deux mains.',value:1},
+  {name:'Épée longue +1',rarity:'Peu commune',slot:'Arme',detail:'Bonus de +1 à l’attaque. Ajouter aussi +1 aux dégâts de cette arme à table.',value:1,effects:{attack:1}},
+  {name:'Anneau de protection',rarity:'Rare',slot:'Anneau',detail:'+1 à la CA et aux jets de sauvegarde. Appliquer le bonus aux sauvegardes à table.',value:1,effects:{armor:1},requiresAttunement:true},
+  {name:'Potion de soins',rarity:'Commune',detail:'Rend 2d4 + 2 PV.',value:1},
   {name:'Corde',detail:'Accessoire d’aventure.',value:1},
   {name:'Torche',detail:'Source de lumière.',value:1},
   {name:'Trousse de soins',detail:'Fournitures pour stabiliser une créature.',value:1},
