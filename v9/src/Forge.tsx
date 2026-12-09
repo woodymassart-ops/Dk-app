@@ -2,7 +2,7 @@ import React,{useState} from 'react';
 import BuildComparison from './BuildComparison';
 import {type Ability,type Character,type Spec,mod,proficiency} from './rules';
 type Level=3|6|10;
-type Build=Pick<Character,'level'|'spec'|'maxhp'|'ac'|'abilities'|'weapon'|'equipment'|'maxSlots'|'prepared'|'channelMax'>&Partial<Pick<Character,'identity'>>;
+import {buildsKey,buildSnapshot,parseBuilds,type Build,type SavedBuild} from './buildStorage';
 const labels={Blood:'Sang',Frost:'Givre',Unholy:'Impie'};
 const slotsByLevel: Record<Level, number[]> = {
   3: [3,0,0,0,0],
@@ -38,24 +38,41 @@ function preset(spec:Spec,level:Level,c:Character):Build{
   };
 }
 
-function snapshot(c:Character):Build{const {level,spec,maxhp,ac,abilities,weapon,equipment,maxSlots,prepared,channelMax,identity}=c;return {level,spec,maxhp,ac,abilities,weapon,equipment,maxSlots,prepared,channelMax,identity}}
-type Saved={name:string;build:Build};
-function load():Saved[]{try{const x=JSON.parse(localStorage.getItem('mordrim-builds-v1')||'[]');return Array.isArray(x)?x.filter(v=>typeof v.name==='string'&&v.build&&Array.isArray(v.build.maxSlots)):[]}catch{return []}}
+function load(){
+  try{
+    const raw=localStorage.getItem(buildsKey);
+    return {builds:raw===null?[]:parseBuilds(raw),invalid:false};
+  }
+  catch{return {builds:[],invalid:true}}
+}
 export default function Forge({character,locked,onApply}:{character:Character;locked:boolean;onApply:(b:Build)=>void}){
-const [spec,setSpec]=useState<Spec>(character.spec),[level,setLevel]=useState<Level>(3),[saved,setSaved]=useState(load),[name,setName]=useState(''),[preview,setPreview]=useState<Build|null>(null);
+const [spec,setSpec]=useState<Spec>(character.spec),[level,setLevel]=useState<Level>(3),[store,setStore]=useState(load),[name,setName]=useState(''),[preview,setPreview]=useState<Build|null>(null);
+const [error,setError]=useState('');
+const {builds:saved,invalid}=store;
 const [base,setBase]=useState<Record<Ability,number>>({FOR:15,DEX:8,CON:14,INT:8,SAG:10,CHA:15});
 const points=Object.values(base).reduce((total,score)=>total+pointCosts[score-8],0);
 const b=preset(spec,level,character);
 
 function previewPointBuy(){
   const {level}=character;
-  setPreview({...snapshot(character),abilities:{
+  setPreview({...buildSnapshot(character),abilities:{
     ...base,
     FOR:Math.min(20,base.FOR+2+Number(level>=4)+2*Number(level>=8)),
     CHA:Math.min(20,base.CHA+1+2*Number(level>=12)+2*Number(level>=16)),
   }});
 }
-function persist(v:Saved[]){setSaved(v);localStorage.setItem('mordrim-builds-v1',JSON.stringify(v))}
+function persist(builds:SavedBuild[]){
+  if(invalid)return false;
+  try{
+    localStorage.setItem(buildsKey,JSON.stringify(builds));
+    setStore({builds,invalid:false});
+    setError('');
+    return true;
+  }catch{
+    setError('Impossible d’enregistrer la copie de secours. La configuration active est conservée.');
+    return false;
+  }
+}
 return <section className="forge"><small>ᚱ CONFIGURATION DU PERSONNAGE</small><h2>Forge runique</h2><p>Presets historiques de la V2. Vérifie l’armure, les dons et les règles de campagne avec le MJ avant application.</p><div className="specs">{(Object.keys(labels) as Spec[]).map(s=><button key={s} aria-pressed={spec===s} onClick={()=>setSpec(s)}>{labels[s]}</button>)}</div><div className="row">{([3,6,10] as Level[]).map(n=><button key={n} aria-pressed={level===n} onClick={()=>setLevel(n)}>Niveau {n}</button>)}</div><p>{labels[spec]} · {b.maxhp} PV max · CA {b.ac} · Attaque +{proficiency(level)+mod(b.abilities.FOR)}</p><p>Sorts suggérés : {b.prepared.join(' · ')}</p><button className="primary" onClick={()=>setPreview(b)}>Comparer le preset</button><details><summary>Point Buy</summary>
   <div className="fields">{(Object.keys(base) as Ability[]).map(ability=><label key={ability}>
     {ability}<select value={base[ability]} onChange={event=>setBase({...base,[ability]:Number(event.target.value)})}>
@@ -64,8 +81,8 @@ return <section className="forge"><small>ᚱ CONFIGURATION DU PERSONNAGE</small>
   </label>)}</div>
   <p>{points} / 27 points. L’aperçu applique le bonus historique Noble (+2 FOR, +1 CHA) et la progression historique selon le niveau. Ajuste les PV maximum si nécessaire.</p>
   <button disabled={points>27} onClick={previewPointBuy}>Comparer le Point Buy</button>
-</details><BuildComparison current={character} candidate={b} label={labels[spec]+' - niveau '+level}/><h3>Builds personnels</h3><div className="row"><input aria-label="Nom du build" value={name} onChange={e=>setName(e.target.value)} placeholder="Nom du build"/><button disabled={!name.trim()} onClick={()=>{persist([...saved,{name:name.trim(),build:snapshot(character)}]);setName('')}}>Enregistrer</button></div>{saved.map((s,i)=><div className="entry" key={i}><strong>{s.name}</strong><p>{labels[s.build.spec]} · Niveau {s.build.level}</p><div className="row"><button onClick={()=>setPreview(s.build)}>Comparer / charger</button><button onClick={()=>{if(confirm('Supprimer ce build enregistré ?'))persist(saved.filter((_,j)=>i!==j))}}>Supprimer</button></div></div>)}{preview&&<div className="shade" onClick={()=>setPreview(null)}><section className="dialog" role="dialog" aria-modal="true" onClick={e=>e.stopPropagation()}><h2>Comparer la configuration</h2><p>Niveau : {character.level} → {preview.level}</p><p>Spécialisation : {labels[character.spec]} → {labels[preview.spec]}</p><p>PV max : {character.maxhp} → {preview.maxhp} · CA : {character.ac} → {preview.ac}</p><p>FOR / DEX / CON / INT / SAG / CHA : {Object.values(character.abilities).join(' / ')} → {Object.values(preview.abilities).join(' / ')}</p>{preview.identity&&preview.identity!==character.identity&&<p>{preview.identity.background} · {preview.identity.fightingStyle}<br/>{preview.identity.feats}</p>}
+</details><BuildComparison current={character} candidate={b} label={labels[spec]+' - niveau '+level}/><h3>Builds personnels</h3>{invalid&&<p role="alert">Les builds sauvegardés sont illisibles. Ils restent conservés dans la sauvegarde portable.</p>}{error&&<p role="alert">{error}</p>}<div className="row"><input aria-label="Nom du build" value={name} onChange={e=>setName(e.target.value)} placeholder="Nom du build"/><button disabled={invalid||!name.trim()} onClick={()=>{if(persist([...saved,{name:name.trim(),build:buildSnapshot(character)}]))setName('')}}>Enregistrer</button></div>{saved.map((s,i)=><div className="entry" key={i}><strong>{s.name}</strong><p>{labels[s.build.spec]} · Niveau {s.build.level}</p><div className="row"><button onClick={()=>setPreview(s.build)}>Comparer / charger</button><button onClick={()=>{if(confirm('Supprimer ce build enregistré ?'))persist(saved.filter((_,j)=>i!==j))}}>Supprimer</button></div></div>)}{preview&&<div className="shade" onClick={()=>setPreview(null)}><section className="dialog" role="dialog" aria-modal="true" onClick={e=>e.stopPropagation()}><h2>Comparer la configuration</h2><p>Niveau : {character.level} → {preview.level}</p><p>Spécialisation : {labels[character.spec]} → {labels[preview.spec]}</p><p>PV max : {character.maxhp} → {preview.maxhp} · CA : {character.ac} → {preview.ac}</p><p>FOR / DEX / CON / INT / SAG / CHA : {Object.values(character.abilities).join(' / ')} → {Object.values(preview.abilities).join(' / ')}</p>{preview.identity&&preview.identity!==character.identity&&<p>{preview.identity.background} · {preview.identity.fightingStyle}<br/>{preview.identity.feats}</p>}
 <p>Arme : {character.weapon || '—'} → {preview.weapon || '—'}</p>
 <p>Armure : {character.equipment.Armure || '—'} → {preview.equipment.Armure || '—'}</p>
-<p>Une copie de la configuration précédente sera enregistrée. L’application conserve les ressources dépensées.</p><div className="row"><button onClick={()=>setPreview(null)}>Annuler</button><button className="primary" disabled={locked} onClick={()=>{persist([...saved,{name:'Avant modification · '+new Date().toLocaleString(),build:snapshot(character)}]);onApply(preview);setPreview(null)}}>Appliquer</button></div></section></div>}</section>
+<p>Une copie de la configuration précédente sera enregistrée. L’application conserve les ressources dépensées.</p><div className="row"><button onClick={()=>setPreview(null)}>Annuler</button><button className="primary" disabled={locked||invalid} onClick={()=>{if(persist([...saved,{name:'Avant modification · '+new Date().toLocaleString(),build:buildSnapshot(character)}])){onApply(preview);setPreview(null)}}}>Appliquer</button></div></section></div>}</section>
 }

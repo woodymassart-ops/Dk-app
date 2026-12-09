@@ -28,6 +28,8 @@ export function parseCharacter(raw:string):Character {
     !['Blood','Frost','Unholy'].includes(c.spec)||
     c.level<1||c.level>20||c.deathCoilSpent<0||!Number.isInteger(c.initiativeCursor)||c.initiativeCursor<0||c.tempHp<0||c.hp<0||c.maxhp<1||c.hp>maxHealth(c)||
     !record(c.abilities)||!Object.keys(defaults.abilities).every(key=>finite(c.abilities[key as keyof Character['abilities']]))||
+    !record(c.death)||![c.death.successes,c.death.failures].every(value=>Number.isInteger(value)&&value>=0&&value<=3)||
+    typeof c.death.dead!=='boolean'||typeof c.death.stable!=='boolean'||
     !record(c.identity)||!Object.keys(defaults.identity).every(key=>strings(c.identity[key as keyof Character['identity']]))||
     !record(c.sessionZero)||!Object.keys(defaults.sessionZero).every(key=>strings(c.sessionZero[key as keyof Character['sessionZero']]))||
     !record(c.equipment)||!Object.values(c.equipment).every(strings)||

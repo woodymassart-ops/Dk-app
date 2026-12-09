@@ -13,8 +13,9 @@ import {changeProfile,profileKey,readLegacyProfiles,readProfiles,type Vault} fro
 import DiceStage from './DiceStage';
 import AbilityCheck from './AbilityCheck';
 import Initiative from './Initiative';
+import Vitality from './Vitality';
 import RuneStrike,{DeathCoil} from './RuneStrike';
-import {concentrationSave,endConcentration,takeDamage} from './concentration';
+import {concentrationSave,endConcentration} from './concentration';
 import {deathCoil,runeStrike,runicPower,spendSpell,type SpellCast} from './runicCombat';
 import Spellbook from './Spellbook';
 import Biography,{OriginalChapter} from './Biography';
@@ -165,12 +166,16 @@ return <div className={'app '+(c.motion?'':'quiet')} data-spec={c.spec} data-rai
 {page==='Personnage'&&<CharacterDetails character={c} locked={locked} onChange={identity=>patch({identity})}/>}
 {page==='Personnage'&&vault&&!protectedSave&&!training&&<Profiles vault={vault} character={c} onSwitch={switchProfile} onChange={saveProfiles} onLegacyImport={file=>void importLegacyProfiles(file)}/>}
 {page==='Personnage'&&vault===null&&<p role="alert">Le coffre de profils est illisible. Il reste intact.</p>}
-{page==='Personnage'&&!training&&<Forge character={c} locked={locked} onApply={b=>setC(o=>({...o,...b,hp:Math.min(o.hp,maxHealth({...o,maxhp:b.maxhp})),slots:b.maxSlots.map((n,i)=>Math.min(n,o.slots[i]||0)),channel:Math.min(o.channel,b.channelMax),hitDice:Math.min(o.hitDice,b.level)}))}/>}
-{page==='Combat'&&<div className="columns"><section><div className="sectiontop"><h2>Tour de combat</h2><small>ROUND {c.round}</small></div><div className="turn">{(['action','bonus','reaction'] as const).map((k,i)=><button key={k} aria-pressed={c[k]} onClick={()=>patch({[k]:!c[k]})}>{c[k]?'✓':'◇'} {['Action','Bonus','Réaction'][i]}</button>)}</div><label>Déplacement restant : {c.movement} ft<input type="range" min="0" max={c.speed} step="5" value={c.movement} onChange={e=>patch({movement:+e.target.value})}/></label><button className="primary" onClick={()=>{setC(nextTurn);feedback()}}>Nouveau tour</button><h3>Vitalité</h3><div className="row"><input aria-label="Quantité de PV" type="number" min="0" value={amount} onChange={e=>setAmount(Math.max(0,+e.target.value))}/><button onClick={()=>setC(o=>takeDamage(o,amount))}>Dégâts</button></div>
+{page==='Personnage'&&!training&&<Forge key={vault?.active} character={c} locked={locked} onApply={b=>setC(o=>({...o,...b,hp:Math.min(o.hp,maxHealth({...o,maxhp:b.maxhp})),slots:b.maxSlots.map((n,i)=>Math.min(n,o.slots[i]||0)),channel:Math.min(o.channel,b.channelMax),hitDice:Math.min(o.hitDice,b.level)}))}/>}
+{page==='Combat'&&<div className="columns"><section><div className="sectiontop"><h2>Tour de combat</h2><small>ROUND {c.round}</small></div><div className="turn">{(['action','bonus','reaction'] as const).map((k,i)=><button key={k} aria-pressed={c[k]} onClick={()=>patch({[k]:!c[k]})}>{c[k]?'✓':'◇'} {['Action','Bonus','Réaction'][i]}</button>)}</div><label>Déplacement restant : {c.movement} ft<input type="range" min="0" max={c.speed} step="5" value={c.movement} onChange={e=>patch({movement:+e.target.value})}/></label><button className="primary" onClick={()=>{setC(nextTurn);feedback()}}>Nouveau tour</button><h3>Vitalité</h3><div className="row"><input aria-label="Quantité de PV" type="number" min="0" value={amount} onChange={e=>setAmount(Math.max(0,+e.target.value))}/></div>
+<Vitality character={c} amount={amount} onChange={setC} onCorrect={()=>setModal({
+  title:'Intervention du MJ',body:'Annuler le suivi de la mort et rétablir Mordrim à 1 PV ?',
+  run:()=>patch({hp:1,death:initial().death}),
+})}/>
 <label>Source du soin<select value={healSource} onChange={event=>setHealSource(event.target.value)}>
   <option value="">Choisir</option><option value="self">Soin personnel</option><option value="group">Membre du groupe</option>
 </select></label>
-<button disabled={!healSource||!amount} onClick={applyHealing}>Appliquer le soin</button>
+<button disabled={!healSource||!amount||c.death.dead} onClick={applyHealing}>Appliquer le soin</button>
 <fieldset className="fields">
   <legend>{c.tempHp} PV temporaires</legend>
   <label>Nouveau total temporaire<input type="number" min="0" step="1" value={tempGrant} onChange={event=>setTempGrant(Math.max(0,Math.floor(+event.target.value)))}/></label>

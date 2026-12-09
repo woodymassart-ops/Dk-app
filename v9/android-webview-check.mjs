@@ -1,0 +1,74 @@
+import {setTimeout as delay} from 'node:timers/promises';
+
+const end=Date.now()+45_000;
+async function findWebview(){
+  while(Date.now()<end){
+    try{
+      const response=await fetch('http://127.0.0.1:9222/json/list',{signal:AbortSignal.timeout(2000)});
+      const targets=await response.json();
+      const page=targets.find(target=>target.type==='page'&&target.webSocketDebuggerUrl);
+      if(page)return page;
+    }catch{}
+    await delay(500);
+  }
+  throw Error('Android WebView did not expose a page.');
+}
+
+const page=await findWebview();
+const socket=new WebSocket(page.webSocketDebuggerUrl);
+try{
+  await Promise.race([
+    new Promise((resolve,reject)=>{
+      socket.addEventListener('open',resolve,{once:true});
+      socket.addEventListener('error',reject,{once:true});
+    }),
+    delay(5000,undefined,{ref:false}).then(()=>{throw Error('WebView debugging connection timed out.')}),
+  ]);
+  let nextId=0;
+  const calls=new Map(),diagnostics=[];
+  socket.addEventListener('message',({data})=>{
+    const packet=JSON.parse(data);
+    if(packet.id&&calls.has(packet.id)){
+      calls.get(packet.id)(packet);
+      calls.delete(packet.id);
+    }
+    if(['Log.entryAdded','Runtime.exceptionThrown'].includes(packet.method))diagnostics.push(packet.params);
+  });
+  async function send(method,params={}){
+    const id=++nextId;
+    const pending=new Promise(resolve=>calls.set(id,resolve));
+    socket.send(JSON.stringify({id,method,params}));
+    const reply=await Promise.race([pending,delay(5000,undefined,{ref:false}).then(()=>{throw Error(method+' timed out')})]);
+    if(reply.error)throw Error(method+': '+reply.error.message);
+    return reply.result;
+  }
+  await send('Runtime.enable');
+  await send('Log.enable');
+  let state,reloaded=false;
+  while(Date.now()<end){
+    const result=await send('Runtime.evaluate',{returnByValue:true,expression:`(() => ({
+      url: location.href,
+      title: document.title,
+      ready: document.readyState,
+      scripts: [...document.scripts].map(script => script.src).filter(Boolean),
+      hero: document.querySelector('.hero h2')?.textContent,
+      navigation: document.querySelector('.bottom')?.textContent
+    }))()`});
+    state=result.result.value;
+    if(state?.hero==='Mordrim'&&state.navigation?.includes('Personnage')){
+      console.log('Android WebView rendered the default character and mobile navigation.');
+      await delay(500);
+      process.exitCode=0;
+      break;
+    }
+    if(!reloaded&&state?.ready==='complete'&&Date.now()+30_000>end){
+      reloaded=true;
+      await send('Page.reload',{ignoreCache:true});
+    }
+    await delay(600);
+  }
+  if(process.exitCode!==0){
+    console.error(JSON.stringify({state,diagnostics},null,2));
+    throw Error('The Android activity opened but Mordrim did not render.');
+  }
+}finally{socket.close()}

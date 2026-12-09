@@ -33,3 +33,4 @@ v3/v3.js : applyPreset, restoreBuild, applyPointBuyV11 et onglets. v4/v4.js : co
 - Grimoire : favoris par fiche et dépense de l'emplacement choisi pour les sorts pris en charge. La résolution et les effets d'augmentation non automatisés restent manuels.
 - Les imports V3/V4 reprennent les données structurées compatibles : journal et catégories, invocations, cases d'équipement, préférences, effets, combattants, objets, aptitudes et quêtes. Les historiques d'origine restent réexportables.
 - Guide, session zéro et références : rappels de session, formulaire MJ et export Markdown réintégrés dans Campagne, avec transfert des champs correspondants des anciens exports.
+- La Forge valide les builds sauvegardés et limite leur application aux champs de configuration. Un fichier corrompu ou un quota insuffisant empêche l'écrasement de la configuration active.

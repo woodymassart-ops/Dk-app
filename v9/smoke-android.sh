@@ -13,7 +13,24 @@ if ! grep -Fxq 'Status: ok' <<< "$startup"; then
   adb logcat -d -t 200
   exit 1
 fi
-sleep 3
+pid=""
+for attempt in $(seq 1 16); do
+  pid="$(adb shell pidof "$package" | tr -d '\r' | awk '{print $1}' || true)"
+  if [ -n "$pid" ] && adb shell cat /proc/net/unix | grep "webview_devtools_remote_$pid" >/dev/null; then
+    break
+  fi
+  sleep 1
+done
+if [ -z "$pid" ]; then
+  adb logcat -d -t 350
+  exit 1
+fi
+adb forward tcp:9222 "localabstract:webview_devtools_remote_$pid"
+status=0
+node v9/android-webview-check.mjs || status=$?
 adb exec-out screencap -p > v9/screenshots-android/Personnage.png
 test "$(od -An -tx1 -N8 v9/screenshots-android/Personnage.png | tr -d ' \n')" = 89504e470d0a1a0a
-adb shell pidof "$package"
+if [ "$status" -ne 0 ]; then
+  adb logcat -d -t 350
+  exit "$status"
+fi
