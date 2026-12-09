@@ -6,7 +6,9 @@ const {pathToFileURL} = require('node:url');
 const {KEYS,BACKUP_PREFIXES,classifyCharacter,validateBackup,writeBackup} = require('./storage.cjs');
 app.setName('Ebon Blade Companion');
 // Stable across development, portable and installed releases.
-app.setPath('userData',path.join(app.getPath('appData'),'EbonBladeCompanion'));
+const profileOverride=app.commandLine.getSwitchValue('mordrim-profile');
+if(profileOverride&&!path.isAbsolute(profileOverride))throw new Error('Le chemin du profil doit être absolu.');
+app.setPath('userData',profileOverride||path.join(app.getPath('appData'),'EbonBladeCompanion'));
 let win, timer, closing=false, busy=false;
 const page=path.join(__dirname,'index.html');
 const pageURL=pathToFileURL(page).href;

@@ -79,6 +79,10 @@ export async function characterPdf(c:Character){
     'Ma\u00eetrise +'+proficiencyBonus+'   |   DD '+(8+proficiencyBonus+mod(c.abilities.CHA))+'   |   Initiative '+mod(c.abilities.DEX),
     ...Object.entries(c.abilities).map(([name,value])=>name+' '+value+' ('+(mod(value)>=0?'+':'')+mod(value)+')'),
   ]);
+  section('Identité de campagne',Object.entries({
+    Ascendance:c.identity.ancestry,Origine:c.identity.background,Faction:c.identity.faction,Style:c.identity.fightingStyle,
+    Compétences:c.identity.skills,Dons:c.identity.feats,
+  }).filter(([,value])=>value).map(([label,value])=>label+' : '+value));
   section('Arsenal',Object.entries(c.equipment).filter(([,name])=>name).map(([slot,name])=>slot+' : '+name));
   section('Sorts pr\u00e9par\u00e9s',prepared.length?prepared:['Aucun']);
   if(c.notes.trim())section('Notes',c.notes.split(/\r?\n/));

@@ -6,13 +6,14 @@ export function runeStrike(
   random=Math.random,
 ):Character{
   if(character.level<2||character.bonus||!Number.isInteger(slot)||slot<0||slot>5)return character;
-  if(slot===0?character.freeRuneUsed:!(character.slots[slot-1]>0))return character;
+  if(slot===0?character.freeRuneUsed:character.spellSlotSpent||!(character.slots[slot-1]>0))return character;
   const count=(2+Number(celestial)+Math.max(slot-1,0))*(critical?2:1);
   const result=roll(count,8,0,random);
   return {
     ...character,
     bonus:true,
     freeRuneUsed:character.freeRuneUsed||slot===0,
+    spellSlotSpent:character.spellSlotSpent||slot>0,
     slots:character.slots.map((value,index)=>index+1===slot?value-1:value),
     rolls:[{label:'Rune Strike',...result},...character.rolls].slice(0,50),
   };
@@ -40,5 +41,21 @@ export function deathCoil(character:Character,count:number,target:CoilTarget,ran
     deathCoilSpent:character.deathCoilSpent+count,
     bonus:true,
     rolls:[{label,dice:result.dice,modifier:total-result.total,total},...character.rolls].slice(0,50),
+  };
+}
+
+export type SpellCast={name:string;level:number;action:string;concentration:boolean;summary:string};
+
+export function spendSpell(character:Character,spell:SpellCast,slot:number):Character{
+  const bonus=spell.action==='Bonus';
+  if(!Number.isInteger(slot)||slot<spell.level||!(character.slots[slot-1]>0)
+    ||character.spellSlotSpent||(bonus?character.bonus:character.action))return character;
+  return {
+    ...character,
+    spellSlotSpent:true,
+    slots:character.slots.map((value,index)=>index+1===slot?value-1:value),
+    action:character.action||!bonus,
+    bonus:character.bonus||bonus,
+    concentration:spell.concentration?spell.name:character.concentration,
   };
 }

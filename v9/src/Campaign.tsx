@@ -7,6 +7,7 @@ type JournalEntry=Journal[number];
 
 export default function Campaign({character,onChange,confirmDelete}:{character:Character;onChange:(patch:Partial<Character>)=>void;confirmDelete:(title:string,run:()=>void)=>void}){
   const [title,setTitle]=useState(''),[text,setText]=useState(''),[query,setQuery]=useState('');
+  const [kind,setKind]=useState(''),[date,setDate]=useState('');
   const [editing,setEditing]=useState<number|null>(null);
   const journal=character.journal;
   const needle=query.trim().toLocaleLowerCase('fr');
@@ -15,18 +16,28 @@ export default function Campaign({character,onChange,confirmDelete}:{character:C
     setTitle('');
     setText('');
     setEditing(null);
+    setKind('');
+    setDate('');
   }
   function save(event:React.FormEvent){
     event.preventDefault();
     const name=title.trim();
     if(!name)return;
-    const updated:JournalEntry={title:name,text,date:editing===null?currentDate():journal[editing].date};
+    const updated:JournalEntry={title:name,text,date:date||currentDate(),kind:kind.trim()||undefined};
     onChange({journal:editing===null?[updated,...journal]:journal.map((entry,i)=>i===editing?updated:entry)});
     clear();
   }
   function exportJournal(){
-    const body=journal.map(entry=>'## '+entry.title+' ('+entry.date+')\n\n'+entry.text).join('\n\n');
-    const blob=new Blob(['# Journal de Sigil\n\n'+body],{type:'text/markdown;charset=utf-8'});
+    const body=journal.map(entry=>'## '+entry.title+' ('+entry.date+(entry.kind?' - '+entry.kind:'')+')\n\n'+entry.text).join('\n\n');
+    const extras=[
+      {title:'Quêtes',entries:character.quests},
+      {title:'Personnages',entries:character.npcs},
+      {title:'Factions',entries:character.factions},
+      {title:'Lieux et cartes',entries:character.places},
+    ].filter(group=>group.entries.length>0).map(group=>'## '+group.title+'\n\n'+group.entries.map(entry=>
+      '- '+entry.name+(entry.detail?' : '+entry.detail:''),
+    ).join('\n'));
+    const blob=new Blob(['# Journal de Sigil\n\n'+[body,...extras].filter(Boolean).join('\n\n')],{type:'text/markdown;charset=utf-8'});
     const url=URL.createObjectURL(blob),link=document.createElement('a');
     link.href=url;
     link.download='mordrim-journal.md';
@@ -38,6 +49,7 @@ export default function Campaign({character,onChange,confirmDelete}:{character:C
       <h2>Journal de Sigil</h2>
       <form onSubmit={save}>
         <label>Titre<input value={title} onChange={event=>setTitle(event.target.value)} required/></label>
+        <div className="fields"><label>Date<input type="date" value={date} onChange={event=>setDate(event.target.value)}/></label><label>Catégorie<input value={kind} onChange={event=>setKind(event.target.value)}/></label></div>
         <label>Notes<textarea value={text} onChange={event=>setText(event.target.value)}/></label>
         <button className="primary" type="submit">{editing===null?'Enregistrer':'Enregistrer les modifications'}</button>
         {editing!==null&&<button type="button" onClick={clear}>Annuler</button>}
@@ -45,11 +57,11 @@ export default function Campaign({character,onChange,confirmDelete}:{character:C
       <label>Rechercher dans le journal<input type="search" value={query} onChange={event=>setQuery(event.target.value)}/></label>
       <button disabled={journal.length===0} onClick={exportJournal}>Exporter le journal pour le MJ</button>
       {journal.map((entry,index)=>({entry,index})).filter(({entry})=>
-        [entry.title,entry.text,entry.date].some(value=>value.toLocaleLowerCase('fr').includes(needle)),
+        [entry.title,entry.text,entry.date,entry.kind??''].some(value=>value.toLocaleLowerCase('fr').includes(needle)),
       ).map(({entry,index})=><article className="entry" key={index}>
-        <small>{entry.date}</small><h3>{entry.title}</h3><p>{entry.text}</p>
+        <small>{entry.date}{entry.kind?' · '+entry.kind:''}</small><h3>{entry.title}</h3><p>{entry.text}</p>
         <div className="row">
-          <button onClick={()=>{setEditing(index);setTitle(entry.title);setText(entry.text)}}>Modifier</button>
+          <button onClick={()=>{setEditing(index);setTitle(entry.title);setText(entry.text);setDate(entry.date);setKind(entry.kind??'')}}>Modifier</button>
           <button disabled={editing!==null} onClick={()=>confirmDelete(entry.title,()=>{
             onChange({journal:journal.filter((_,i)=>i!==index)});
           })}>Supprimer</button>
@@ -58,9 +70,9 @@ export default function Campaign({character,onChange,confirmDelete}:{character:C
     </section>
     <div className="columns">
       <Collection title="Quêtes de campagne" entries={character.quests} onChange={quests=>onChange({quests})} numeric="Progression"/>
-      <Collection title="Personnages rencontrés" entries={character.npcs} onChange={npcs=>onChange({npcs})} numeric="Relation"/>
+      <Collection title="Personnages rencontrés" illustrations entries={character.npcs} onChange={npcs=>onChange({npcs})} numeric="Relation"/>
       <Collection title="Factions" entries={character.factions} onChange={factions=>onChange({factions})} numeric="Réputation"/>
-      <Collection title="Lieux" entries={character.places} onChange={places=>onChange({places})} numeric="Visites"/>
+      <Collection title="Lieux et cartes" illustrations entries={character.places} onChange={places=>onChange({places})} numeric="Visites"/>
     </div>
   </>;
 }

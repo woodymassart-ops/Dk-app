@@ -1,6 +1,6 @@
 import {expect,test} from 'vitest';
 import {initial,longRest,nextTurn} from './rules';
-import {deathCoil,deathCoilPool,runeStrike} from './runicCombat';
+import {deathCoil,deathCoilPool,runeStrike,spendSpell} from './runicCombat';
 
 test('free Rune Strike spends one bonus action and refreshes on long rest',()=>{
   const base=initial();
@@ -43,4 +43,17 @@ test('Improved Death Coil adds its damage even on a successful saving throw',()=
   const cast=deathCoil({...initial(),level:14},2,'saved',()=>0);
   expect(cast.rolls[0].total).toBe(3);
   expect(cast.slots).toEqual(initial().slots);
+});
+
+test('two slotted casts in the same turn are blocked but free Rune Strike is separate',()=>{
+  const base=initial();
+  const bless={name:'Bless',level:1,action:'Action',concentration:true,summary:''};
+  const faith={...bless,name:'Shield of Faith',action:'Bonus'};
+  const cast=spendSpell(base,bless,1);
+  expect(cast.spellSlotSpent).toBe(true);
+  expect(cast.concentration).toBe('Bless');
+  expect(spendSpell(cast,faith,1)).toBe(cast);
+  expect(runeStrike(cast,{slot:1,celestial:false,critical:false})).toBe(cast);
+  expect(runeStrike(cast,{slot:0,celestial:false,critical:false},()=>0).bonus).toBe(true);
+  expect(spendSpell(nextTurn(cast),faith,1).concentration).toBe('Shield of Faith');
 });

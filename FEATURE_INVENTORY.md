@@ -30,3 +30,5 @@ v3/v3.js : applyPreset, restoreBuild, applyPointBuyV11 et onglets. v4/v4.js : co
 - Campagne : édition, recherche et export du journal de Sigil, sans migration du schéma ni modification du canon. Les quêtes, PNJ, factions et lieux ont leurs listes éditables.
 - Inventaire : équipement par emplacement avec portrait, sac éditable, rareté, harmonisation et bonus validés manuellement. Les anciennes fiches gardent leur format d'objet.
 - La sauvegarde portable propose un export/restauration chiffré avec AES-GCM et PBKDF2, ou JSON de la fiche, des profils, des builds, des préférences et des archives locales. Les PDF privés sont conservés dans le lecteur local de chaque appareil.
+- Grimoire : favoris par fiche et dépense de l'emplacement choisi pour les sorts pris en charge. La résolution et les effets d'augmentation non automatisés restent manuels.
+- Les imports V3/V4 reprennent les données structurées compatibles : journal et catégories, invocations, cases d'équipement, préférences, effets, combattants, objets, aptitudes et quêtes. Les historiques d'origine restent réexportables.

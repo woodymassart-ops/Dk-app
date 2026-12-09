@@ -7,12 +7,12 @@ const path=require('node:path');
 const {_electron}=require('playwright');
 
 async function main(){
-  const profile=await fs.mkdtemp(path.join(os.tmpdir(),'mordrim-windows-'));
+  const profile=await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(),'mordrim-windows-')));
   const executablePath=path.resolve('..','project','EbonBladeCompanionV2','dist','win-unpacked','Ebon Blade Companion.exe');
-  const app=await _electron.launch({executablePath,env:{...process.env,APPDATA:profile},timeout:35000});
+  const app=await _electron.launch({executablePath,args:['--mordrim-profile='+profile],timeout:35000});
   try{
     const appData=await app.evaluate(({app})=>app.getPath('userData'));
-    assert.equal(appData,path.join(profile,'EbonBladeCompanion'));
+    assert.equal(await fs.realpath(appData),profile);
     const window=await app.firstWindow();
     await window.locator('.hero').waitFor();
     await window.evaluate(()=>window.mordrimBooks.read('paladin'));

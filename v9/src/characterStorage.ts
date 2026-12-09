@@ -21,16 +21,17 @@ export function parseCharacter(raw:string):Character {
     }
   }
 
-  const entry=(row:Record<string,unknown>)=>strings(row.name)&&strings(row.detail)&&finite(row.value);
-  const collections=[c.effects,c.fighters,c.items,c.quests,c.npcs,c.factions,c.places,c.abilitiesCustom];
+  const entry=(row:Record<string,unknown>)=>strings(row.name)&&strings(row.detail)&&finite(row.value)&&(row.image===undefined||typeof row.image==='string'&&row.image.startsWith('data:image/jpeg;base64,'));
+  const collections=[c.effects,c.fighters,c.items,c.quests,c.relicFragments,c.relicPowers,c.npcs,c.factions,c.places,c.abilitiesCustom];
   const slots=[c.slots,c.maxSlots];
   if(
     !['Blood','Frost','Unholy'].includes(c.spec)||
     c.level<1||c.level>20||c.deathCoilSpent<0||c.hp<0||c.maxhp<1||c.hp>c.maxhp||
     !record(c.abilities)||!Object.keys(defaults.abilities).every(key=>finite(c.abilities[key as keyof Character['abilities']]))||
+    !record(c.identity)||!Object.keys(defaults.identity).every(key=>strings(c.identity[key as keyof Character['identity']]))||
     !record(c.equipment)||!Object.values(c.equipment).every(strings)||
     !slots.every(list=>Array.isArray(list)&&list.length===5&&list.every(n=>finite(n)&&n>=0))||
-    !Array.isArray(c.prepared)||!c.prepared.every(strings)||
+    !Array.isArray(c.prepared)||!c.prepared.every(strings)||!Array.isArray(c.favoriteSpells)||!c.favoriteSpells.every(strings)||
     !collections.every(list=>rows(list,entry))||
     !rows(c.journal,row=>strings(row.title)&&strings(row.text)&&strings(row.date))||
     !rows(c.summons,row=>strings(row.name)&&finite(row.hp)&&finite(row.max)&&finite(row.ac))||

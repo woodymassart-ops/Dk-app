@@ -37,15 +37,28 @@ export function readCharacterImport(raw:string):{character:Character;legacy:bool
 
   const pool=Math.max(1,1+mod(legacyNumber(source.CHA)));
   const coil=source.coil===undefined?0:clamp(legacyNumber(source.coil),0,pool);
+  const v3=source.v3State===undefined?{}:object(source.v3State);
+  const equipment=v3.equipment===undefined?{}:object(v3.equipment);
   const character={
     ...c,level,maxSlots,name:source.name,spec:source.spec,
+    identity:{
+      ancestry:source.race??c.identity.ancestry,background:source.background??'',
+      faction:source.faction??'',fightingStyle:source.style??'',skills:source.skills??'',feats:source.feats??'',
+    },
     hp:legacyNumber(source.hp),maxhp:legacyNumber(source.maxhp),ac:legacyNumber(source.ac),
     speed:legacyNumber(source.speed),movement:0,hitDice:0,
     freeRuneUsed:source.freeRune!==false,deathCoilSpent:pool-coil,channel:legacyNumber(source.channel),channelMax:level>=11?3:2,
     slots:maxSlots.map((count,i)=>count-Array.from({length:count},(_,j)=>Boolean(spent[i+'-'+j])).filter(Boolean).length),
     abilities:Object.fromEntries(Object.keys(c.abilities).map(key=>[key,legacyNumber(source[key])])),
     weapon:source.weapon,prepared:source.prepared,notes:source.notes,
-    equipment:{...c.equipment,Armure:'',Arme:source.weapon},
+    sound:v3.sound??c.sound,motion:v3.motion??c.motion,vibration:v3.vibration??c.vibration,
+    diceMaterial:v3.diceTheme==='gold'?'Main d’argent':v3.diceTheme==='shadow'?'Obsidienne':c.diceMaterial,
+    journal:v3.journal??c.journal,
+    summons:Array.isArray(v3.summons)?v3.summons.map(summon=>({
+      ...summon,hp:legacyNumber(summon.hp),max:legacyNumber(summon.max),ac:legacyNumber(summon.ac),
+    })):c.summons,
+
+    equipment:{...c.equipment,...equipment,Armure:equipment.Armure??source.armor??'',Arme:equipment.Arme??source.weapon},
   };
   return {character:parseCharacter(JSON.stringify(character)),legacy:true};
 }

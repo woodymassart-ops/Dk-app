@@ -1,5 +1,6 @@
 import React,{useState} from 'react';
 import {type Character,type Item} from './rules';
+import {Collection} from './Collections';
 
 const rarities=['Commune','Peu commune','Rare','Tr\u00e8s rare','L\u00e9gendaire','Artefact'];
 
@@ -53,5 +54,12 @@ export default function Inventory({character,onChange,locked}:{character:Charact
         <button onClick={()=>onChange({items:items.filter((_,i)=>i!==index)})}>Retirer</button>
       </article>)}
     </section>
+    <section>
+      <h2>{character.relicName}</h2>
+      <p>Forme de chronique : {character.spec==='Frost'?'deux lames':'lame à deux mains'}. Les effets de jeu sont validés par le MJ.</p>
+      <label>Apparence en campagne<input value={character.relicAppearance} onChange={event=>onChange({relicAppearance:event.target.value})}/></label>
+    </section>
+    <Collection title={"Fragments d’âme"} entries={character.relicFragments} onChange={relicFragments=>onChange({relicFragments})} numeric="Quantité"/>
+    <Collection title="Pouvoirs et évolutions" entries={character.relicPowers} onChange={relicPowers=>onChange({relicPowers})} numeric="Niveau"/>
   </>;
 }

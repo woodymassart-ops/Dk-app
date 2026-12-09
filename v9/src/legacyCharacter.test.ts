@@ -31,3 +31,16 @@ describe('character import',()=>{
     expect(()=>readCharacterImport(JSON.stringify({...v2,channel:'invalide'}))).toThrow();
   });
 });
+
+it('retains journal, equipment, invocations and animation preferences from V3',()=>{
+  const result=readCharacterImport(JSON.stringify({...v2,armor:'plate',v3State:{
+    motion:false,sound:true,vibration:true,diceTheme:'shadow',
+    equipment:{Relique:'Aureombre'},journal:[{title:'Sigil',text:'Rencontre',date:'2026-12-09',kind:'Session'}],
+    summons:[{name:'Esprit',hp:'5',max:'8',ac:'10',notes:'MJ'}],
+  }}));
+  expect(result.character).toMatchObject({
+    motion:false,sound:true,vibration:true,diceMaterial:'Obsidienne',
+    equipment:{Relique:'Aureombre',Armure:'plate'},journal:[{title:'Sigil',kind:'Session'}],
+    summons:[{name:'Esprit',hp:5,max:8,ac:10,notes:'MJ'}],
+  });
+});

@@ -61,6 +61,27 @@ export function readLegacyProfiles(raw:string,vault:Vault):Vault{
   const profiles=input.vault.profiles.map((profile:Record<string,unknown>):Profile=>{
     if(!profile||typeof profile.name!=='string')throw new Error('Profil historique invalide.');
     const {character}=readCharacterImport(JSON.stringify(profile.sheet));
+    const extra=profile.extra&&typeof profile.extra==='object'?profile.extra as Record<string,unknown>:{};
+    const material=extra.material;
+    if(typeof material==='string'&&material)character.diceMaterial=material;
+    if(typeof extra.round==='number'&&Number.isInteger(extra.round)&&extra.round>0)character.round=extra.round;
+    const entries=(key:string,map:(entry:Record<string,unknown>)=>{name:string;value:number;detail:string})=>{
+      const list=extra[key];
+      return !Array.isArray(list)?undefined:list.flatMap(entry=>
+        entry&&typeof entry.name==='string'?map(entry):[],
+      );
+    };
+    const number=(value:unknown)=>typeof value==='number'&&Number.isFinite(value)?value:0;
+    const text=(...values:unknown[])=>values.filter(value=>typeof value==='string'&&value).join(' - ');
+    character.effects=entries('effects',e=>({name:String(e.name),detail:text(e.notes),value:number(e.rounds)}))??character.effects;
+    character.fighters=entries('fighters',e=>({name:String(e.name),detail:text(e.side,'PV : '+number(e.hp),'CA : '+number(e.ac)),value:number(e.initiative)}))??character.fighters;
+    character.quests=entries('quests',e=>({name:String(e.name),detail:text(e.status,e.notes),value:0}))??character.quests;
+    character.abilitiesCustom=entries('abilities',e=>({name:String(e.name),detail:text(e.cost,e.notes),value:0}))??character.abilitiesCustom;
+    const items=extra.items;
+    if(Array.isArray(items))character.items=items.flatMap(item=>item&&typeof item.name==='string'?{
+      name:item.name,detail:text(item.notes),value:1,bonus:text(item.bonus),
+    }:[]);
+
     return {
       id:newProfileId(),
       title:[profile.name,profile.title].filter(value=>typeof value==='string'&&value).join(' · '),

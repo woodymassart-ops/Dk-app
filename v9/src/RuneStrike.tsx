@@ -4,7 +4,7 @@ import {deathCoilPool,type CoilTarget} from './runicCombat';
 
 export default function RuneStrike({character,onConfirm}:{character:Character;onConfirm:(source:{slot:number;celestial:boolean;critical:boolean})=>void}){
   const [slot,setSlot]=useState(0),[hit,setHit]=useState(false),[celestial,setCelestial]=useState(false),[critical,setCritical]=useState(false);
-  const available=slot===0?!character.freeRuneUsed:character.slots[slot-1]>0;
+  const available=slot===0?!character.freeRuneUsed:!character.spellSlotSpent&&character.slots[slot-1]>0;
   return <details>
     <summary>Rune Strike</summary>
     <p>Action bonus apr&egrave;s une touche en m&ecirc;l&eacute;e ou &agrave; mains nues. Choisis la ressource avant de lancer les d&eacute;s n&eacute;crotiques.</p>
@@ -19,6 +19,7 @@ export default function RuneStrike({character,onConfirm}:{character:Character;on
       onConfirm({slot,celestial,critical});
       setHit(false);
     }}>Lancer Rune Strike</button>
+    {slot>0&&character.spellSlotSpent&&<p>Un emplacement a déjà été dépensé ce tour.</p>}
     {character.bonus&&<p>Action bonus consomm&eacute;e.</p>}
   </details>;
 }

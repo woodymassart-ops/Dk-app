@@ -13,7 +13,7 @@ test('legacy vault import appends profiles and retains all source fields in its 
   const result=readLegacyProfiles(raw,existing);
   expect(result.active).toBe(active.id);
   expect(result.profiles[0]).toBe(active);
-  expect(result.profiles[1]).toMatchObject({title:'Mordrim V4 \u00b7 Sigil',locked:true,character});
+  expect(result.profiles[1]).toMatchObject({title:'Mordrim V4 \u00b7 Sigil',locked:true,character:{...character,quests:[{name:'Fragments',value:0,detail:''}]}});
   expect(result.legacySources).toEqual([raw]);
   expect(()=>readLegacyProfiles(raw,result)).toThrow();
 });
