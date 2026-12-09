@@ -34,6 +34,19 @@ export MORDRIM_ANDROID_TEST_FILE="$fixture_dir/files/recette-windows.mordrim"
 adb forward tcp:9222 "localabstract:webview_devtools_remote_$pid"
 status=0
 node v9/android-webview-check.mjs || status=$?
+if [ "$status" -eq 0 ]; then
+  sleep 2
+  timeout -k 2 16 adb wait-for-device || status=$?
+  if [ "$status" -eq 0 ]; then
+    node v9/android-webview-check.mjs --after-restore || status=$?
+  fi
+  if [ "$status" -eq 0 ]; then
+    if ! timeout -k 2 8 adb shell run-as "$package" ls files | grep -Eq '^mordrim-avant-restauration-[0-9]+\.mordrim[[:space:]]*$'; then
+      echo "No Android recovery file in the application storage"
+      status=1
+    fi
+  fi
+fi
 capture=v9/screenshots-android/Personnage.png
 for attempt in 1 2 3; do
   if timeout -k 2 8 adb exec-out screencap -p > "$capture" &&

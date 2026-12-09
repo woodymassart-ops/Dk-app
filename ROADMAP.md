@@ -97,3 +97,5 @@ Données adaptées du *System Reference Document 5.2.1* de Wizards of the Coast 
 - Le [run 48333435878](https://github.com/woodymassart-ops/Dk-app/actions/runs/48333435878) atteint les paramètres Android. L’appel DevTools expire lors de la saisie de la phrase de test. La recette sépare désormais l’envoi des événements de son contrôle de l’état de l’interface.
 
 - Le [run 48336592025](https://github.com/woodymassart-ops/Dk-app/actions/runs/48336592025) atteint le sélecteur. La sonde expire pendant l’injection du fichier. Le fichier synthétique est désormais copié dans le répertoire privé de l’APK de débogage émulé et sélectionné avec la commande DevTools dédiée.
+
+- Le [run 48339766129](https://github.com/woodymassart-ops/Dk-app/actions/runs/48339766129) a lu le fichier généré par Windows et atteint la confirmation sur Android. La connexion à l’émulateur s’interrompt au rechargement. La recette ouvre une nouvelle connexion après confirmation et contrôle aussi le fichier de secours dans le stockage natif.
