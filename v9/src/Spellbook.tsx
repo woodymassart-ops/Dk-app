@@ -37,7 +37,7 @@ export default function Spellbook({character,prepare,cast,mode,original,openSour
  const manual=source&&source.name!=='Rune Strike'?{
    name:source.name,level:source.level,action:source.action==='Action bonus'?'Bonus':'Action',
    concentration:source.duration.startsWith('Concentration'),
-   summary:'Confirme les conditions de lancement et applique les effets avec le MJ. '+source.summary,
+   summary:source.name==='Vampiric Blood'?source.summary:'Confirme les conditions de lancement et applique les effets avec le MJ. '+source.summary,
  }:undefined;
  const castable=manual??s.engine;
 
@@ -49,6 +49,6 @@ export default function Spellbook({character,prepare,cast,mode,original,openSour
    <label>Emplacement<select value={slot} disabled={slots.length===0} onChange={event=>setChosenSlots({...chosenSlots,[s.name]:Number(event.target.value)})}>
      {(slots.length?slots:[s.level]).map(n=><option key={n} value={n} disabled={!character.slots[n-1]}>Niveau {n} ({character.slots[n-1]??0} disponibles)</option>)}
    </select></label>
-   <button disabled={!prepared(s.name)||character.spellSlotSpent||!(character.slots[slot-1]>0)} onClick={()=>cast(castable,slot)}>{manual?'Consommer et résoudre avec le MJ':'Invoquer le sort'}</button>
+   <button disabled={!prepared(s.name)||character.spellSlotSpent||!(character.slots[slot-1]>0)} onClick={()=>cast(castable,slot)}>{manual&&source?.name!=='Vampiric Blood'?'Consommer et résoudre avec le MJ':'Invoquer le sort'}</button>
  </>:<small>{source?.name==='Rune Strike'?'Lancer depuis Arsenal runique en Combat.':'Résolution manuelle selon les règles du MJ.'}</small>)}</div><div className="leaf-number">{index*perPage+i+1}</div></article>})}{!mobile&&display.length===1&&<article className="book-leaf blank-leaf" aria-hidden="true"><span>ᛟ</span><p>Les runes gardent le silence.</p></article>}</div>{turning&&<div className="turn-sheet" aria-hidden="true"><span>ᚱ</span></div>}</div><footer className="book-controls"><button aria-label="Page précédente" disabled={index===0||turning} onClick={()=>flip(index-1)}>❮ Précédent</button><span aria-live="polite">Page {index+1} / {pages}</span><button aria-label="Page suivante" disabled={index>=pages-1||turning} onClick={()=>flip(index+1)}>Suivant ❯</button></footer></section>
 }

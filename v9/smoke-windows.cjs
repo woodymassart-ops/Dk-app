@@ -15,7 +15,10 @@ async function main(){
     assert.equal(await fs.realpath(appData),profile);
     const window=await app.firstWindow();
     await window.locator('.hero').waitFor();
-    await window.evaluate(()=>window.mordrimBooks.read('paladin'));
+    assert.ok(await window.evaluate(async()=>{
+      const bytes=await window.mordrimBooks.read('paladin');
+      return String.fromCharCode(...bytes.slice(0,5))==='%PDF-';
+    }));
     await window.locator('.sidebar').getByRole('button',{name:/Biblioth/}).click();
     await window.getByRole('button',{name:/Paladin/}).click();
     await window.waitForFunction(()=>{
@@ -25,6 +28,8 @@ async function main(){
     });
     await fs.mkdir('screenshots-windows',{recursive:true});
     await window.screenshot({path:'screenshots-windows/Bibliotheque.png'});
+    await window.locator('.library canvas').scrollIntoViewIfNeeded();
+    await window.screenshot({path:'screenshots-windows/Paladin.png'});
   }finally{await app.close()}
 }
 

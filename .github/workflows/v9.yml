@@ -8,7 +8,7 @@ on:
     branches: [main]
     paths: ['v9/**', '.github/workflows/v9.yml', 'Mordrim_Lore_8_chapitres.zip', 'Mordrim_Lore_Runeforged.zip']
 concurrency:
-  group: runeforged-v12-preview-${{ github.ref }}
+  group: runeforged-v12-preview-${{ github.ref }}-${{ github.sha }}
   cancel-in-progress: true
 permissions:
   contents: read
@@ -69,6 +69,7 @@ jobs:
           - os: windows-latest
             platform: Windows
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -159,4 +160,22 @@ jobs:
         with:
           name: Runeforged-Windows-Native-Screenshots
           path: v9/screenshots-windows/
+          if-no-files-found: ignore
+      - name: Enable the Android test emulator
+        if: matrix.platform == 'Android'
+        run: sudo chown "$(id -u):$(id -g)" /dev/kvm
+      - name: Smoke Android on the packaged APK
+        if: matrix.platform == 'Android'
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          disable-animations: true
+          script: bash v9/smoke-android.sh
+      - uses: actions/upload-artifact@v4
+        if: always() && matrix.platform == 'Android'
+        with:
+          name: Runeforged-V12-Preview-Android-Native-Screenshots
+          path: v9/screenshots-android/
           if-no-files-found: ignore

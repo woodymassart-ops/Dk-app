@@ -45,8 +45,12 @@ export function readCharacterImport(raw:string):{character:Character;legacy:bool
       ancestry:source.race??c.identity.ancestry,background:source.background??'',
       faction:source.faction??'',fightingStyle:source.style??'',skills:source.skills??'',feats:source.feats??'',
     },
+    sessionZero:{
+      decisions:source.mjDecisions??'',gear:source.mjGear??'',relic:source.mjRelic??'',
+      roleplay:source.mjRP??'',notes:source.ruleNotes??'',
+    },
     hp:legacyNumber(source.hp),maxhp:legacyNumber(source.maxhp),ac:legacyNumber(source.ac),
-    speed:legacyNumber(source.speed),movement:0,hitDice:0,
+    tempHp:source.temp===undefined?0:Math.max(0,legacyNumber(source.temp)),speed:legacyNumber(source.speed),movement:0,hitDice:0,
     freeRuneUsed:source.freeRune!==false,deathCoilSpent:pool-coil,channel:legacyNumber(source.channel),channelMax:level>=11?3:2,
     slots:maxSlots.map((count,i)=>count-Array.from({length:count},(_,j)=>Boolean(spent[i+'-'+j])).filter(Boolean).length),
     abilities:Object.fromEntries(Object.keys(c.abilities).map(key=>[key,legacyNumber(source[key])])),

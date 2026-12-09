@@ -1,4 +1,4 @@
-import {health,mod,roll,type Character} from './rules';
+import {clearConcentration,health,mod,roll,type Character} from './rules';
 
 export function runeStrike(
   character:Character,
@@ -40,7 +40,7 @@ export function deathCoil(character:Character,count:number,target:CoilTarget,ran
     ...next,
     deathCoilSpent:character.deathCoilSpent+count,
     bonus:true,
-    rolls:[{label,dice:result.dice,modifier:total-result.total,total},...character.rolls].slice(0,50),
+    rolls:[{label,dice:result.dice,modifier:total-result.total,total},...next.rolls].slice(0,50),
   };
 }
 
@@ -50,12 +50,14 @@ export function spendSpell(character:Character,spell:SpellCast,slot:number):Char
   const bonus=spell.action==='Bonus';
   if(!Number.isInteger(slot)||slot<spell.level||!(character.slots[slot-1]>0)
     ||character.spellSlotSpent||(bonus?character.bonus:character.action))return character;
+  const current=spell.concentration?clearConcentration(character):character;
   return {
-    ...character,
+    ...current,
     spellSlotSpent:true,
     slots:character.slots.map((value,index)=>index+1===slot?value-1:value),
     action:character.action||!bonus,
     bonus:character.bonus||bonus,
     concentration:spell.concentration?spell.name:character.concentration,
+    vampiricBlood:spell.name==='Vampiric Blood'?{slot,untilRound:character.round+10}:current.vampiricBlood,
   };
 }

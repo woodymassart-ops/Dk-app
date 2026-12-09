@@ -1,5 +1,5 @@
 import {expect,test} from 'vitest';
-import {initial,longRest,nextTurn} from './rules';
+import {clearConcentration,health,initial,longRest,maxHealth,nextTurn} from './rules';
 import {deathCoil,deathCoilPool,runeStrike,spendSpell} from './runicCombat';
 
 test('free Rune Strike spends one bonus action and refreshes on long rest',()=>{
@@ -56,4 +56,18 @@ test('two slotted casts in the same turn are blocked but free Rune Strike is sep
   expect(runeStrike(cast,{slot:1,celestial:false,critical:false})).toBe(cast);
   expect(runeStrike(cast,{slot:0,celestial:false,critical:false},()=>0).bonus).toBe(true);
   expect(spendSpell(nextTurn(cast),faith,1).concentration).toBe('Shield of Faith');
+});
+
+test('Vampiric Blood raises the cap without healing, uses slot-sized healing dice, and expires',()=>{
+  const base={...initial(),slots:[3,1,0,0,0]};
+  const spell={name:'Vampiric Blood',level:1,action:'Action',concentration:true,summary:''};
+  const cast=spendSpell(base,spell,2);
+  expect(cast.hp).toBe(34);
+  expect(maxHealth(cast)).toBe(44);
+  const healed=health(cast,3,()=>0);
+  expect(healed.hp).toBe(39);
+  expect(healed.rolls[0].dice).toEqual([1,1]);
+  expect(clearConcentration(healed)).toMatchObject({hp:34,concentration:'',vampiricBlood:null});
+  const expired=Array.from({length:10}).reduce<ReturnType<typeof initial>>(current=>nextTurn(current),healed);
+  expect(expired).toMatchObject({hp:34,vampiricBlood:null});
 });

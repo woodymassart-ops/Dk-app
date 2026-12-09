@@ -1,4 +1,4 @@
-import {initial,type Character} from './rules';
+import {initial,maxHealth,type Character} from './rules';
 
 export const characterKey='ebon-runeforged-v9';
 
@@ -26,11 +26,13 @@ export function parseCharacter(raw:string):Character {
   const slots=[c.slots,c.maxSlots];
   if(
     !['Blood','Frost','Unholy'].includes(c.spec)||
-    c.level<1||c.level>20||c.deathCoilSpent<0||c.hp<0||c.maxhp<1||c.hp>c.maxhp||
+    c.level<1||c.level>20||c.deathCoilSpent<0||!Number.isInteger(c.initiativeCursor)||c.initiativeCursor<0||c.tempHp<0||c.hp<0||c.maxhp<1||c.hp>maxHealth(c)||
     !record(c.abilities)||!Object.keys(defaults.abilities).every(key=>finite(c.abilities[key as keyof Character['abilities']]))||
     !record(c.identity)||!Object.keys(defaults.identity).every(key=>strings(c.identity[key as keyof Character['identity']]))||
+    !record(c.sessionZero)||!Object.keys(defaults.sessionZero).every(key=>strings(c.sessionZero[key as keyof Character['sessionZero']]))||
     !record(c.equipment)||!Object.values(c.equipment).every(strings)||
     !slots.every(list=>Array.isArray(list)&&list.length===5&&list.every(n=>finite(n)&&n>=0))||
+    !Array.isArray(c.concentrationChecks)||!c.concentrationChecks.every(dc=>Number.isInteger(dc)&&dc>=10&&dc<=30)||
     !Array.isArray(c.prepared)||!c.prepared.every(strings)||!Array.isArray(c.favoriteSpells)||!c.favoriteSpells.every(strings)||
     !collections.every(list=>rows(list,entry))||
     !rows(c.journal,row=>strings(row.title)&&strings(row.text)&&strings(row.date))||
@@ -38,6 +40,11 @@ export function parseCharacter(raw:string):Character {
     !rows(c.rolls,row=>strings(row.label)&&Array.isArray(row.dice)&&row.dice.every(finite)&&finite(row.modifier)&&finite(row.total))
   ){
     throw new Error('Données de fiche invalides.');
+  }
+  const effect=c.vampiricBlood;
+  if(effect!==null&&(!record(effect)||!Number.isInteger(effect.slot)||effect.slot<1||effect.slot>5
+    ||!Number.isInteger(effect.untilRound)||effect.untilRound<=c.round||c.concentration!=='Vampiric Blood')){
+    throw new Error('Effet temporaire invalide.');
   }
   return c;
 }
