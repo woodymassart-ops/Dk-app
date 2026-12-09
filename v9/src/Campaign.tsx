@@ -4,13 +4,29 @@ import {Collection} from './Collections';
 
 type Journal=Character['journal'];
 type JournalEntry=Journal[number];
+const searchable=(text:string)=>text.normalize('NFD').replace(/\p{Diacritic}/gu,'').toLocaleLowerCase('fr').trim();
 
 export default function Campaign({character,onChange,confirmDelete}:{character:Character;onChange:(patch:Partial<Character>)=>void;confirmDelete:(title:string,run:()=>void)=>void}){
   const [title,setTitle]=useState(''),[text,setText]=useState(''),[query,setQuery]=useState('');
+  const [campaignQuery,setCampaignQuery]=useState('');
   const [kind,setKind]=useState(''),[date,setDate]=useState('');
   const [editing,setEditing]=useState<number|null>(null);
   const journal=character.journal;
-  const needle=query.trim().toLocaleLowerCase('fr');
+  const needle=searchable(query);
+  const campaignNeedle=searchable(campaignQuery);
+  const groups=[
+    {label:'Quêtes',section:'campaign-quests',entries:character.quests},
+    {label:'PNJ',section:'campaign-people',entries:character.npcs},
+    {label:'Factions',section:'campaign-factions',entries:character.factions},
+    {label:'Lieux et cartes',section:'campaign-places',entries:character.places},
+  ];
+  const results=campaignNeedle?[
+    ...journal.filter(entry=>searchable(entry.title+' '+entry.text+' '+(entry.kind??'')).includes(campaignNeedle))
+      .map(entry=>({name:entry.title,section:'campaign-journal',group:'Journal'})),
+    ...groups.flatMap(group=>group.entries.filter(entry=>searchable(entry.name+' '+entry.detail).includes(campaignNeedle))
+      .map(entry=>({name:entry.name,section:group.section,group:group.label}))),
+  ]:[];
+
   const currentDate=()=>new Date().toLocaleDateString('sv-SE');
   function clear(){
     setTitle('');
@@ -29,12 +45,7 @@ export default function Campaign({character,onChange,confirmDelete}:{character:C
   }
   function exportJournal(){
     const body=journal.map(entry=>'## '+entry.title+' ('+entry.date+(entry.kind?' - '+entry.kind:'')+')\n\n'+entry.text).join('\n\n');
-    const extras=[
-      {title:'Quêtes',entries:character.quests},
-      {title:'Personnages',entries:character.npcs},
-      {title:'Factions',entries:character.factions},
-      {title:'Lieux et cartes',entries:character.places},
-    ].filter(group=>group.entries.length>0).map(group=>'## '+group.title+'\n\n'+group.entries.map(entry=>
+    const extras=groups.filter(group=>group.entries.length>0).map(group=>'## '+group.label+'\n\n'+group.entries.map(entry=>
       '- '+entry.name+(entry.detail?' : '+entry.detail:''),
     ).join('\n'));
     const blob=new Blob(['# Journal de Sigil\n\n'+[body,...extras].filter(Boolean).join('\n\n')],{type:'text/markdown;charset=utf-8'});
@@ -48,7 +59,15 @@ export default function Campaign({character,onChange,confirmDelete}:{character:C
     <nav className="section-links" aria-label="Rubriques de la campagne">
       <a href="#campaign-journal">Journal</a><a href="#campaign-quests">Quêtes</a><a href="#campaign-people">PNJ</a><a href="#campaign-factions">Factions</a><a href="#campaign-places">Lieux et cartes</a>
     </nav>
-    <section id="campaign-journal" tabIndex={-1}>
+    <section>
+      <h2>Recherche dans la campagne</h2>
+      <label>Rechercher dans toute la campagne<input type="search" value={campaignQuery} onChange={event=>setCampaignQuery(event.target.value)} placeholder="Nom, lieu ou mot-clé"/></label>
+      {campaignNeedle&&<>
+        <p role="status">{results.length===0?'Aucun résultat':results.length+' résultat(s)'+(results.length>12?' · 12 premiers affichés':'')}</p>
+        <ul>{results.slice(0,12).map((result,index)=><li key={index}><a href={'#'+result.section}>{result.name} · {result.group}</a></li>)}</ul>
+      </>}
+    </section>
+    <section id="campaign-journal"  tabIndex={-1}>
       <h2>Journal de Sigil</h2>
       <form onSubmit={save}>
         <label>Titre<input value={title} onChange={event=>setTitle(event.target.value)} required/></label>
@@ -60,7 +79,7 @@ export default function Campaign({character,onChange,confirmDelete}:{character:C
       <label>Rechercher dans le journal<input type="search" value={query} onChange={event=>setQuery(event.target.value)}/></label>
       <button disabled={journal.length===0} onClick={exportJournal}>Exporter le journal pour le MJ</button>
       {journal.map((entry,index)=>({entry,index})).filter(({entry})=>
-        [entry.title,entry.text,entry.date,entry.kind??''].some(value=>value.toLocaleLowerCase('fr').includes(needle)),
+        [entry.title,entry.text,entry.date,entry.kind??''].some(value=>searchable(value).includes(needle)),
       ).map(({entry,index})=><article className="entry" key={index}>
         <small>{entry.date}{entry.kind?' · '+entry.kind:''}</small><h3>{entry.title}</h3><p>{entry.text}</p>
         <div className="row">

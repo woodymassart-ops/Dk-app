@@ -116,3 +116,5 @@ Le numéro affiché dans l’application et celui des packages proviennent du m�
 - Préparation Soulforge : la Forge compare les CA et bonus d’attaque d’équipement réellement appliqués. La prévisualisation indique aussi l’évolution du DD et des emplacements maximum avant application.
 
 - La Forge propose désormais les niveaux 18 à 20 dans chacune des trois spécialisations. La progression des emplacements et des sorts préparés suit le tableau Paladin 2024. Le don épique reste à choisir avec le MJ. [Progression du Paladin](https://www.dndbeyond.com/sources/dnd/br-2024/character-classes#Paladin)
+
+- Préparation Chronicles : une recherche dans toute la campagne retrouve les notes, quêtes, PNJ, factions et lieux. Les résultats renvoient à leur rubrique et la recherche accepte les termes avec ou sans accents.

@@ -212,6 +212,11 @@ async function verifyCampaign(page) {
   assert.equal(await journal.getByRole('heading',{name:'Fragments de Sigil',exact:true}).count(),0);
   await search.fill('Fragments');
   await journal.getByRole('heading',{name:'Fragments de Sigil',exact:true}).waitFor();
+  const campaignSearch=page.getByRole('searchbox',{name:'Rechercher dans toute la campagne'});
+  await campaignSearch.fill('pôrte');
+  await page.getByRole('link',{name:'Porte · Lieux et cartes',exact:true}).waitFor();
+  await campaignSearch.fill('fragments');
+  await page.getByRole('link',{name:'Fragments de Sigil · Journal',exact:true}).waitFor();
   const download=page.waitForEvent('download');
   await journal.getByRole('button',{name:'Exporter le journal pour le MJ',exact:true}).click();
   assert.equal((await download).suggestedFilename(),'mordrim-journal.md');
