@@ -15,6 +15,8 @@ async function main(){
     assert.equal(await fs.realpath(appData),profile);
     const window=await app.firstWindow();
     await window.locator('.hero').waitFor();
+    await window.getByRole('textbox',{name:'Nom',exact:true}).fill('Mordrim - test Windows');
+    await window.waitForFunction(()=>JSON.parse(localStorage.getItem('ebon-runeforged-v9')).name==='Mordrim - test Windows');
     assert.ok(await window.evaluate(async()=>{
       const bytes=await window.mordrimBooks.read('paladin');
       return String.fromCharCode(...bytes.slice(0,5))==='%PDF-';
@@ -31,6 +33,10 @@ async function main(){
     await window.locator('.library canvas').scrollIntoViewIfNeeded();
     await window.screenshot({path:'screenshots-windows/Paladin.png'});
   }finally{await app.close()}
+  const data=JSON.parse(await fs.readFile(path.join(profile,'backups','latest.json'),'utf8'));
+  assert.equal(data.format,'ebon-blade-backup-v1');
+  assert.equal(JSON.parse(data.storage['ebon-runeforged-v9']).name,'Mordrim - test Windows');
+  console.log('Windows snapshot preserved the current React character.');
 }
 
 main().catch(error=>{console.error(error);process.exitCode=1});

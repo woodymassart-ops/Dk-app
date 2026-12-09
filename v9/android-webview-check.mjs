@@ -1,3 +1,4 @@
+import {writeFile} from 'node:fs/promises';
 import {setTimeout as delay} from 'node:timers/promises';
 
 const end=Date.now()+90_000;
@@ -66,7 +67,17 @@ try{
     }
     if(state?.hero==='Mordrim'&&state.navigation?.includes('Personnage')){
       console.log('Android WebView rendered the default character and mobile navigation.');
-      await delay(500);
+      await send('Runtime.evaluate',{
+        awaitPromise:true,
+        expression:`(async () => {
+          await Promise.race([document.fonts.ready,new Promise(resolve=>setTimeout(resolve,3000))]);
+          const hero=document.querySelector('.hero img');
+          if(hero)await Promise.race([hero.decode().catch(()=>{}),new Promise(resolve=>setTimeout(resolve,3000))]);
+          await Promise.race([new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))),new Promise(resolve=>setTimeout(resolve,3000))]);
+        })()`,
+      },18000);
+      const screenshot=await send('Page.captureScreenshot',{format:'png',fromSurface:true,captureBeyondViewport:false},18000);
+      await writeFile('v9/screenshots-android/WebView.png',Buffer.from(screenshot.data,'base64'));
       process.exitCode=0;
       break;
     }
