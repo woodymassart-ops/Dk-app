@@ -118,3 +118,5 @@ Le numéro affiché dans l’application et celui des packages proviennent du m�
 - La Forge propose désormais les niveaux 18 à 20 dans chacune des trois spécialisations. La progression des emplacements et des sorts préparés suit le tableau Paladin 2024. Le don épique reste à choisir avec le MJ. [Progression du Paladin](https://www.dndbeyond.com/sources/dnd/br-2024/character-classes#Paladin)
 
 - Préparation Chronicles : une recherche dans toute la campagne retrouve les notes, quêtes, PNJ, factions et lieux. Les résultats renvoient à leur rubrique et la recherche accepte les termes avec ou sans accents.
+
+- Le [run 48368133522](https://github.com/woodymassart-ops/Dk-app/actions/runs/48368133522) produit les deux packages. Comme l’émulateur Google APIs se déconnecte à des étapes variables, la recette du transfert essaie une image Android 14 AOSP sans services Google. Le SDK de compilation Android reste au niveau 35.
