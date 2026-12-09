@@ -2,11 +2,13 @@ import {health,roll,type Character} from './rules';
 import {spendSpell,type SpellCast} from './runicCombat';
 
 export type SpellTarget={name:string;saved:boolean;hit?:boolean;critical?:boolean};
-export const resolvedSpells=new Set(['Death Grip','Chains of Ice','Leeching Strike']);
+export const resolvedSpells=new Set(['Death Grip','Chains of Ice','Leeching Strike','Scourge Strike']);
+
+export const meleeHitSpells=new Set(['Leeching Strike','Scourge Strike']);
 
 export function resolveTargetedSpell(character:Character,spell:SpellCast,slot:number,target:SpellTarget,random=Math.random):Character{
   const name=target.name.trim();
-  if(!name||!resolvedSpells.has(spell.name)||(spell.name==='Leeching Strike'&&!target.hit))return character;
+  if(!name||!resolvedSpells.has(spell.name)||(meleeHitSpells.has(spell.name)&&!target.hit))return character;
   const spent=spendSpell(character,spell,slot);
   if(spent===character)return character;
 
@@ -26,6 +28,17 @@ export function resolveTargetedSpell(character:Character,spell:SpellCast,slot:nu
     return log(damage.total+' dégâts nécrotiques'+(target.critical?' (critique)':'')+'. '+(healed.hp-spent.hp)+' PV récupérés.',{
       ...healed,
       rolls:[{label:'Leeching Strike / Dégâts',...damage},{label:'Leeching Strike / Soin',...healing},...healed.rolls].slice(0,50),
+    });
+  }
+
+  if(spell.name==='Scourge Strike'){
+    const damage=roll((slot+1)*(target.critical?2:1),6,0,random);
+    const effect=target.saved
+      ? 'JS de Constitution réussi.'
+      : 'JS de Constitution raté : empoisonnée pendant 1 minute. Nouveau jet à la fin de chacun de ses tours.';
+    return log(damage.total+' dégâts nécrotiques'+(target.critical?' (critique)':'')+'. '+effect,{
+      ...spent,
+      rolls:[{label:'Scourge Strike / '+name,...damage},...spent.rolls].slice(0,50),
     });
   }
 

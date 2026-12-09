@@ -2,7 +2,7 @@ import {areaSpells} from './areaSpells';
 import React,{useEffect,useMemo,useRef,useState} from 'react';
 import {spells,type Character} from './rules';
 import {permanentlyPrepared,warcraftSpells} from './warcraftSpells';
-import {resolvedSpells,type SpellTarget} from './targetedSpells';
+import {meleeHitSpells,resolvedSpells,type SpellTarget} from './targetedSpells';
 import type {SpellCast} from './runicCombat';
 type Original={name:string;level:number;original:(string|number|boolean)[]};
 const roman=['I','II','III','IV','V','VI'];
@@ -57,7 +57,8 @@ export default function Spellbook({character,cast,original,openSource,openRest,f
    area&&!validZone?'Indique un nom et le jet de sauvegarde pour chaque cible.':'';
  const choice=targets[s.name]??{name:'',saved:null};
  const leeching=s.name==='Leeching Strike';
- const targetIncomplete=targeted&&(!choice.name.trim()||(leeching?!choice.hit:choice.saved===null));
+ const meleeHit=meleeHitSpells.has(s.name);
+ const targetIncomplete=targeted&&(!choice.name.trim()||meleeHit&&!choice.hit||!leeching&&choice.saved===null);
 
  return <article className="book-leaf" key={s.name}><div className="leaf-ornament">◇ ───── ᚱ ───── ◇</div><small>ARCANE {roman[Math.max(0,Math.min(5,s.level-1))]} · {s.level===0?'Mineur':'Niveau '+s.level}</small><h3>{s.name}</h3><button className="spell-favorite" aria-label={'Favori : '+s.name} aria-pressed={starred} onClick={()=>favorite(s.name)}>{starred?'★':'☆'}</button><div className="spell-sigil" aria-hidden="true">{s.engine?.concentration?'✧':special.has(s.name)?'ᚱ':'✦'}</div>{source&&<>
 <p className="spell-meta">{source.school} · {source.action} · {source.range}</p>
@@ -69,8 +70,9 @@ export default function Spellbook({character,cast,original,openSource,openRest,f
    </select></label>
    {targeted&&<>
      <label>Cible<input value={choice.name} onChange={event=>setTargets({...targets,[s.name]:{...choice,name:event.target.value}})}/></label>
-     {leeching?<><label className="check"><input type="checkbox" checked={!!choice.hit} onChange={event=>setTargets({...targets,[s.name]:{...choice,hit:event.target.checked}})}/> Confirmer la touche de mêlée</label>
-     <label className="check"><input type="checkbox" disabled={!choice.hit} checked={!!choice.critical} onChange={event=>setTargets({...targets,[s.name]:{...choice,critical:event.target.checked}})}/> Coup critique</label></>:<label>Jet de sauvegarde<select value={choice.saved===null?'':String(choice.saved)} onChange={event=>setTargets({
+     {meleeHit&&<><label className="check"><input type="checkbox" checked={!!choice.hit} onChange={event=>setTargets({...targets,[s.name]:{...choice,hit:event.target.checked}})}/> Confirmer la touche de mêlée</label>
+     <label className="check"><input type="checkbox" disabled={!choice.hit} checked={!!choice.critical} onChange={event=>setTargets({...targets,[s.name]:{...choice,critical:event.target.checked}})}/> Coup critique</label></>}
+     {!leeching&&<label>Jet de sauvegarde<select value={choice.saved===null?'':String(choice.saved)} onChange={event=>setTargets({
        ...targets,[s.name]:{...choice,saved:event.target.value===''?null:event.target.value==='true'},
      })}>
        <option value="">Résultat du jet</option><option value="true">Réussi</option><option value="false">Raté</option>
@@ -88,7 +90,7 @@ export default function Spellbook({character,cast,original,openSource,openRest,f
      <button disabled={rows.length>=12} onClick={()=>updateZone([...rows,{name:'',saved:null}])}>Ajouter une cible</button>
      {new Set(names.filter(Boolean)).size<names.filter(Boolean).length&&<p role="status">Donne un nom distinct à chaque cible.</p>}
    </fieldset>}
-   {(blocked||targetIncomplete)&&<p className="spell-blocked">{blocked||(leeching?'Indique la cible et confirme la touche.':'Indique la cible et son jet de sauvegarde.')}</p>}
+   {(blocked||targetIncomplete)&&<p className="spell-blocked">{blocked||(meleeHit&&!choice.hit?'Indique la cible et confirme la touche.':'Indique la cible et son jet de sauvegarde.')}</p>}
    <button disabled={!!blocked||targetIncomplete}
      onClick={()=>cast(castable,slot,area?rows.map(row=>({name:row.name,saved:row.saved===true})):targeted?{...choice,saved:choice.saved===true}:undefined)}>
        {area?'Résoudre la zone':targeted?'Résoudre sur la cible':manual&&source?.name!=='Vampiric Blood'?'Consommer et résoudre avec le MJ':'Invoquer le sort'}

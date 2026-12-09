@@ -81,3 +81,5 @@ Données adaptées du *System Reference Document 5.2.1* de Wizards of the Coast 
 
 - Leeching Strike attend la confirmation de la touche de mêlée, applique l’emplacement choisi, double seulement les dés de dégâts sur critique et consigne les PV effectivement récupérés.
 - Le [run 48307048269](https://github.com/woodymassart-ops/Dk-app/actions/runs/48307048269) passe après isolation du test Android. La WebView contient la fiche mais l’image système montre encore l’ouverture : le rendu natif de ce build reste à confirmer visuellement.
+
+- Scourge Strike gère le prérequis de touche, les dés par niveau d’emplacement et le critique. Le JS de Constitution détermine si l’empoisonnement est inscrit dans le journal. Le MJ confirme les jets suivants et la fin de l’effet.

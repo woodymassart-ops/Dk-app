@@ -36,3 +36,17 @@ test('Leeching Strike requires a melee hit, and a critical only doubles damage d
   expect(cast.rolls[1].dice).toHaveLength(4);
   expect(cast.hp).toBe(14);
 });
+
+test('Scourge Strike adds its damage on a melee hit regardless of the save',()=>{
+  const base={...initial(),slots:[0,1,0,0,0]};
+  const spell={...targeted,name:'Scourge Strike'};
+  const target={name:'Garde',hit:true,saved:false,critical:true};
+  const poisoned=resolveTargetedSpell(base,spell,2,target,()=>0);
+  expect(poisoned.slots[1]).toBe(0);
+  expect(poisoned.rolls[0]).toMatchObject({dice:[1,1,1,1,1,1],total:6});
+  expect(poisoned.combatLog[0].text).toMatch(/empoisonn.*1 minute/);
+  const saved=resolveTargetedSpell(base,spell,2,{...target,saved:true},()=>0);
+  expect(saved.rolls[0].total).toBe(6);
+  expect(saved.combatLog[0].text).not.toContain('empoisonn');
+  expect(resolveTargetedSpell(base,spell,2,{...target,hit:false})).toBe(base);
+});
