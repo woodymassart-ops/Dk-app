@@ -56,12 +56,15 @@ async function verifyForge(page) {
   await forge.getByLabel('Niveau du preset').selectOption('20');
   assert.match(await forge.getByText(/Sorts sugg/).textContent(),/Destructive Wave/);
   await forge.getByRole('button',{name:'Comparer le preset'}).click();
-  const cap=page.getByRole('dialog',{name:'',exact:true});
+  const cap=page.getByRole('dialog',{name:'Comparer la configuration',exact:true});
   assert.match(await cap.innerText(),/4 \/ 3 \/ 3 \/ 3 \/ 2/);
-  await cap.getByRole('button',{name:'Annuler',exact:true}).click();
+  assert.equal(await page.evaluate(()=>document.activeElement?.textContent),'Annuler');
+  await page.keyboard.press('Escape');
+  await cap.waitFor({state:'hidden'});
+  assert.equal(await page.evaluate(()=>document.activeElement?.textContent),'Comparer le preset');
   await forge.getByLabel('Niveau du preset').selectOption('10');
   await forge.getByRole('button',{name:'Comparer le preset'}).click();
-  const dialog = page.getByRole('dialog',{name:'',exact:true});
+  const dialog = page.getByRole('dialog',{name:'Comparer la configuration',exact:true});
   assert.match(await dialog.innerText(),/104/);
   const original = await page.evaluate(()=>localStorage.getItem('ebon-runeforged-v9'));
   await dialog.getByRole('button',{name:'Annuler',exact:true}).click();

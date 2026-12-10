@@ -1,5 +1,5 @@
 import {equipmentStats} from './equipment';
-import React,{useState} from 'react';
+import React,{useEffect,useRef,useState} from 'react';
 import BuildComparison from './BuildComparison';
 import {type Ability,type Character,type Spec} from './rules';
 import {buildsKey,buildSnapshot,parseBuilds,type Build,type SavedBuild} from './buildStorage';
@@ -53,6 +53,14 @@ function load(){
 }
 export default function Forge({character,locked,onApply}:{character:Character;locked:boolean;onApply:(b:Build)=>void}){
 const [spec,setSpec]=useState<Spec>(character.spec),[level,setLevel]=useState(Math.max(3,Math.min(20,character.level))),[store,setStore]=useState(load),[name,setName]=useState(''),[preview,setPreview]=useState<Build|null>(null);
+const dialogRef=useRef<HTMLElement>(null);
+useEffect(()=>{
+  if(!preview)return;
+  const dialog=dialogRef.current;
+  const previous=document.activeElement;
+  dialog?.querySelector('button')?.focus();
+  return ()=>{if(previous instanceof HTMLElement&&previous.isConnected)previous.focus()};
+},[preview]);
 const [error,setError]=useState('');
 const {builds:saved,invalid}=store;
 const [base,setBase]=useState<Record<Ability,number>>({FOR:15,DEX:8,CON:14,INT:8,SAG:10,CHA:15});
@@ -90,7 +98,17 @@ return <section className="forge"><small>ᚱ CONFIGURATION DU PERSONNAGE</small>
   </label>)}</div>
   <p>{points} / 27 points. L’aperçu applique le bonus historique Noble (+2 FOR, +1 CHA) et la progression historique selon le niveau. Ajuste les PV maximum si nécessaire.</p>
   <button disabled={points>27} onClick={previewPointBuy}>Comparer le Point Buy</button>
-</details><BuildComparison current={character} candidate={{...character,...b}} label={labels[spec]+' - niveau '+level}/><h3>Builds personnels</h3>{invalid&&<p role="alert">Les builds sauvegardés sont illisibles. Ils restent conservés dans la sauvegarde portable.</p>}{error&&<p role="alert">{error}</p>}<div className="row"><input aria-label="Nom du build" value={name} onChange={e=>setName(e.target.value)} placeholder="Nom du build"/><button disabled={invalid||!name.trim()} onClick={()=>{if(persist([...saved,{name:name.trim(),build:buildSnapshot(character)}]))setName('')}}>Enregistrer</button></div>{saved.map((s,i)=><div className="entry" key={i}><strong>{s.name}</strong><p>{labels[s.build.spec]} · Niveau {s.build.level}</p><div className="row"><button onClick={()=>setPreview(s.build)}>Comparer / charger</button><button onClick={()=>{if(confirm('Supprimer ce build enregistré ?'))persist(saved.filter((_,j)=>i!==j))}}>Supprimer</button></div></div>)}{preview&&previewStats&&<div className="shade" onClick={()=>setPreview(null)}><section className="dialog" role="dialog" aria-modal="true" onClick={e=>e.stopPropagation()}><h2>Comparer la configuration</h2><p>Niveau : {character.level} → {preview.level}</p><p>Spécialisation : {labels[character.spec]} → {labels[preview.spec]}</p><p>PV max : {character.maxhp} → {preview.maxhp} · CA : {currentStats.ac} → {previewStats.ac}</p><p>FOR / DEX / CON / INT / SAG / CHA : {Object.values(character.abilities).join(' / ')} → {Object.values(preview.abilities).join(' / ')}</p>{preview.identity&&preview.identity!==character.identity&&<p>{preview.identity.background} · {preview.identity.fightingStyle}<br/>{preview.identity.feats}</p>}
+</details><BuildComparison current={character} candidate={{...character,...b}} label={labels[spec]+' - niveau '+level}/><h3>Builds personnels</h3>{invalid&&<p role="alert">Les builds sauvegardés sont illisibles. Ils restent conservés dans la sauvegarde portable.</p>}{error&&<p role="alert">{error}</p>}<div className="row"><input aria-label="Nom du build" value={name} onChange={e=>setName(e.target.value)} placeholder="Nom du build"/><button disabled={invalid||!name.trim()} onClick={()=>{if(persist([...saved,{name:name.trim(),build:buildSnapshot(character)}]))setName('')}}>Enregistrer</button></div>{saved.map((s,i)=><div className="entry" key={i}><strong>{s.name}</strong><p>{labels[s.build.spec]} · Niveau {s.build.level}</p><div className="row"><button onClick={()=>setPreview(s.build)}>Comparer / charger</button><button onClick={()=>{if(confirm('Supprimer ce build enregistré ?'))persist(saved.filter((_,j)=>i!==j))}}>Supprimer</button></div></div>)}{preview&&previewStats&&<div className="shade" onClick={()=>setPreview(null)}><section ref={dialogRef} className="dialog" role="dialog" aria-modal="true" aria-labelledby="forge-preview-heading" onClick={e=>e.stopPropagation()} onKeyDown={event=>{
+  if(event.key==='Escape'){event.preventDefault();setPreview(null)}
+  if(event.key==='Tab'){
+    const buttons=event.currentTarget.querySelectorAll('button:not(:disabled)');
+    const first=buttons[0] as HTMLElement,last=buttons[buttons.length-1] as HTMLElement;
+    if((event.shiftKey&&document.activeElement===first)||(!event.shiftKey&&document.activeElement===last)){
+      event.preventDefault();
+      (event.shiftKey?last:first).focus();
+    }
+  }
+}}><h2 id="forge-preview-heading">Comparer la configuration</h2><p>Niveau : {character.level} → {preview.level}</p><p>Spécialisation : {labels[character.spec]} → {labels[preview.spec]}</p><p>PV max : {character.maxhp} → {preview.maxhp} · CA : {currentStats.ac} → {previewStats.ac}</p><p>FOR / DEX / CON / INT / SAG / CHA : {Object.values(character.abilities).join(' / ')} → {Object.values(preview.abilities).join(' / ')}</p>{preview.identity&&preview.identity!==character.identity&&<p>{preview.identity.background} · {preview.identity.fightingStyle}<br/>{preview.identity.feats}</p>}
 <p>Attaque : {currentStats.attack} → {previewStats.attack} · DD : {currentStats.dc} → {previewStats.dc}</p>
 <p>Emplacements maximum : {character.maxSlots.join(' / ')} → {preview.maxSlots.join(' / ')}</p>
 <p>Arme : {character.weapon || '—'} → {preview.weapon || '—'}</p>
