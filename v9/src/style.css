@@ -128,3 +128,9 @@ main article[id][tabindex="-1"]:focus-visible{outline:2px solid var(--rune);outl
 
 .item-type{display:flex;align-items:center;gap:6px;color:#c5d6e0;font-size:.81rem;margin:3px 0}
 .item-glyph{display:inline-grid;place-items:center;flex:none;width:24px;height:24px;border:1px solid #516179;border-radius:4px;color:#e4cda2;background:#0d1826;font-family:Georgia,'Segoe UI Symbol',serif;font-size:1rem}
+
+.rule-hint{margin:8px 0;padding:0 12px 8px;border:1px solid #53697d;border-radius:6px;background:#0d1826}.rule-hint summary{min-height:44px;align-content:center;cursor:pointer}.rule-hint p{margin:4px 0 8px}
+
+#combat-damage,#combat-heal-source{scroll-margin-block:110px 85px}
+
+@media(max-width:600px){main[data-page="Combat"] .actionbar{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:8px}main[data-page="Combat"] .actionbar button{min-height:60px}}

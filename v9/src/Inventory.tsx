@@ -1,3 +1,4 @@
+import RuleHint from './RuleHint';
 import React,{useState} from 'react';
 import {signed,type Character,type Item} from './rules';
 import {Collection} from './Collections';
@@ -69,6 +70,7 @@ export default function Inventory({character,onChange,locked}:{character:Charact
     <section>
       <h2>Arsenal et reliques</h2>
       <div className="equipment-summary"><p className="equipment-stats" role="status">CA <strong>{stats.ac}</strong> · Attaque <strong>{signed(stats.attack)}</strong> · DD des sorts <strong>{stats.dc}</strong></p><a href="#inventory-bag">Aller au sac</a></div>
+      <RuleHint rule="armor"/>
       {stats.contributions.length>0&&<details>
         <summary>Détail des bonus d’équipement</summary>
         <p>CA avant bonus d’objets : {stats.baseArmor}</p>

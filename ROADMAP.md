@@ -160,3 +160,7 @@ La barre mobile donne un accès direct à Personnage, Combat, Grimoire, Inventai
 - Les premières fiches magiques indiquent leur source 2024. Les capacités sans prise en charge par le moteur restent des références pour la table.
 
 - Chaque famille du catalogue dispose d’un pictogramme accompagné d’un libellé. Les libellés rendent les types identifiables au clavier et au lecteur d’écran.
+
+- Le combat et l’armurerie affichent des règles D&D 2024 repliables avec la page du SRD. Leur consultation conserve le contexte et distingue la règle de base du comportement actuel de l’application.
+
+- Le combat regroupe les raccourcis d’attaque, de sort, de blessure et de soin. Le raccourci de sort ouvre les sorts préparés et offre un retour direct au combat.
