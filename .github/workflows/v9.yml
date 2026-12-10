@@ -1,11 +1,14 @@
-name: Runeforged V11
+name: Mordrim Preview
 on:
   workflow_dispatch:
+  pull_request:
+    branches: [main]
+    paths: ['v9/**', '.github/workflows/v9.yml', 'EbonBladeCompanion_V2_GitHub.zip', 'Mordrim_Lore_8_chapitres.zip', 'Mordrim_Lore_Runeforged.zip']
   push:
     branches: [main]
     paths: ['v9/**', '.github/workflows/v9.yml', 'Mordrim_Lore_8_chapitres.zip', 'Mordrim_Lore_Runeforged.zip']
 concurrency:
-  group: runeforged-v11-${{ github.ref }}
+  group: mordrim-preview-${{ github.ref }}-${{ github.sha }}
   cancel-in-progress: true
 permissions:
   contents: read
@@ -17,24 +20,14 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Extract and verify lore artwork
-        shell: bash
-        run: |
-          mkdir -p v9/public/lore
-          for archive in Mordrim_Lore_Runeforged.zip Mordrim_Lore_8_chapitres.zip; do
-            if [ -f "$archive" ]; then
-              unzip -jo "$archive" '*.webp' -d v9/public/lore
-              break
-            fi
-          done
-          for i in 01 02 03 04 05 06 07 08; do test -s "v9/public/lore/chapter-$i.webp" || exit 1; done
-          mkdir -p project
-          unzip -oq EbonBladeCompanion_V2_GitHub.zip -d project
-          node v9/extract-catalog.cjs
-          node v9/extract-biography.cjs
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - name: Extract and verify packaged sources
+        run: |
+          python v9/extract-sources.py
+          node v9/extract-catalog.cjs
+          node v9/extract-biography.cjs
       - name: Bundle offline rulebooks
         run: |
           python -m pip install pypdf==5.9.0
@@ -53,7 +46,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: Runeforged-V11-Screenshots
+          name: Mordrim-Preview-Screenshots
           path: v9/screenshots/
   package:
     needs: verify
@@ -66,29 +59,20 @@ jobs:
           - os: windows-latest
             platform: Windows
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Extract and verify lore artwork
-        shell: bash
-        run: |
-          mkdir -p v9/public/lore
-          for archive in Mordrim_Lore_Runeforged.zip Mordrim_Lore_8_chapitres.zip; do
-            if [ -f "$archive" ]; then
-              unzip -jo "$archive" '*.webp' -d v9/public/lore
-              break
-            fi
-          done
-          for i in 01 02 03 04 05 06 07 08; do test -s "v9/public/lore/chapter-$i.webp" || exit 1; done
-          mkdir -p project
-          unzip -oq EbonBladeCompanion_V2_GitHub.zip -d project
-          node v9/extract-catalog.cjs
-          node v9/extract-biography.cjs
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - name: Extract and verify packaged sources
+        run: |
+          python v9/extract-sources.py
+          node v9/extract-catalog.cjs
+          node v9/extract-biography.cjs
       - name: Bundle offline rulebooks
         run: |
           python -m pip install pypdf==5.9.0
@@ -116,12 +100,13 @@ jobs:
           ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
         run: |
           npm install --no-audit --no-fund
-          npm install --no-save @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7
+          npm install --save-exact @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7 @capacitor/filesystem@7 @capacitor/share@7 --no-audit --no-fund
           npx cap add android
           npx cap sync android
+          node ../../v9/android-version.cjs
           cd android
           for attempt in 1 2 3; do
-            if bash gradlew assembleDebug; then exit 0; fi
+            if bash gradlew assembleDebug assembleRelease; then exit 0; fi
             if [ "$attempt" -lt 3 ]; then sleep $((attempt * 45)); fi
           done
           exit 1
@@ -135,12 +120,108 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: matrix.platform == 'Android'
         with:
-          name: Runeforged-V11-Android
+          name: Mordrim-Preview-Android
           path: project/EbonBladeCompanionV2/android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+      - name: Verify the Android release build
+        if: matrix.platform == 'Android'
+        shell: bash
+        run: |
+          apk=project/EbonBladeCompanionV2/android/app/build/outputs/apk/release/app-release-unsigned.apk
+          tools="$ANDROID_HOME/build-tools/35.0.0"
+          "$tools/aapt" dump badging "$apk" > android-release-manifest.txt
+          grep -q '^package:' android-release-manifest.txt
+          if grep -q '^application-debuggable' android-release-manifest.txt; then
+            echo "The release APK enables debugging"
+            exit 1
+          fi
+      - name: Test release signing with a disposable key
+        if: matrix.platform == 'Android'
+        shell: bash
+        run: |
+          set -euo pipefail
+          temp_dir="$(mktemp -d)"
+          trap 'rm -f -- "$temp_dir/test-keystore.p12" "$temp_dir/test-release.apk"; rmdir -- "$temp_dir"' EXIT
+          export MORDRIM_ANDROID_KEYSTORE="$temp_dir/test-keystore.p12"
+          export MORDRIM_ANDROID_KEY_ALIAS=mordrim-ci-test
+          export MORDRIM_ANDROID_STORE_PASSWORD
+          MORDRIM_ANDROID_STORE_PASSWORD="$(openssl rand -hex 24)"
+          export MORDRIM_ANDROID_KEY_PASSWORD="$MORDRIM_ANDROID_STORE_PASSWORD"
+          keytool -genkeypair -storetype PKCS12 -keystore "$MORDRIM_ANDROID_KEYSTORE" \
+            -storepass:env MORDRIM_ANDROID_STORE_PASSWORD -alias "$MORDRIM_ANDROID_KEY_ALIAS" \
+            -keyalg RSA -keysize 2048 -validity 30 -dname 'CN=Mordrim CI disposable key' -noprompt
+          MORDRIM_ANDROID_CERT_SHA256="$(keytool -exportcert -keystore "$MORDRIM_ANDROID_KEYSTORE" \
+            -storepass:env MORDRIM_ANDROID_STORE_PASSWORD -alias "$MORDRIM_ANDROID_KEY_ALIAS" \
+            | openssl dgst -sha256 -r | cut -d ' ' -f1)"
+          export MORDRIM_ANDROID_CERT_SHA256
+          bash v9/sign-android-release.sh \
+            project/EbonBladeCompanionV2/android/app/build/outputs/apk/release/app-release-unsigned.apk \
+            "$temp_dir/test-release.apk"
+          test -s "$temp_dir/test-release.apk"
+      - uses: actions/upload-artifact@v4
+        if: matrix.platform == 'Android'
+        with:
+          name: Runeforged-Android-Unsigned-Release
+          path: |
+            project/EbonBladeCompanionV2/android/app/build/outputs/apk/release/app-release-unsigned.apk
+            android-release-manifest.txt
           if-no-files-found: error
       - uses: actions/upload-artifact@v4
         if: matrix.platform == 'Windows'
         with:
-          name: Runeforged-V11-Windows
+          name: Mordrim-Preview-Windows
           path: project/EbonBladeCompanionV2/dist/*.exe
           if-no-files-found: error
+      - name: Smoke Windows on the packaged Electron app
+        if: matrix.platform == 'Windows'
+        working-directory: v9
+        run: |
+          npm install --no-save playwright --no-audit --no-fund
+          node smoke-windows.cjs
+      - uses: actions/upload-artifact@v4
+        if: matrix.platform == 'Windows'
+        with:
+          name: Mordrim-Synthetic-Windows-Transfer
+          path: v9/transfer-recette/windows.mordrim
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: always() && matrix.platform == 'Windows'
+        with:
+          name: Runeforged-Windows-Native-Screenshots
+          path: v9/screenshots-windows/
+          if-no-files-found: ignore
+  android-recette:
+    needs: package
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          name: Mordrim-Preview-Android
+          path: project/EbonBladeCompanionV2/android/app/build/outputs/apk/debug
+      - uses: actions/download-artifact@v4
+        with:
+          name: Mordrim-Synthetic-Windows-Transfer
+          path: v9/transfer-recette
+      - name: Enable the Android test emulator
+        run: sudo chown "$(id -u):$(id -g)" /dev/kvm
+      - name: Smoke Android on the packaged APK
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        with:
+          api-level: 34
+          target: default
+          arch: x86_64
+          profile: pixel_2
+          emulator-options: -no-window -gpu swiftshader -feature -Vulkan -noaudio -no-snapshot -camera-back none -no-boot-anim -memory 3072 -cores 2
+          disable-animations: true
+          script: bash v9/smoke-android.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Mordrim-Preview-Android-Native-Screenshots
+          path: v9/screenshots-android/
+          if-no-files-found: ignore

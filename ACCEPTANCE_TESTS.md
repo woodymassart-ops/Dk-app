@@ -14,3 +14,24 @@ Suivre .github/workflows/v9.yml : extraire archive V2 dans project/, images webp
 ## Validation visuelle et native
 Captures réelles de chaque page PC et mobile + menu compact, grimoire, dés, lore, forge, bibliothèque. Pas de mockup comme preuve. Vérifier lisibilité, focus clavier, touch, absence de fenêtre blanche et régressions par rapport à V12. 
 CI doit réussir pour le commit livré, avec APK et EXE générés. Installer et lancer sur plateformes réelles quand possible ; distinguer test émulateur/smoke/build d'un test réel. Fournir liens exacts vers release ou artefacts, version, résultat et limites. 
+
+- Grimoire et Repos : vérifier que les deux écrans se distinguent à 390 et 1 440 px et que les changements de préparation restent visibles à la consultation.
+- Windows natif : exporter la fiche chiffrée, modifier le nom, rejeter une mauvaise phrase, restaurer avec la bonne phrase, vérifier la copie de secours et la sauvegarde native à la fermeture.
+
+- Tablette tactile émulée : vérifier le menu compact en portrait (820 × 1 180), le menu latéral en paysage et les raccourcis Campagne/Sauvegardes avec le focus, le feuilletage du Grimoire et l’accès au Sanctuaire. La recette sur appareil reste distincte.
+
+- Recette croisée Android émulé : restaurer le fichier Windows synthétique produit par Electron, confirmer le nom de la fiche et vérifier la copie Android interne. Le sélecteur système et le partage sur téléphone restent à valider sur appareil physique.
+
+## Recette sur appareils du candidat V16
+
+Utiliser des profils de test et deux packages issus du même commit. Relever le numéro de version dans les paramètres, le commit, les appareils et leur version système.
+
+1. Installer le candidat Android à côté de l’application historique. Vérifier que l’ancienne application et sa fiche restent accessibles.
+2. Sur Windows, créer une fiche de test identifiable, un profil secondaire et un build. Exporter une sauvegarde chiffrée.
+3. Sur Android, ouvrir le fichier avec une phrase erronée. Vérifier que l’import est rejeté et que la fiche locale reste accessible.
+4. Recommencer avec la bonne phrase. Contrôler le nom, les profils et les builds dans l’aperçu. Confirmer, redémarrer l’application et vérifier les données restaurées. Ouvrir le partage de la copie de secours Android.
+5. Modifier le nom du profil de test sur Android, exporter une sauvegarde chiffrée par le menu de partage natif, puis restaurer sur Windows. Vérifier le nom modifié et conserver la copie qui précède le remplacement.
+6. Sur tablette physique, essayer portrait et paysage en hors ligne. Vérifier la navigation tactile, le feuilletage du Grimoire et l’affichage d’un PDF local.
+7. Avant distribution Android, vérifier le certificat attendu et installer deux builds successifs signés avec ce certificat sur le même identifiant. Contrôler que le profil de test survit à la mise à jour.
+
+Conserver les résultats, captures et numéros de version. Utiliser uniquement des fichiers synthétiques dans les artefacts publics. Un build réussi confirme la production du package. La recette appareil se valide après les essais ci-dessus.

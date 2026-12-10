@@ -1,1 +1,30 @@
-<!doctype html><html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Ebon Blade Runeforged</title></head><body><div id="root"></div><script type="module" src="/src/main.tsx"></script></body></html>
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#080e18">
+    <title>Mordrim - Ebon Blade Companion</title>
+    <style>
+      html, body { margin: 0; background: #080e18; }
+      [data-boot] {
+        min-height: 100dvh;
+        display: grid;
+        place-items: center;
+        margin: 0;
+        color: #efd6a6;
+        font: 1.1rem Georgia, serif;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root"><p data-boot role="status">Ouverture de Mordrim&hellip;</p></div>
+    <script>
+      window.setTimeout(function () {
+        var label = document.querySelector('[data-boot]');
+        if (label) label.textContent = 'Mordrim n\u2019a pas pu d\u00e9marrer. Rouvrez l\u2019application.';
+      }, 20000);
+    </script>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
