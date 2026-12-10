@@ -171,6 +171,11 @@ async function verifyProfiles(page) {
   await profiles.getByRole('checkbox',{name:/Verrouiller/}).check();
   await page.reload();
   await page.locator('.hero').getByRole('heading',{name:'Entraînement',exact:true}).waitFor();
+  const edit = page.getByText('Modifier la fiche',{exact:true});
+  const name = page.locator('fieldset.fields').getByLabel('Nom',{exact:true});
+  assert.equal(await name.isVisible(),false);
+  await edit.click();
+  assert.equal(await name.isVisible(),true);
   assert.ok(await page.locator('fieldset.fields').getByRole('textbox',{name:'Nom',exact:true}).isDisabled());
   await page.locator('.forge').getByRole('button',{name:'Comparer le preset'}).click();
   assert.ok(await page.getByRole('button',{name:'Appliquer',exact:true}).isDisabled());

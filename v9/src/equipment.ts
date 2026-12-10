@@ -36,7 +36,7 @@ export const itemCatalog:CatalogItem[]=[
   {name:'Arc long',slot:'Arme',detail:'1d8 perforant · munitions, lourd et à deux mains.',value:1},
   {name:'Arbalète légère',slot:'Arme',detail:'1d8 perforant · munitions, chargement et à deux mains.',value:1},
   {name:'Épée longue +1',rarity:'Peu commune',slot:'Arme',detail:'Bonus de +1 à l’attaque. Ajouter aussi +1 aux dégâts de cette arme à table.',value:1,effects:{attack:1}},
-  {name:'Anneau de protection',rarity:'Rare',slot:'Anneau',detail:'+1 à la CA et aux jets de sauvegarde. Appliquer le bonus aux sauvegardes à table.',value:1,effects:{armor:1},requiresAttunement:true},
+  {name:'Anneau de protection',sourcePage:222,rarity:'Rare',slot:'Anneau',detail:'+1 à la CA et aux jets de sauvegarde. Appliquer le bonus aux sauvegardes à table.',value:1,effects:{armor:1},requiresAttunement:true},
   {name:'Potion de soins',rarity:'Commune',detail:'Rend 2d4 + 2 PV.',value:1},
   {name:'Corde',detail:'Accessoire d’aventure.',value:1},
   {name:'Torche',detail:'Source de lumière.',value:1},

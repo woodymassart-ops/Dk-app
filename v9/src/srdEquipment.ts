@@ -1,6 +1,6 @@
 import type {CatalogItem} from './equipment';
 
-// Statistiques et notes adaptées du SRD français 5.2.1, CC BY 4.0, pp. 97, 101, 220 et 235.
+// Statistiques et notes adaptées du SRD français 5.2.1, CC BY 4.0, pp. 97, 101, 220–223 et 235.
 export const additionalEquipment:CatalogItem[]=[
   {"name":"Bâton de combat","detail":"1d6 contondants, polyvalent (1d8).","slot":"Arme","sourcePage":97,"value":1},
   {"name":"Gourdin","detail":"1d4 contondants, léger.","slot":"Arme","sourcePage":97,"value":1},
@@ -54,4 +54,23 @@ export const additionalEquipment:CatalogItem[]=[
   {"name":"Amulette de santé","detail":"La Constitution est fixée à 19 tant qu’elle est portée, si elle est inférieure à 19. Appliquer ce changement avec le MJ.","sourcePage":220,"slot":"Relique","rarity":"Rare","requiresAttunement":true,"value":1},
   {"name":"Anneau d’action libre","detail":"Le terrain difficile ne demande pas de déplacement supplémentaire. Les effets magiques sur le déplacement sont détaillés dans le SRD.","sourcePage":220,"slot":"Anneau","rarity":"Rare","requiresAttunement":true,"value":1},
   {"name":"Cape de la chauve-souris","detail":"Confère l’avantage en Discrétion. Ses effets de vol et de métamorphose dépendent de la lumière. Voir le SRD pour les conditions.","sourcePage":235,"slot":"Relique","rarity":"Rare","requiresAttunement":true,"value":1},
+  {"name":"Anneau d’esquive totale","detail":"Une charge et une réaction permettent de convertir un jet de sauvegarde de Dextérité raté en réussite.","slot":"Anneau","sourcePage":221,"rarity":"Rare","requiresAttunement":true,"value":1},
+  {"name":"Anneau d’influence animale","detail":"Ses charges donnent accès à des sorts pour communiquer avec les animaux ou les influencer.","slot":"Anneau","sourcePage":221,"rarity":"Rare","requiresAttunement":false,"value":1},
+  {"name":"Anneau d’invisibilité","detail":"Une action Magie rend le porteur invisible. Une action bonus ou le retrait de l’anneau met fin à l’effet.","slot":"Anneau","sourcePage":221,"rarity":"Légendaire","requiresAttunement":true,"value":1},
+  {"name":"Anneau de barrière mentale","detail":"Protège contre la lecture magique des pensées et permet de refuser la communication télépathique.","slot":"Anneau","sourcePage":221,"rarity":"Peu commune","requiresAttunement":true,"value":1},
+  {"name":"Anneau de chaleur constante","detail":"Réduit les dégâts de froid de 2d8 et protège contre le froid extrême.","slot":"Anneau","sourcePage":221,"rarity":"Peu commune","requiresAttunement":true,"value":1},
+  {"name":"Anneau de convocation de djinn","detail":"Permet de convoquer un djinn en maintenant la concentration, pour une heure au maximum.","slot":"Anneau","sourcePage":221,"rarity":"Légendaire","requiresAttunement":true,"value":1},
+  {"name":"Anneau de feu d’étoiles","detail":"Produit de la lumière et permet de dépenser ses charges pour divers effets lumineux et offensifs.","slot":"Anneau","sourcePage":221,"rarity":"Très rare","requiresAttunement":true,"value":1},
+  {"name":"Anneau de feuille morte","detail":"Ralentit les chutes du porteur et annule leurs dégâts.","slot":"Anneau","sourcePage":222,"rarity":"Rare","requiresAttunement":true,"value":1},
+  {"name":"Anneau de maîtrise élémentaire","detail":"L’élément auquel il est lié détermine les sorts et avantages du porteur.","slot":"Anneau","sourcePage":222,"rarity":"Légendaire","requiresAttunement":true,"value":1},
+  {"name":"Anneau de marche sur l’eau","detail":"Permet au porteur de lancer Marche sur l’onde sur lui-même.","slot":"Anneau","sourcePage":222,"rarity":"Peu commune","requiresAttunement":false,"value":1},
+  {"name":"Anneau de nage","detail":"Donne une vitesse de nage de 12 m.","slot":"Anneau","sourcePage":222,"rarity":"Peu commune","requiresAttunement":false,"value":1},
+  {"name":"Anneau de rayons X","detail":"Permet temporairement de voir à travers certains matériaux. Les utilisations répétées risquent de provoquer de l’épuisement.","slot":"Anneau","sourcePage":222,"rarity":"Rare","requiresAttunement":true,"value":1},
+  {"name":"Anneau de régénération","detail":"Favorise la guérison et peut permettre la repousse d’un membre perdu.","slot":"Anneau","sourcePage":223,"rarity":"Très rare","requiresAttunement":true,"value":1},
+  {"name":"Anneau de renvoi des sorts","detail":"Facilite certains jets de sauvegarde contre les sorts et peut renvoyer un sort à son lanceur.","slot":"Anneau","sourcePage":223,"rarity":"Légendaire","requiresAttunement":true,"value":1},
+  {"name":"Anneau de résistance","detail":"Confère une résistance au type de dégâts associé à la gemme de l’anneau.","slot":"Anneau","sourcePage":223,"rarity":"Rare","requiresAttunement":false,"value":1},
+  {"name":"Anneau de saut","detail":"Permet au porteur de lancer Saut sur lui-même.","slot":"Anneau","sourcePage":223,"rarity":"Peu commune","requiresAttunement":true,"value":1},
+  {"name":"Anneau de stockage de sorts","detail":"Conserve jusqu’à cinq niveaux de sorts pour que le porteur puisse les lancer plus tard.","slot":"Anneau","sourcePage":223,"rarity":"Rare","requiresAttunement":true,"value":1},
+  {"name":"Anneau de télékinésie","detail":"Permet de lancer Télékinésie sur des objets sous les conditions du SRD.","slot":"Anneau","sourcePage":223,"rarity":"Très rare","requiresAttunement":true,"value":1},
+  {"name":"Anneau de triple souhait","detail":"Ses trois charges permettent chacune de lancer Souhait.","slot":"Anneau","sourcePage":223,"rarity":"Légendaire","requiresAttunement":false,"value":1},
 ];

@@ -134,3 +134,6 @@ main article[id][tabindex="-1"]:focus-visible{outline:2px solid var(--rune);outl
 #combat-damage,#combat-heal-source{scroll-margin-block:110px 85px}
 
 @media(max-width:600px){main[data-page="Combat"] .actionbar{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:8px}main[data-page="Combat"] .actionbar button{min-height:60px}}
+
+.sheet-edit>summary{min-height:44px;padding:12px 0;cursor:pointer;color:var(--gold,#ebcf98)}
+.sheet-edit>summary:focus-visible{outline:2px solid #8adfff;outline-offset:3px}

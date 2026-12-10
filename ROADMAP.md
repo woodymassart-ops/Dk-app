@@ -164,3 +164,7 @@ La barre mobile donne un accès direct à Personnage, Combat, Grimoire, Inventai
 - Le combat et l’armurerie affichent des règles D&D 2024 repliables avec la page du SRD. Leur consultation conserve le contexte et distingue la règle de base du comportement actuel de l’application.
 
 - Le combat regroupe les raccourcis d’attaque, de sort, de blessure et de soin. Le raccourci de sort ouvre les sorts préparés et offre un retour direct au combat.
+
+- La fiche garde les champs manuels repliés au démarrage. Le panneau Modifier la fiche reste accessible au clavier et respecte le verrouillage du profil.
+
+- Le catalogue passe à 105 entrées avec 19 anneaux du SRD 2024, leurs raretés, leur harmonisation et les pages de référence.

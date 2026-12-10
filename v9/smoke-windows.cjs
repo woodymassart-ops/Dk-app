@@ -15,6 +15,7 @@ async function main(){
     assert.equal(await fs.realpath(appData),profile);
     const window=await app.firstWindow();
     await window.locator('.hero').waitFor();
+    await window.getByText('Modifier la fiche',{exact:true}).click();
     await window.getByRole('textbox',{name:'Nom',exact:true}).fill('Mordrim - test Windows');
     await window.waitForFunction(()=>JSON.parse(localStorage.getItem('ebon-runeforged-v9')).name==='Mordrim - test Windows');
     await verifyPortableBackup(app,window,profile);
@@ -62,6 +63,7 @@ async function verifyPortableBackup(app,window,profile){
   await fs.writeFile('transfer-recette/windows.mordrim',buffer);
 
   await window.locator('.sidebar').getByRole('button',{name:'Personnage',exact:true}).click();
+  await window.getByText('Modifier la fiche',{exact:true}).click();
   await window.getByRole('textbox',{name:'Nom',exact:true}).fill('Mordrim - avant restauration');
   await window.waitForFunction(()=>JSON.parse(localStorage.getItem('ebon-runeforged-v9')).name==='Mordrim - avant restauration');
   await window.locator('.sidebar').getByRole('button',{name:/Param/}).click();
