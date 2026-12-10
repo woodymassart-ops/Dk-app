@@ -516,4 +516,5 @@ async function verifyCombatShortcuts(page){
   assert.equal(await page.getByRole('button',{name:'Préparés',exact:true}).getAttribute('aria-pressed'),'true');
   await page.getByRole('button',{name:'Revenir au combat',exact:true}).click();
   await page.getByRole('heading',{name:'Tour de combat',exact:true}).waitFor();
+  assert.equal(await page.evaluate(()=>document.activeElement?.id),'combat-cast-shortcut');
 }

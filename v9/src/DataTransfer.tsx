@@ -77,7 +77,8 @@ export default function DataTransfer({disabled,confirmRestore}:{disabled:boolean
         try{localName=parseCharacter(current).name||localName}catch{}
       }
       const description='Fiche actuelle : '+localName+'. Fiche du fichier : '+incoming.name+' (niveau '+incoming.level+'). '+profiles+' profil(s) et '+builds+' build(s) dans le fichier.';
-      confirmRestore(description,()=>restoreContents(contents,passphrase));
+      const replacement=' Cette restauration remplace les fiches, les profils, les configurations et les préférences de cette installation. Une copie de secours est créée avant le remplacement.';
+      confirmRestore(description+replacement,()=>restoreContents(contents,passphrase));
     }catch{setMessage('Impossible de lire cette sauvegarde. Sélectionne un export portable Mordrim valide.')}
     finally{setBusy(false)}
   }

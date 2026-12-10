@@ -178,3 +178,7 @@ La barre mobile donne un accès direct à Personnage, Combat, Grimoire, Inventai
 La recette produit le ZIP Windows et l’APK Android. Le test Windows natif et la recette Chromium passent. Les captures mobiles montrent les commandes de combat en deux colonnes, l’illustration de l’arsenal centrée et les ressources du Sanctuaire visibles dès l’entrée. L’émulateur Android a affiché la fiche, puis la connexion de test est devenue indisponible avant la validation du transfert chiffré. Les essais physiques et la signature de distribution restent ouverts. [Recette bêta 1](https://github.com/woodymassart-ops/Dk-app/actions/runs/48593618965)
 
 - Le catalogue passe à 144 entrées avec 36 variantes d’armures +1, +2 et +3 et trois armures magiques supplémentaires du SRD. La CA physique d’une armure magique reste active avant harmonisation.
+
+### V17 bêta 3
+
+Le retour du Grimoire replace le focus clavier sur le raccourci de sort en combat. La confirmation d’import précise la portée du remplacement et la création de la copie de secours. Les deux packages bêta 2 ont été générés et la recette Windows native est passée. L’émulateur Android a perdu la connexion ADB, laissant la restauration chiffrée et les essais physiques ouverts. [Recette bêta 2](https://github.com/woodymassart-ops/Dk-app/actions/runs/48602840037)

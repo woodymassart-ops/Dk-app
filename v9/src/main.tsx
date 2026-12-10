@@ -6,7 +6,7 @@ import {advanceCombat,initiativeOrder,initiativePosition} from './initiativeOrde
 import {decayHitBonus,resolveAreaSpell} from './areaSpells';
 import Rest from './Rest';
 import {equipmentStats} from './equipment';
-import React,{lazy,Suspense,useEffect,useState} from 'react';
+import React,{lazy,Suspense,useEffect,useState,useRef} from 'react';
 import {createRoot} from 'react-dom/client';
 import {initial,health,maxHealth,completeShortRest,longRest,roll,rollWithMode,mod,proficiency,signed,clamp,type RollMode,type Character,type Spec,type Ability} from './rules';
 import './style.css';
@@ -78,6 +78,18 @@ const [healSource,setHealSource]=useState(''),[saveResult,setSaveResult]=useStat
 const [utherMissing,setUtherMissing]=useState(false),[libraryPage,setLibraryPage]=useState(10);
 const [combatSpellbook,setCombatSpellbook]=useState(false);
 const patch=(p:Partial<Character>)=>setC(o=>({...o,...p}));const go=(p:Page,fromCombat=false)=>{setCombatSpellbook(p==='Grimoire'&&fromCombat);setPage(p);setMore(false);window.scrollTo(0,0)};
+const returnToCombatFocus=useRef(false);
+useEffect(()=>{
+  if(page==='Combat'&&returnToCombatFocus.current){
+    returnToCombatFocus.current=false;
+    document.getElementById('combat-cast-shortcut')?.focus();
+  }
+},[page]);
+function returnFromSpellbook(){
+  returnToCombatFocus.current=true;
+  go('Combat');
+}
+
 useEffect(()=>{
   if(protectedSave||training)return;
   try{localStorage.setItem(characterKey,JSON.stringify(c));}
@@ -212,7 +224,7 @@ return <div className={'app '+(c.motion?'':'quiet')} data-spec={c.spec} data-rai
 {page==='Personnage'&&!training&&<Forge key={vault?.active} character={c} locked={locked} onApply={b=>setC(o=>({...o,...b,hp:Math.min(o.hp,maxHealth({...o,maxhp:b.maxhp})),slots:b.maxSlots.map((n,i)=>Math.min(n,o.slots[i]||0)),channel:Math.min(o.channel,b.channelMax),hitDice:Math.min(o.hitDice,b.level)}))}/>}
 {page==='Combat'&&<div className="columns"><section><div className="sectiontop"><h2>Tour de combat</h2><small>ROUND {c.round}</small></div><div className="turn">{(['action','bonus','reaction'] as const).map((k,i)=><button key={k} aria-pressed={c[k]} onClick={()=>patch({[k]:!c[k]})}>{c[k]?'✓':'◇'} {['Action','Bonus','Réaction'][i]}</button>)}</div><label>Déplacement restant : {c.movement} ft<input type="range" min="0" max={c.speed} step="5" value={c.movement} onChange={e=>patch({movement:+e.target.value})}/></label>{order.length>0&&<p role="status">En cours : <strong>{order[turn].name}</strong> · Ensuite : {order[(turn+1)%order.length].name}</p>}<button className="primary" onClick={()=>{setC(advanceCombat);feedback()}}>{order.length?'Tour suivant':'Nouveau tour'}</button><button onClick={()=>go('Repos')}>Se reposer</button><div className="actionbar" aria-label="Actions rapides de combat">
   <button onClick={()=>dice(c.weapon,1,20,attack)}><i aria-hidden="true">⚔</i>Attaquer</button>
-  <button onClick={()=>go('Grimoire',true)}><i aria-hidden="true">✦</i>Lancer un sort</button>
+  <button id="combat-cast-shortcut" onClick={()=>go('Grimoire',true)}><i aria-hidden="true">✦</i>Lancer un sort</button>
   <button onClick={()=>document.getElementById('combat-damage')?.focus()}><i aria-hidden="true">−</i>Subir des dégâts</button>
   <button onClick={()=>document.getElementById('combat-heal-source')?.focus()}><i aria-hidden="true">+</i>Se soigner</button>
 </div><RuleHint rule="turn"/><h3>Vitalité</h3><div className="row"><input id="combat-damage" aria-label="Quantité de PV" type="number" min="0" value={amount} onChange={e=>setAmount(Math.max(0,+e.target.value))}/></div>
@@ -240,7 +252,7 @@ return <div className={'app '+(c.motion?'':'quiet')} data-spec={c.spec} data-rai
   shortRest={()=>setModal({title:'Repos court',body:'Confirmer la fin du repos court et récupérer une utilisation du Conduit divin ?',run:()=>setC(completeShortRest)})}
   longRest={()=>setModal({title:'Repos long',body:c.hp===0?'À 0 PV, confirmer uniquement avec autorisation du MJ.':'Restaurer les ressources du personnage ?',run:()=>setC(longRest)})}
   prepare={(name,checked)=>setC(o=>({...o,prepared:checked?[...new Set([...o.prepared,name])]:o.prepared.filter(n=>n!==name)}))} openSpellbook={()=>go('Grimoire')}/>}
-{page==='Grimoire'&&<><details className="entry spell-slots"><summary>Ajuster les emplacements de sorts</summary><div className="stats">{c.maxSlots.map((n,i)=><div key={i}><small>NIVEAU {i+1}</small><b>{c.slots[i]} / {n}</b><button aria-label={'Dépenser emplacement '+(i+1)} disabled={!c.slots[i]} onClick={()=>patch({slots:c.slots.map((v,j)=>i===j?Math.max(0,v-1):v)})}>−</button><button aria-label={'Restaurer emplacement '+(i+1)} disabled={c.slots[i]>=n} onClick={()=>patch({slots:c.slots.map((v,j)=>i===j?Math.min(n,v+1):v)})}>+</button></div>)}</div></details><Spellbook initialTab={combatSpellbook?'prepared':'all'} returnToCombat={combatSpellbook?()=>go('Combat'):undefined} character={c} original={catalog} favorite={name=>setC(o=>({...o,favoriteSpells:o.favoriteSpells.includes(name)?o.favoriteSpells.filter(favorite=>favorite!==name):[...o.favoriteSpells,name]}))} openSource={n=>{setLibraryPage(n);go('Bibliothèque')}} openRest={()=>go('Repos')} cast={cast}/></>}
+{page==='Grimoire'&&<><details className="entry spell-slots"><summary>Ajuster les emplacements de sorts</summary><div className="stats">{c.maxSlots.map((n,i)=><div key={i}><small>NIVEAU {i+1}</small><b>{c.slots[i]} / {n}</b><button aria-label={'Dépenser emplacement '+(i+1)} disabled={!c.slots[i]} onClick={()=>patch({slots:c.slots.map((v,j)=>i===j?Math.max(0,v-1):v)})}>−</button><button aria-label={'Restaurer emplacement '+(i+1)} disabled={c.slots[i]>=n} onClick={()=>patch({slots:c.slots.map((v,j)=>i===j?Math.min(n,v+1):v)})}>+</button></div>)}</div></details><Spellbook initialTab={combatSpellbook?'prepared':'all'} returnToCombat={combatSpellbook?returnFromSpellbook:undefined} character={c} original={catalog} favorite={name=>setC(o=>({...o,favoriteSpells:o.favoriteSpells.includes(name)?o.favoriteSpells.filter(favorite=>favorite!==name):[...o.favoriteSpells,name]}))} openSource={n=>{setLibraryPage(n);go('Bibliothèque')}} openRest={()=>go('Repos')} cast={cast}/></>}
 {page==='Grimoire'&&<Collection title="Capacités personnalisées" entries={c.abilitiesCustom} onChange={abilitiesCustom=>patch({abilitiesCustom})} numeric="Charges"/>}
 {page==='Campagne'&&<><Campaign character={c} onChange={patch} confirmDelete={(title,run)=>setModal({title:'Supprimer la chronique',body:title,run})}/><GameGuide character={c} onChange={sessionZero=>patch({sessionZero})} openLibrary={()=>go('Bibliothèque')}/></>}
 {page==='Inventaire'&&<Inventory character={c} locked={locked} onChange={patch}/>}

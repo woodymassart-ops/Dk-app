@@ -24,7 +24,7 @@ CI doit réussir pour le commit livré, avec APK et EXE générés. Installer et
 
 ## Recette sur appareils du candidat V16
 
-Utiliser des profils de test et deux packages issus du même commit. Relever le numéro de version dans les paramètres, le commit, les appareils et leur version système.
+Utiliser une installation de recette avec uniquement des données synthétiques et deux packages issus du même commit. Sur une installation qui contient une campagne, exporter et conserver une sauvegarde complète avant tout essai. La restauration remplace les données de l’installation, y compris les autres profils. Relever le numéro de version dans les paramètres, le commit, les appareils et leur version système.
 
 1. Installer le candidat Android à côté de l’application historique. Vérifier que l’ancienne application et sa fiche restent accessibles.
 2. Sur Windows, créer une fiche de test identifiable, un profil secondaire et un build. Exporter une sauvegarde chiffrée.
