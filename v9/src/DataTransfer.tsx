@@ -31,6 +31,9 @@ export default function DataTransfer({disabled,confirmRestore}:{disabled:boolean
     try{
       await exportFile(phrase,'mordrim-sauvegarde');
       setPhrase('');
+      setMessage(androidFiles
+        ? 'Partage terminé. Vérifie l’enregistrement du fichier dans l’application choisie.'
+        : 'Téléchargement lancé. Conserve le fichier et sa phrase secrète pour la restauration.');
     }catch(error){setMessage(error instanceof RangeError&&error.message==='portable-size'?'La sauvegarde dépasse la limite de restauration de 20 Mo.':'Impossible de produire la sauvegarde.')}
     finally{setBusy(false)}
   }

@@ -1,12 +1,15 @@
 import React,{useEffect,useState} from 'react';
-import {newestRecovery,saveRecovery} from './automaticBackup';
+import {listRecoveries,saveRecovery} from './automaticBackup';
 import {parseBackup,replaceBackup} from './portableBackup';
 
 export default function RecoveryHistory({disabled,confirmRestore}:{disabled:boolean;confirmRestore:(run:()=>Promise<void>)=>void}){
-  const [backup,setBackup]=useState<Awaited<ReturnType<typeof newestRecovery>>>();
+  const [copies,setCopies]=useState<Awaited<ReturnType<typeof listRecoveries>>>([]);
+  const [selected,setSelected]=useState('');
+  const backup=copies.find(copy=>copy.id===selected)??copies[0];
   const [status,setStatus]=useState('');
   function refresh(){
-    void newestRecovery().then(setBackup).catch(()=>setStatus('Historique indisponible sur cet appareil.'));
+    setStatus('');
+    void listRecoveries().then(setCopies).catch(()=>setStatus('Historique indisponible sur cet appareil.'));
   }
   useEffect(refresh,[]);
   function restore(){
@@ -22,9 +25,12 @@ export default function RecoveryHistory({disabled,confirmRestore}:{disabled:bool
   }
   return <section>
     <h2>Copies automatiques</h2>
-    <p>{backup?'Derni\u00e8re copie : '+new Date(backup.date).toLocaleString('fr'):'Aucune copie automatique disponible.'}</p>
+    <p>{copies[0]?'Derni\u00e8re copie : '+new Date(copies[0].date).toLocaleString('fr'):'Aucune copie automatique disponible.'}</p>
+    {copies.length>1&&<label>Copie à restaurer<select value={backup?.id??''} onChange={event=>setSelected(event.target.value)} disabled={disabled}>
+      {copies.map((copy,index)=><option key={copy.id} value={copy.id}>{index+1} · {new Date(copy.date).toLocaleString('fr')}</option>)}
+    </select></label>}
     <button onClick={refresh}>Actualiser</button>
-    <button disabled={disabled||!backup} onClick={restore}>Restaurer la derni&egrave;re copie</button>
+    <button disabled={disabled||!backup} onClick={restore}>{backup&&backup.id!==copies[0]?.id?'Restaurer la copie choisie':'Restaurer la dernière copie'}</button>
     {status&&<p role="status">{status}</p>}
   </section>;
 }

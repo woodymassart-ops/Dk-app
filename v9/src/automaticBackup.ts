@@ -14,16 +14,12 @@ async function database():Promise<IDBDatabase>{
   });
 }
 
-export async function newestRecovery():Promise<Snapshot|undefined>{
+export async function listRecoveries():Promise<Snapshot[]>{
   const db=await database();
   try{
     return await new Promise((resolve,reject)=>{
-      const request=db.transaction(STORE).objectStore(STORE).openCursor(null,'prev');
-      request.onsuccess=()=>{
-        const cursor=request.result;
-        if(cursor?.value.valid===false)cursor.continue();
-        else resolve(cursor?.value);
-      };
+      const request=db.transaction(STORE).objectStore(STORE).getAll();
+      request.onsuccess=()=>resolve(request.result.reverse().filter(snapshot=>snapshot.valid!==false));
       request.onerror=()=>reject(request.error);
     });
   }finally{db.close()}

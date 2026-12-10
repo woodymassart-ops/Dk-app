@@ -130,3 +130,9 @@ Le numéro affiché dans l’application et celui des packages proviennent du m�
 - La recette Android garde une installation séparée de l’application historique. Le transfert s’effectue par fichier, avec sauvegarde de secours avant remplacement. L’export de fiche JSON utilise le partage natif sur Android et le téléchargement sur ordinateur.
 
 - Le transfert distingue un format de fichier incorrect, un dépassement de taille et un échec d’authentification du fichier chiffré. L’application indique quel format sélectionner avant de recommencer.
+
+### V14 Soulforge bêta 1
+
+La branche passe en `14.0.0-beta.1` avec la progression jusqu’au niveau 20, l’équipement et l’harmonisation, les détails des bonus, la comparaison de builds, l’entraînement isolé et le suivi d’Auréombre. Ce jalon regroupe aussi le retour après export et la sélection d’une copie automatique antérieure.
+
+Le parcours ciblé Chromium a restauré une fiche depuis une ancienne copie. La recette complète est relancée pour le jalon. Le transfert physique Windows–Android, les essais tablette et la signature de distribution restent ouverts.

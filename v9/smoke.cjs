@@ -318,14 +318,30 @@ async function verifyRecoveryHistory(page){
   await page.reload();
   await nav.getByRole('button',{name:/Param/}).click();
   const recovery=page.locator('section').filter({has:page.getByRole('heading',{name:'Copies automatiques',exact:true})});
-  const restore=recovery.getByRole('button',{name:/Restaurer la derni/});
+  await page.evaluate(async()=>{
+    const active=JSON.parse(localStorage.getItem('ebon-runeforged-v9'));
+    const db=await new Promise((resolve,reject)=>{
+      const request=indexedDB.open('mordrim-recovery',1);
+      request.onsuccess=()=>resolve(request.result);
+      request.onerror=()=>reject(request.error);
+    });
+    try{
+      await new Promise((resolve,reject)=>{
+        const tx=db.transaction('snapshots','readwrite');
+        const date='2000-01-01T00:00:00.000Z';
+        const values={'ebon-runeforged-v9':JSON.stringify({...active,name:'Mordrim - ancienne copie'})};
+        tx.objectStore('snapshots').put({id:date,date,valid:true,data:JSON.stringify({format:'mordrim-portable-v1',date,values})});
+        tx.oncomplete=resolve;
+        tx.onerror=()=>reject(tx.error);
+      });
+    }finally{db.close()}
+  });
   await recovery.getByRole('button',{name:'Actualiser',exact:true}).click();
-  await restore.waitFor();
-  await page.waitForFunction(()=>[...document.querySelectorAll('button')].some(button=>button.textContent.includes('Restaurer la derni')&&!button.disabled));
-  await restore.click();
+  await recovery.getByRole('combobox',{name:/Copie/}).selectOption('2000-01-01T00:00:00.000Z');
+  await recovery.getByRole('button',{name:'Restaurer la copie choisie',exact:true}).click();
   const dialog=page.getByRole('dialog',{name:'Restaurer une copie automatique'});
   await dialog.getByRole('button',{name:'Confirmer',exact:true}).click();
-  await page.locator('.hero').waitFor();
+  await page.locator('.hero').getByRole('heading',{name:'Mordrim - ancienne copie',exact:true}).waitFor();
 }
 
 async function verifyTargetedSpell(page) {
