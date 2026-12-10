@@ -142,3 +142,9 @@ Le parcours ciblé Chromium a restauré une fiche depuis une ancienne copie. La 
 La branche passe en `15.0.0-beta.1`. Le journal et les collections de campagne disposent d’une recherche, de liens directs, d’illustrations locales et d’un export Markdown avec la progression, les relations, la réputation et les visites. Le bouton Discord copie ce même contenu. Le parcours ciblé Chromium a vérifié le téléchargement et le presse-papiers.
 
 La recette V14 a produit Windows et Android. Le transfert via l’émulateur reste ouvert. Le jalon V15 relance les vérifications complètes. [CI V14](https://github.com/woodymassart-ops/Dk-app/actions/runs/48544379698)
+
+### V16 Eternal Companion RC1
+
+Le candidat `16.0.0-rc.1` regroupe le combat, la Forge, les chroniques, les sauvegardes chiffrées et les copies locales, la bibliothèque hors ligne et l’export PDF. La recette de ce commit génère Windows et Android ensemble. L’APK de recette garde l’identifiant Android de préversion pour que l’application historique puisse rester installée.
+
+La livraison stable reste conditionnée à l’aller-retour chiffré sur appareils, au test sur tablette physique et au choix et à la validation du certificat de distribution. La recette V15 a produit les deux packages. Son test de transfert Android sur émulateur reste en échec. [CI V15](https://github.com/woodymassart-ops/Dk-app/actions/runs/48549584374)
