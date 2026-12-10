@@ -168,3 +168,7 @@ La barre mobile donne un accès direct à Personnage, Combat, Grimoire, Inventai
 - La fiche garde les champs manuels repliés au démarrage. Le panneau Modifier la fiche reste accessible au clavier et respecte le verrouillage du profil.
 
 - Le catalogue passe à 105 entrées avec 19 anneaux du SRD 2024, leurs raretés, leur harmonisation et les pages de référence.
+
+- Le sac affiche les propriétés et la commande Équiper avant les champs de modification. Les armures et le bouclier donnent la page du SRD. Les exigences de Force et les désavantages oubliés ont été renseignés.
+
+- Le Grimoire explique les emplacements et l’écran Repos explique les conditions de récupération de D&D 2024. Les panneaux indiquent les pages du SRD.

@@ -124,7 +124,7 @@ export default function Inventory({character,onChange,locked}:{character:Charact
             const equipped=item.slot?assignEquipment(added,items.length,item.slot):undefined;
             const preview=equipped?equipmentStats({...added,...equipped}):null;
             return <li key={item.name}>
-              <div><strong>{item.name}</strong><ItemType item={item}/><small>{item.detail}</small>{item.sourcePage&&<small>SRD 5.2.1, p. {item.sourcePage}</small>}
+              <div><strong>{item.name}</strong><ItemType item={item}/><small>{item.detail}</small>{item.rarity&&<small>{item.rarity}{item.requiresAttunement?' · Harmonisation requise':''}</small>}{item.sourcePage&&<small>SRD 5.2.1, p. {item.sourcePage}</small>}
                 {preview&&<small>{preview.ac!==stats.ac?'CA '+stats.ac+' → '+preview.ac+' · ':''}{preview.attack!==stats.attack?'Attaque '+signed(stats.attack)+' → '+signed(preview.attack)+' · ':''}{character.equipment[item.slot!]?'Remplace '+character.equipment[item.slot!]:item.slot}</small>}
               </div>
               <div className="row">
@@ -149,34 +149,38 @@ export default function Inventory({character,onChange,locked}:{character:Charact
       {items.length===0&&<p>Le sac est vide.</p>}
       {items.map((item,index)=><details className="entry bag-item" key={index}>
         <summary>{item.name||'Objet sans nom'} · ×{item.value}{item.equippedSlot&&character.equipment[item.equippedSlot]===item.name?' · Équipé':''}</summary>
-        <fieldset disabled={locked&&!!item.equippedSlot}>
-          <div className="fields">
-            <label>Objet<input value={item.name} onChange={event=>change(index,{name:event.target.value})}/></label>
-            <label>Quantité<input type="number" min="0" step="1" value={item.value} onChange={event=>change(index,{value:Math.max(0,Math.floor(+event.target.value))})}/></label>
-            <label>Rareté<select value={item.rarity??''} onChange={event=>change(index,{rarity:event.target.value})}>
-              <option value="">Indéterminée</option>
-              {rarities.map(rarity=><option key={rarity}>{rarity}</option>)}
-            </select></label>
-            <label>Emplacement<select value={item.slot??''} onChange={event=>change(index,{slot:(event.target.value||undefined) as EquipmentSlot|undefined})}>
-              <option value="">Choisir un emplacement</option>
-              {equipmentSlots.map(slot=><option key={slot}>{slot}</option>)}
-            </select></label>
-          </div>
-          <label>Propriétés<textarea value={item.detail} onChange={event=>change(index,{detail:event.target.value})}/></label>
-          <details>
-            <summary>Bonus validés par le MJ</summary>
-            <label>Notes<input value={item.bonus??''} onChange={event=>change(index,{bonus:event.target.value})}/></label>
+        <p>{item.detail||'Aucune propriété renseignée.'}</p>
+        {item.slot&&<button className="primary" disabled={locked||item.value<1||!item.name.trim()||(item.equippedSlot===item.slot&&character.equipment[item.slot]===item.name)} onClick={()=>{if(item.slot)onChange(assignEquipment(character,index,item.slot))}}>Équiper</button>}
+        <details>
+          <summary>Modifier l’objet</summary>
+          <fieldset disabled={locked&&!!item.equippedSlot}>
             <div className="fields">
-              {([['armor','CA'],['attack','Attaque'],['dc','DD des sorts']] as const).map(([effect,label])=><label key={effect}>{label}<input type="number" min="-10" max="10" value={item.effects?.[effect]??0} onChange={event=>change(index,{effects:{...item.effects,[effect]:Math.max(-10,Math.min(10,Math.trunc(+event.target.value)))}})}/></label>)}
+              <label>Objet<input value={item.name} onChange={event=>change(index,{name:event.target.value})}/></label>
+              <label>Quantité<input type="number" min="0" step="1" value={item.value} onChange={event=>change(index,{value:Math.max(0,Math.floor(+event.target.value))})}/></label>
+              <label>Rareté<select value={item.rarity??''} onChange={event=>change(index,{rarity:event.target.value})}>
+                <option value="">Indéterminée</option>
+                {rarities.map(rarity=><option key={rarity}>{rarity}</option>)}
+              </select></label>
+              <label>Emplacement<select value={item.slot??''} onChange={event=>change(index,{slot:(event.target.value||undefined) as EquipmentSlot|undefined})}>
+                <option value="">Choisir un emplacement</option>
+                {equipmentSlots.map(slot=><option key={slot}>{slot}</option>)}
+              </select></label>
             </div>
-          </details>
-          <label className="check"><input type="checkbox" checked={!!item.requiresAttunement} onChange={event=>change(index,{requiresAttunement:event.target.checked})}/> Nécessite une harmonisation</label>
-          <label className="check"><input type="checkbox" checked={!!item.attuned} onChange={event=>change(index,{attuned:event.target.checked})}/> Harmonisé{item.requiresAttunement?' (requis pour activer le bonus)':''}</label>
-          <div className="row">
-            <button className="primary" disabled={locked||!item.slot||!item.name.trim()||item.value<1} onClick={()=>{if(item.slot)onChange(assignEquipment(character,index,item.slot))}}>Équiper</button>
-            <button onClick={()=>{if(confirm('Retirer cet objet du sac ?'))remove(index)}}>Retirer du sac</button>
-          </div>
-        </fieldset>
+            <label>Propriétés<textarea value={item.detail} onChange={event=>change(index,{detail:event.target.value})}/></label>
+            <details>
+              <summary>Bonus validés par le MJ</summary>
+              <label>Notes<input value={item.bonus??''} onChange={event=>change(index,{bonus:event.target.value})}/></label>
+              <div className="fields">
+                {([['armor','CA'],['attack','Attaque'],['dc','DD des sorts']] as const).map(([effect,label])=><label key={effect}>{label}<input type="number" min="-10" max="10" value={item.effects?.[effect]??0} onChange={event=>change(index,{effects:{...item.effects,[effect]:Math.max(-10,Math.min(10,Math.trunc(+event.target.value)))}})}/></label>)}
+              </div>
+            </details>
+            <label className="check"><input type="checkbox" checked={!!item.requiresAttunement} onChange={event=>change(index,{requiresAttunement:event.target.checked})}/> Nécessite une harmonisation</label>
+            <label className="check"><input type="checkbox" checked={!!item.attuned} onChange={event=>change(index,{attuned:event.target.checked})}/> Harmonisé{item.requiresAttunement?' (requis pour activer le bonus)':''}</label>
+            <div className="row">
+              <button onClick={()=>{if(confirm('Retirer cet objet du sac ?'))remove(index)}}>Retirer du sac</button>
+            </div>
+          </fieldset>
+        </details>
       </details>)}
     </section>
     <details className="entry">

@@ -13,6 +13,24 @@ const rules2024={
     text:'Les combattants jouent par ordre d’initiative. Pendant ton tour, tu peux te déplacer jusqu’à ta Vitesse et prendre une action. Tu choisis l’ordre des deux et tu peux répartir le déplacement autour de l’action.',
     app:'Le bouton Tour suivant suit la liste d’initiative. Sans combattants renseignés, Nouveau tour fait avancer le tour personnel.',
   },
+  spellSlots:{
+    title:'Emplacements de sort en D&D 2024',
+    page:111,
+    text:'Pour lancer un sort de niveau 1 ou plus, on dépense normalement un emplacement du niveau du sort ou d’un niveau supérieur. Les sorts mineurs ne dépensent pas d’emplacement.',
+    app:'Les runes de Mordrim indiquent leur coût propre sur leur fiche.',
+  },
+  shortRest:{
+    title:'Règle du repos court',
+    page:198,
+    text:'Le repos dure au moins une heure et commence avec au moins 1 PV. Chaque dé de vie dépensé rend autant de PV que son jet plus le modificateur de Constitution, pour un minimum de 1 PV.',
+    app:'Dépense les dés au besoin, puis termine le repos pour appliquer la récupération de classe.',
+  },
+  longRest:{
+    title:'Règle du repos long',
+    page:199,
+    text:'Le repos dure au moins huit heures et commence avec au moins 1 PV. Une créature qui le termine récupère ses PV et tous ses dés de vie.',
+    app:'Valide les conditions avec le MJ avant de lancer la récupération dans Mordrim.',
+  },
 } as const;
 
 export default function RuleHint({rule}:{rule:keyof typeof rules2024}){

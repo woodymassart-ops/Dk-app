@@ -1,3 +1,4 @@
+import RuleHint from './RuleHint';
 import React,{useState} from 'react';
 import {maxHealth,spells,type Character} from './rules';
 import {permanentlyPrepared,warcraftSpells} from './warcraftSpells';
@@ -47,6 +48,7 @@ export default function Rest({character,original,prepare,spendHitDie,shortRest,l
     <div className="columns rest-options">
       <section>
         <h2>Repos court</h2>
+        <RuleHint rule="shortRest"/>
         <p>Dépense un dé de vie à la fois pour récupérer des PV. Termine le repos pour récupérer une utilisation du Conduit divin.</p>
         <div className="row">
           <button disabled={character.hitDice<=0||character.death.dead} onClick={spendHitDie}>Dépenser un dé de vie · {character.hitDice} dés</button>
@@ -55,6 +57,7 @@ export default function Rest({character,original,prepare,spendHitDie,shortRest,l
       </section>
       <section>
         <h2>Récupération complète</h2>
+        <RuleHint rule="longRest"/>
         <p>Récupère les PV, les dés de vie, les emplacements et les ressources runiques. La concentration prend fin.</p>
         <button className="primary" disabled={character.death.dead} onClick={longRest}>Repos long</button>
       </section>

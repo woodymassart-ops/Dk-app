@@ -405,6 +405,14 @@ async function verifyEquipment(page){
   for(const image of await page.locator('.equipment-layout img,.sidefoot img').all())await image.evaluate(element=>element.decode());
   await inventory.getByRole('button',{name:'Déséquiper Secondaire'}).click();
   assert.equal(Number(await defense.locator('b').textContent()),startingDefense);
+  const shield=inventory.locator('.bag-item').filter({hasText:'Bouclier'});
+  await shield.locator(':scope > summary').click();
+  assert.equal(await shield.locator('textarea').isVisible(),false);
+  await shield.getByRole('button',{name:'Équiper',exact:true}).click();
+  assert.equal(Number(await defense.locator('b').textContent()),startingDefense+2);
+  await shield.getByText('Modifier l’objet',{exact:true}).click();
+  await shield.locator('textarea').waitFor();
+  await inventory.getByRole('button',{name:'Déséquiper Secondaire'}).click();
   await nav.getByRole('button',{name:'Grimoire',exact:true}).click();
   await page.getByText('Ajuster les emplacements de sorts',{exact:true}).click();
   const spend=page.getByRole('button',{name:'Dépenser emplacement 1',exact:true});
@@ -426,6 +434,8 @@ async function verifyEquipment(page){
 async function verifyRestLayout(page){
   await page.getByRole('button',{name:'Préparer au Repos',exact:true}).click();
   assert.equal(await page.locator('.spellbook-shell').count(),0);
+  await page.getByText('Règle du repos court',{exact:true}).click();
+  await page.getByText(/SRD fran.ais 5.2.1, p. 198/).waitFor();
   await page.getByRole('heading',{name:'Ressources à récupérer'}).waitFor();
   await page.getByLabel('Rechercher un sort à préparer').fill('Shield of Faith');
   const spell=page.getByRole('checkbox',{name:'Shield of Faith',exact:true});
