@@ -148,3 +148,9 @@ La recette V14 a produit Windows et Android. Le transfert via l’émulateur res
 Le candidat `16.0.0-rc.1` regroupe le combat, la Forge, les chroniques, les sauvegardes chiffrées et les copies locales, la bibliothèque hors ligne et l’export PDF. La recette de ce commit génère Windows et Android ensemble. L’APK de recette garde l’identifiant Android de préversion pour que l’application historique puisse rester installée.
 
 La livraison stable reste conditionnée à l’aller-retour chiffré sur appareils, au test sur tablette physique et au choix et à la validation du certificat de distribution. La recette V15 a produit les deux packages. Son test de transfert Android sur émulateur reste en échec. [CI V15](https://github.com/woodymassart-ops/Dk-app/actions/runs/48549584374)
+
+### V17 en développement
+
+Priorités : navigation mobile directe, commandes de combat regroupées, catalogue SRD hors ligne plus large, inventaire illustré et règles 2024 consultables depuis les actions. La recette vérifiera un tour complet sur téléphone, la consultation d’une règle et le retour à l’action en cours, ainsi que l’équipement et la provenance de la CA. La validation physique de V16 RC1 reste ouverte.
+
+La barre mobile donne un accès direct à Personnage, Combat, Grimoire, Inventaire et Campagne. Le Repos reste accessible depuis la fiche, le combat et le menu Plus.
