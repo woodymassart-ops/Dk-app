@@ -1,5 +1,6 @@
+import {initial} from './rules';
 import {expect,test} from 'vitest';
-import {catalogCategory,itemCatalog} from './equipment';
+import {assignEquipment,catalogCategory,equipmentStats,itemCatalog} from './equipment';
 
 test('the offline catalogue has distinct entries and retains their referenced categories',()=>{
   const keys=itemCatalog.map(item=>item.name.normalize('NFC').toLowerCase());
@@ -10,4 +11,12 @@ test('the offline catalogue has distinct entries and retains their referenced ca
   expect(addedGear?.sourcePage).toBe(101);
   expect(catalogCategory(addedWeapon!)).toBe('Armes');
   expect(catalogCategory(addedGear!)).toBe('Matériel');
+});
+
+test('dragon scale armor applies its physical AC before its attuned bonus',()=>{
+  const armor=itemCatalog.find(item=>item.name==='Armure d’écailles de dragon')!;
+  const character={...initial(),items:[armor]};
+  const equipped={...character,...assignEquipment(character,0,'Armure')};
+  expect(equipmentStats(equipped).ac).toBe(14);
+  expect(equipmentStats({...equipped,items:[{...equipped.items[0],attuned:true}]}).ac).toBe(15);
 });

@@ -34,3 +34,9 @@ v3/v3.js : applyPreset, restoreBuild, applyPointBuyV11 et onglets. v4/v4.js : co
 - Les imports V3/V4 reprennent les données structurées compatibles : journal et catégories, invocations, cases d'équipement, préférences, effets, combattants, objets, aptitudes et quêtes. Les historiques d'origine restent réexportables.
 - Guide, session zéro et références : rappels de session, formulaire MJ et export Markdown réintégrés dans Campagne, avec transfert des champs correspondants des anciens exports.
 - La Forge valide les builds sauvegardés et limite leur application aux champs de configuration. Un fichier corrompu ou un quota insuffisant empêche l'écrasement de la configuration active.
+
+### V17
+
+- Navigation tactile : accès direct à la fiche, au combat, au Grimoire, à l’inventaire et à la campagne. Le raccourci de sort ouvre les sorts préparés et offre un retour au combat.
+- Inventaire : catalogue hors ligne de 144 entrées, filtres, pictogrammes et références SRD 5.2.1. L’équipement depuis le sac actualise la fiche et le détail de CA.
+- Règles 2024 : panneaux de consultation en contexte pour la CA, les tours, les emplacements et les repos. L’édition de la fiche et du sac est repliée dans des panneaux distincts.

@@ -25,6 +25,7 @@ export function parseCharacter(raw:string):Character {
   const entry=(row:Record<string,unknown>)=>strings(row.name)&&strings(row.detail)&&finite(row.value)&&(row.image===undefined||typeof row.image==='string'&&row.image.startsWith('data:image/jpeg;base64,'));
   const itemSlot=(value:unknown)=>value===undefined||equipmentSlots.some(slot=>slot===value);
   const itemEffects=(value:unknown)=>value===undefined||record(value)&&
+    (value.physicalArmor===undefined||typeof value.physicalArmor==='boolean')&&
     ['armor','attack','dc','baseArmor','dexLimit'].every(key=>value[key]===undefined||finite(value[key]));
   const collections=[c.effects,c.fighters,c.items,c.quests,c.relicFragments,c.relicPowers,c.npcs,c.factions,c.places,c.abilitiesCustom];
   const slots=[c.slots,c.maxSlots];

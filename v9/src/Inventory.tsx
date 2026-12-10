@@ -75,12 +75,13 @@ export default function Inventory({character,onChange,locked}:{character:Charact
         <summary>Détail des bonus d’équipement</summary>
         <p>CA avant bonus d’objets : {stats.baseArmor}</p>
         <ul>{stats.contributions.map(({slot,name,effects,active})=><li key={slot}>
-          <strong>{name}</strong> · {active?[
-            effects.baseArmor!==undefined?'CA d’armure calculée : '+stats.baseArmor:'',
-            effects.armor?'CA '+signed(effects.armor):'',
-            effects.attack?'Attaque '+signed(effects.attack):'',
-            effects.dc?'DD des sorts '+signed(effects.dc):'',
-          ].filter(Boolean).join(' · ')||'Aucun bonus chiffré':'Harmonisation requise'}
+          <strong>{name}</strong> · {[
+            slot==='Armure'&&effects.baseArmor!==undefined&&(active||effects.physicalArmor)?'CA d’armure calculée : '+stats.baseArmor:'',
+            active&&effects.armor?'CA '+signed(effects.armor):'',
+            active&&effects.attack?'Attaque '+signed(effects.attack):'',
+            active&&effects.dc?'DD des sorts '+signed(effects.dc):'',
+            active?'':'Harmonisation requise',
+          ].filter(Boolean).join(' · ')||'Aucun bonus chiffré'}
         </li>)}</ul>
       </details>}
       <div className="equipment-layout">

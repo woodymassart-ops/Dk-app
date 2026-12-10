@@ -3,10 +3,10 @@ import {mod,proficiency,type Character,type Item} from './rules';
 
 export const equipmentSlots=['Casque','Armure','Gants','Bottes','Arme','Secondaire','Anneau','Relique'] as const;
 export type EquipmentSlot=typeof equipmentSlots[number];
-export type EquipmentEffects={armor?:number;attack?:number;dc?:number;baseArmor?:number;dexLimit?:number};
+export type EquipmentEffects={armor?:number;attack?:number;dc?:number;baseArmor?:number;dexLimit?:number;physicalArmor?:boolean};
 export type CatalogItem={name:string;detail:string;value:number;slot?:EquipmentSlot;effects?:EquipmentEffects;requiresAttunement?:boolean;rarity?:string;sourcePage?:number;category?:CatalogCategory};
 
-export const itemCatalog:CatalogItem[]=[
+const mundaneArmor:CatalogItem[]=[
   {name:'Armure matelassée',sourcePage:98,slot:'Armure',detail:'Armure légère. Désavantage en Discrétion.',value:1,effects:{baseArmor:11}},
   {name:'Armure de cuir',sourcePage:98,slot:'Armure',detail:'Armure légère.',value:1,effects:{baseArmor:11}},
   {name:'Cuir clouté',sourcePage:98,slot:'Armure',detail:'Armure légère.',value:1,effects:{baseArmor:12}},
@@ -19,6 +19,20 @@ export const itemCatalog:CatalogItem[]=[
   {name:'Cotte de mailles',sourcePage:98,slot:'Armure',detail:'Armure lourde. Force 13 et désavantage en Discrétion.',value:1,effects:{baseArmor:16,dexLimit:0}},
   {name:'Clibanion',sourcePage:98,slot:'Armure',detail:'Armure lourde. Force 15 et désavantage en Discrétion.',value:1,effects:{baseArmor:17,dexLimit:0}},
   {name:'Armure de plaques',sourcePage:98,slot:'Armure',detail:'Armure lourde (harnois). Force 15 et désavantage en Discrétion.',value:1,effects:{baseArmor:18,dexLimit:0}},
+];
+
+const enhancementRarities=['Rare','Très rare','Légendaire'];
+const enhancedArmor=mundaneArmor.flatMap(armor=>enhancementRarities.map((rarity,index):CatalogItem=>{
+  const bonus=index+1;
+  return {
+    ...armor,name:armor.name+' +'+bonus,rarity,sourcePage:224,
+    detail:armor.detail+' Bonus magique de +'+bonus+' à la CA.',
+    effects:{...armor.effects,armor:bonus},
+  };
+}));
+
+export const itemCatalog:CatalogItem[]=[
+  ...mundaneArmor,
   {name:'Bouclier',sourcePage:98,slot:'Secondaire',detail:'Le bonus s’ajoute à la CA lorsque le bouclier est équipé.',value:1,effects:{armor:2}},
   {name:'Épée longue',slot:'Arme',detail:'1d8 tranchant · polyvalente 1d10.',value:1},
   {name:'Épée à deux mains',slot:'Arme',detail:'2d6 tranchant · à deux mains.',value:1},
@@ -42,6 +56,13 @@ export const itemCatalog:CatalogItem[]=[
   {name:'Torche',detail:'Source de lumière.',value:1},
   {name:'Trousse de soins',detail:'Fournitures pour stabiliser une créature.',value:1},
   ...additionalEquipment,
+  ...enhancedArmor,
+  {name:'Armure d’écailles de dragon',slot:'Armure',sourcePage:224,rarity:'Très rare',value:1,requiresAttunement:true,
+    detail:'Armure intermédiaire. Désavantage en Discrétion. Après harmonisation, bonus de +1 à la CA. Les effets liés au dragon se gèrent à table.',effects:{baseArmor:14,dexLimit:2,armor:1,physicalArmor:true}},
+  {name:'Armure d’invulnérabilité',slot:'Armure',sourcePage:225,rarity:'Légendaire',value:1,requiresAttunement:true,
+    detail:'Harnois. Force 15 et désavantage en Discrétion. La résistance et l’immunité temporaire aux dégâts physiques se gèrent à table.',effects:{baseArmor:18,dexLimit:0,physicalArmor:true}},
+  {name:'Armure de cuir clouté enchantée',slot:'Armure',sourcePage:225,rarity:'Rare',value:1,
+    detail:'Armure légère avec un bonus de +1 à la CA. Peut changer d’apparence par une action bonus.',effects:{baseArmor:12,armor:1}},
 ];
 
 export const catalogCategories=[
@@ -74,11 +95,11 @@ export function equipmentStats(character:Character){
     if(!item||!effects)continue;
     const active=!item.requiresAttunement||!!item.attuned;
     contributions.push({slot,name:item.name,effects,active});
-    if(!active)continue;
-    if(slot==='Armure'&&effects.baseArmor!==undefined){
+    if((active||effects.physicalArmor)&&slot==='Armure'&&effects.baseArmor!==undefined){
       const dex=mod(character.abilities.DEX);
       baseArmor=effects.dexLimit===0?effects.baseArmor:effects.baseArmor+Math.min(dex,effects.dexLimit??Infinity);
     }
+    if(!active)continue;
     armor+=effects.armor??0;
     attack+=effects.attack??0;
     dc+=effects.dc??0;
