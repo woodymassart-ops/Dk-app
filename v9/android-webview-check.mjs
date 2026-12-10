@@ -76,7 +76,7 @@ try{
       if(window.Capacitor?.getPlatform()!=='android')throw Error('Native Android plugins are unavailable');
       const settings=document.querySelector('.hud button[aria-label="Paramètres"]');
       if(!settings)return false;
-      settings.click();
+      setTimeout(()=>settings.click(),0);
       return true;
     })()`,16000);
     if(!opened)throw Error('Unable to open Android settings');

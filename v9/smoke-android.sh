@@ -16,14 +16,17 @@ if ! grep -Fxq 'Status: ok' <<< "$startup"; then
   exit 1
 fi
 pid=""
+webview_ready=false
 for attempt in $(seq 1 16); do
   pid="$(adb shell pidof "$package" | tr -d '\r' | awk '{print $1}' || true)"
   if [ -n "$pid" ] && adb shell cat /proc/net/unix | grep "webview_devtools_remote_$pid" >/dev/null; then
+    webview_ready=true
     break
   fi
   sleep 1
 done
-if [ -z "$pid" ]; then
+if [ "$webview_ready" != true ]; then
+  echo "Android WebView DevTools socket did not become ready"
   timeout -k 2 8 adb logcat -d -t 350 || true
   exit 1
 fi
