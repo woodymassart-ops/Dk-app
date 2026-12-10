@@ -122,3 +122,6 @@ main section[id]{scroll-margin-top:calc(110px + env(safe-area-inset-top,0px))}
 
 main article[id][tabindex="-1"]{scroll-margin-top:calc(110px + env(safe-area-inset-top,0px))}
 main article[id][tabindex="-1"]:focus-visible{outline:2px solid var(--rune);outline-offset:3px}
+
+.skip-link{position:fixed;z-index:40;top:8px;left:8px;transform:translateY(calc(-100% - 12px));padding:10px 16px;background:#121d2a;color:#e3e8ed;border:2px solid var(--rune);border-radius:5px}
+.skip-link:focus{transform:none}
