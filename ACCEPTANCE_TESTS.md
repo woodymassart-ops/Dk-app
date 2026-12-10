@@ -35,3 +35,11 @@ Utiliser des profils de test et deux packages issus du même commit. Relever le 
 7. Avant distribution Android, vérifier le certificat attendu et installer deux builds successifs signés avec ce certificat sur le même identifiant. Contrôler que le profil de test survit à la mise à jour.
 
 Conserver les résultats, captures et numéros de version. Utiliser uniquement des fichiers synthétiques dans les artefacts publics. Un build réussi confirme la production du package. La recette appareil se valide après les essais ci-dessus.
+
+## Recette V17
+
+- Sur téléphone, lancer un sort depuis Combat et revenir au tour. Vérifier les raccourcis d’attaque, de blessure et de soin.
+- Ouvrir puis refermer une règle 2024 dans l’armurerie, le Grimoire et le Repos. Vérifier la lisibilité et la conservation des filtres et ressources.
+- Hors ligne, rechercher un objet sans accent, filtrer par type et rareté, puis ajouter le bouclier au sac. L’équiper depuis le sac, vérifier le détail de CA et redémarrer.
+- Ouvrir les champs de la fiche au clavier, vérifier le verrouillage du profil et tester l’accès aux sauvegardes sur un écran tactile.
+- Rejouer la recette sur appareils avec les deux packages V17 et des données de test. Vérifier séparément le parcours sur tablette et la distribution signée.
