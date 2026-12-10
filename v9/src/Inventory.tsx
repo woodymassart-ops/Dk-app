@@ -1,16 +1,39 @@
 import React,{useState} from 'react';
 import {signed,type Character,type Item} from './rules';
 import {Collection} from './Collections';
-import {assignEquipment,equipmentSlots,equipmentStats,itemCatalog,type EquipmentSlot} from './equipment';
+import {assignEquipment,catalogCategories,catalogCategory,equipmentSlots,equipmentStats,itemCatalog,type CatalogCategory,type CatalogItem,type EquipmentSlot} from './equipment';
 
 const rarities=['Commune','Peu commune','Rare','Très rare','Légendaire','Artefact'];
 const searchable=(value:string)=>value.normalize('NFD').replace(/\p{Diacritic}/gu,'').toLowerCase().trim();
 
+const itemGlyph:Record<CatalogCategory,string>={
+  'Armures légères':'◈',
+  'Armures intermédiaires':'▦',
+  'Armures lourdes':'🛡︎',
+  'Boucliers':'⛨',
+  'Armes':'⚔︎',
+  'Accessoires':'◇',
+  'Consommables':'⚗︎',
+  'Matériel':'▣',
+};
+
+function ItemType({item}:{item:CatalogItem}){
+  const type=catalogCategory(item);
+  return <span className="item-type"><span className="item-glyph" aria-hidden="true">{itemGlyph[type]}</span>{type}</span>;
+}
+
 export default function Inventory({character,onChange,locked}:{character:Character;onChange:(patch:Partial<Character>)=>void;locked:boolean}){
   const [query,setQuery]=useState(''),[name,setName]=useState(''),[quantity,setQuantity]=useState(1);
+  const [category,setCategory]=useState(''),[rarity,setRarity]=useState(''),[attunement,setAttunement]=useState(false),[shown,setShown]=useState(12);
   const items=character.items;
   const stats=equipmentStats(character);
-  const matching=itemCatalog.filter(item=>searchable(item.name).includes(searchable(query)));
+  const needle=searchable(query);
+  const matching=itemCatalog.filter(item=>
+    searchable(item.name+' '+item.detail).includes(needle)&&
+    (!category||catalogCategory(item)===category)&&
+    (!rarity||item.rarity===rarity)&&
+    (!attunement||item.requiresAttunement),
+  );
 
   function setSlot(slot:EquipmentSlot,value:string){
     onChange({
@@ -80,14 +103,26 @@ export default function Inventory({character,onChange,locked}:{character:Charact
       <h2>Sac</h2>
       <details>
         <summary>Ajouter depuis le catalogue D&D</summary>
-        <label>Rechercher un objet<input type="search" value={query} onChange={event=>setQuery(event.target.value)} placeholder="Bouclier, potion, épée…"/></label>
+        <label>Rechercher un objet<input type="search" value={query} onChange={event=>{setQuery(event.target.value);setShown(12)}} placeholder="Bouclier, potion, épée…"/></label>
+        <div className="fields">
+          <label>Type d’objet<select value={category} onChange={event=>{setCategory(event.target.value);setShown(12)}}>
+            <option value="">Tous les types</option>
+            {catalogCategories.map(type=><option key={type}>{type}</option>)}
+          </select></label>
+          <label>Rareté du catalogue<select value={rarity} onChange={event=>{setRarity(event.target.value);setShown(12)}}>
+            <option value="">Toutes les raretés</option>
+            {rarities.map(option=><option key={option}>{option}</option>)}
+          </select></label>
+        </div>
+        <label className="check"><input type="checkbox" checked={attunement} onChange={event=>{setAttunement(event.target.checked);setShown(12)}}/> Harmonisation requise</label>
+        <p role="status">{matching.length===0?'Aucun objet trouvé.':matching.length+' objet(s)'}</p>
         <ul className="item-results">
-          {matching.slice(0,query.trim()?matching.length:8).map(item=>{
+          {matching.slice(0,shown).map(item=>{
             const added={...character,items:[...items,{...item}]};
             const equipped=item.slot?assignEquipment(added,items.length,item.slot):undefined;
             const preview=equipped?equipmentStats({...added,...equipped}):null;
             return <li key={item.name}>
-              <div><strong>{item.name}</strong><small>{item.detail}</small>
+              <div><strong>{item.name}</strong><ItemType item={item}/><small>{item.detail}</small>{item.sourcePage&&<small>SRD 5.2.1, p. {item.sourcePage}</small>}
                 {preview&&<small>{preview.ac!==stats.ac?'CA '+stats.ac+' → '+preview.ac+' · ':''}{preview.attack!==stats.attack?'Attaque '+signed(stats.attack)+' → '+signed(preview.attack)+' · ':''}{character.equipment[item.slot!]?'Remplace '+character.equipment[item.slot!]:item.slot}</small>}
               </div>
               <div className="row">
@@ -97,7 +132,7 @@ export default function Inventory({character,onChange,locked}:{character:Charact
             </li>;
           })}
         </ul>
-        <small>{matching.length===0?'Aucun objet trouvé.':!query.trim()&&matching.length>8?'Saisis un nom pour chercher dans tout le catalogue.':null}</small>
+        {shown<matching.length&&<button onClick={()=>setShown(count=>count+12)}>Afficher plus d’objets</button>}
         <p><small>Données adaptées du SRD 5.2.1, © Wizards of the Coast LLC, sous licence CC BY 4.0.</small></p>
       </details>
       <details>

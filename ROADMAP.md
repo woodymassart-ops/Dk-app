@@ -154,3 +154,9 @@ La livraison stable reste conditionnée à l’aller-retour chiffré sur apparei
 Priorités : navigation mobile directe, commandes de combat regroupées, catalogue SRD hors ligne plus large, inventaire illustré et règles 2024 consultables depuis les actions. La recette vérifiera un tour complet sur téléphone, la consultation d’une règle et le retour à l’action en cours, ainsi que l’équipement et la provenance de la CA. La validation physique de V16 RC1 reste ouverte.
 
 La barre mobile donne un accès direct à Personnage, Combat, Grimoire, Inventaire et Campagne. Le Repos reste accessible depuis la fiche, le combat et le menu Plus.
+
+- Le catalogue V17 débute avec 86 entrées consultables hors ligne, des filtres par famille, rareté et harmonisation, et un chargement visuel par lots de douze. Les 52 nouvelles entrées indiquent leur page dans le [SRD français 5.2.1](https://media.dndbeyond.com/compendium-images/srd/5.2/FR_SRD_CC_v5.2.1.pdf).
+
+- Les premières fiches magiques indiquent leur source 2024. Les capacités sans prise en charge par le moteur restent des références pour la table.
+
+- Chaque famille du catalogue dispose d’un pictogramme accompagné d’un libellé. Les libellés rendent les types identifiables au clavier et au lecteur d’écran.

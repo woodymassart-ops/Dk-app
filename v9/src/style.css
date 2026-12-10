@@ -125,3 +125,6 @@ main article[id][tabindex="-1"]:focus-visible{outline:2px solid var(--rune);outl
 
 .skip-link{position:fixed;z-index:40;top:8px;left:8px;transform:translateY(calc(-100% - 12px));padding:10px 16px;background:#121d2a;color:#e3e8ed;border:2px solid var(--rune);border-radius:5px}
 .skip-link:focus{transform:none}
+
+.item-type{display:flex;align-items:center;gap:6px;color:#c5d6e0;font-size:.81rem;margin:3px 0}
+.item-glyph{display:inline-grid;place-items:center;flex:none;width:24px;height:24px;border:1px solid #516179;border-radius:4px;color:#e4cda2;background:#0d1826;font-family:Georgia,'Segoe UI Symbol',serif;font-size:1rem}

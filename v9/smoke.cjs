@@ -376,6 +376,11 @@ async function verifyEquipment(page){
   const defense=page.locator('.hudstat').first();
   const startingDefense=Number(await defense.locator('b').textContent());
   await inventory.getByText('Ajouter depuis le catalogue D&D',{exact:true}).click();
+  const armorFilter=inventory.getByRole('combobox',{name:/Type d.objet/});
+  await armorFilter.selectOption({label:'Armures lourdes'});
+  await inventory.getByRole('button',{name:'Ajouter et équiper Clibanion',exact:true}).waitFor();
+  assert.equal(await inventory.getByRole('button',{name:'Ajouter et équiper Bouclier',exact:true}).count(),0);
+  await armorFilter.selectOption('');
   await inventory.getByRole('searchbox',{name:'Rechercher un objet'}).fill('bouclier');
   await inventory.getByText('CA '+startingDefense+' → '+(startingDefense+2),{exact:false}).waitFor();
   await inventory.getByRole('button',{name:'Ajouter et équiper Bouclier',exact:true}).click();

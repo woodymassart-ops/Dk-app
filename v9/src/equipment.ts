@@ -1,9 +1,10 @@
+import {additionalEquipment} from './srdEquipment';
 import {mod,proficiency,type Character,type Item} from './rules';
 
 export const equipmentSlots=['Casque','Armure','Gants','Bottes','Arme','Secondaire','Anneau','Relique'] as const;
 export type EquipmentSlot=typeof equipmentSlots[number];
 export type EquipmentEffects={armor?:number;attack?:number;dc?:number;baseArmor?:number;dexLimit?:number};
-export type CatalogItem={name:string;detail:string;value:number;slot?:EquipmentSlot;effects?:EquipmentEffects;requiresAttunement?:boolean;rarity?:string};
+export type CatalogItem={name:string;detail:string;value:number;slot?:EquipmentSlot;effects?:EquipmentEffects;requiresAttunement?:boolean;rarity?:string;sourcePage?:number;category?:CatalogCategory};
 
 export const itemCatalog:CatalogItem[]=[
   {name:'Armure matelassée',slot:'Armure',detail:'Armure légère. Désavantage en Discrétion.',value:1,effects:{baseArmor:11}},
@@ -40,7 +41,29 @@ export const itemCatalog:CatalogItem[]=[
   {name:'Corde',detail:'Accessoire d’aventure.',value:1},
   {name:'Torche',detail:'Source de lumière.',value:1},
   {name:'Trousse de soins',detail:'Fournitures pour stabiliser une créature.',value:1},
+  ...additionalEquipment,
 ];
+
+export const catalogCategories=[
+  'Armures légères','Armures intermédiaires','Armures lourdes',
+  'Boucliers','Armes','Accessoires','Consommables','Matériel',
+] as const;
+export type CatalogCategory=typeof catalogCategories[number];
+
+export function catalogCategory(item:CatalogItem):CatalogCategory{
+  const explicit=catalogCategories.find(category=>category===item.category);
+  if(explicit)return explicit;
+  switch(item.slot){
+    case 'Armure':
+      if(item.effects?.dexLimit===0)return 'Armures lourdes';
+      if(item.effects?.dexLimit===2)return 'Armures intermédiaires';
+      return 'Armures légères';
+    case 'Secondaire':return 'Boucliers';
+    case 'Arme':return 'Armes';
+    case undefined:return item.name.startsWith('Potion')?'Consommables':'Matériel';
+    default:return 'Accessoires';
+  }
+}
 
 export function equipmentStats(character:Character){
   let baseArmor=character.ac, armor=0, attack=0, dc=0;
