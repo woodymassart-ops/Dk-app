@@ -224,7 +224,17 @@ async function verifyCampaign(page) {
   await page.getByRole('link',{name:'Fragments de Sigil · Journal',exact:true}).waitFor();
   const download=page.waitForEvent('download');
   await journal.getByRole('button',{name:'Exporter le journal pour le MJ',exact:true}).click();
-  assert.equal((await download).suggestedFilename(),'mordrim-journal.md');
+  const exported=await download;
+  assert.equal(exported.suggestedFilename(),'mordrim-journal.md');
+  const markdown=fs.readFileSync(await exported.path(),'utf8');
+  assert.match(markdown,/Fragments de Sigil/);
+  assert.match(markdown,/Porte \(Visites : 0\)/);
+  await page.context().grantPermissions(['clipboard-read','clipboard-write'],{origin:new URL(page.url()).origin});
+  try{
+    await journal.getByRole('button',{name:'Copier pour Discord',exact:true}).click();
+    await journal.getByRole('status').filter({hasText:/Discord/}).waitFor();
+    assert.equal(await page.evaluate(()=>navigator.clipboard.readText()),markdown);
+  }finally{await page.context().clearPermissions()}
   await journal.getByRole('button',{name:'Supprimer',exact:true}).click();
   await page.getByRole('button',{name:'Confirmer',exact:true}).click();
   assert.equal(await journal.getByRole('heading',{name:'Fragments de Sigil',exact:true}).count(),0);

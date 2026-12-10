@@ -136,3 +136,9 @@ Le numéro affiché dans l’application et celui des packages proviennent du m�
 La branche passe en `14.0.0-beta.1` avec la progression jusqu’au niveau 20, l’équipement et l’harmonisation, les détails des bonus, la comparaison de builds, l’entraînement isolé et le suivi d’Auréombre. Ce jalon regroupe aussi le retour après export et la sélection d’une copie automatique antérieure.
 
 Le parcours ciblé Chromium a restauré une fiche depuis une ancienne copie. La recette complète est relancée pour le jalon. Le transfert physique Windows–Android, les essais tablette et la signature de distribution restent ouverts.
+
+### V15 Chronicles of Mordrim bêta 1
+
+La branche passe en `15.0.0-beta.1`. Le journal et les collections de campagne disposent d’une recherche, de liens directs, d’illustrations locales et d’un export Markdown avec la progression, les relations, la réputation et les visites. Le bouton Discord copie ce même contenu. Le parcours ciblé Chromium a vérifié le téléchargement et le presse-papiers.
+
+La recette V14 a produit Windows et Android. Le transfert via l’émulateur reste ouvert. Le jalon V15 relance les vérifications complètes. [CI V14](https://github.com/woodymassart-ops/Dk-app/actions/runs/48544379698)

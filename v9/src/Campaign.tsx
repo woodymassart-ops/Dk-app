@@ -17,10 +17,10 @@ export default function Campaign({character,onChange,confirmDelete}:{character:C
   const needle=searchable(query);
   const campaignNeedle=searchable(campaignQuery);
   const groups=[
-    {label:'Quêtes',section:'campaign-quests',entries:character.quests},
-    {label:'PNJ',section:'campaign-people',entries:character.npcs},
-    {label:'Factions',section:'campaign-factions',entries:character.factions},
-    {label:'Lieux et cartes',section:'campaign-places',entries:character.places},
+    {label:'Quêtes',section:'campaign-quests',metric:'Progression',entries:character.quests},
+    {label:'PNJ',section:'campaign-people',metric:'Relation',entries:character.npcs},
+    {label:'Factions',section:'campaign-factions',metric:'Réputation',entries:character.factions},
+    {label:'Lieux et cartes',section:'campaign-places',metric:'Visites',entries:character.places},
   ];
   const results=campaignNeedle?[
     ...journal.flatMap((entry,index)=>searchable(entry.title+' '+entry.text+' '+(entry.kind??'')).includes(campaignNeedle)
@@ -45,13 +45,24 @@ export default function Campaign({character,onChange,confirmDelete}:{character:C
     onChange({journal:editing===null?[updated,...journal]:journal.map((entry,i)=>i===editing?updated:entry)});
     clear();
   }
-  async function exportJournal(){
-    setExportMessage('');
+  const hasContent=journal.length>0||groups.some(group=>group.entries.length>0);
+  function journalMarkdown(){
     const body=journal.map(entry=>'## '+entry.title+' ('+entry.date+(entry.kind?' - '+entry.kind:'')+')\n\n'+entry.text).join('\n\n');
     const extras=groups.filter(group=>group.entries.length>0).map(group=>'## '+(group.section==='campaign-people'?'Personnages':group.label)+'\n\n'+group.entries.map(entry=>
-      '- '+entry.name+(entry.detail?' : '+entry.detail:''),
+      '- '+entry.name+' ('+group.metric+' : '+entry.value+')'+(entry.detail?' : '+entry.detail:''),
     ).join('\n'));
-    const markdown='# Journal de Sigil\n\n'+[body,...extras].filter(Boolean).join('\n\n');
+    return '# Journal de Sigil\n\n'+[body,...extras].filter(Boolean).join('\n\n');
+  }
+  async function copyJournal(){
+    setExportMessage('');
+    try{
+      await navigator.clipboard.writeText(journalMarkdown());
+      setExportMessage('Journal copié. Tu peux le coller dans Discord.');
+    }catch{setExportMessage('Copie indisponible. Utilise l’export du journal pour récupérer le fichier Markdown.')}
+  }
+  async function exportJournal(){
+    setExportMessage('');
+    const markdown=journalMarkdown();
     if(androidFiles){
       setExporting(true);
       try{await shareTextFile(markdown,'mordrim-journal.md')}
@@ -88,7 +99,10 @@ export default function Campaign({character,onChange,confirmDelete}:{character:C
         {editing!==null&&<button type="button" onClick={clear}>Annuler</button>}
       </form>
       <label>Rechercher dans le journal<input type="search" value={query} onChange={event=>setQuery(event.target.value)}/></label>
-      <button disabled={exporting||journal.length===0&&!groups.some(group=>group.entries.length>0)} onClick={()=>void exportJournal()}>Exporter le journal pour le MJ</button>
+      <div className="row">
+        <button disabled={exporting||!hasContent} onClick={()=>void exportJournal()}>Exporter le journal pour le MJ</button>
+        <button disabled={!hasContent} onClick={()=>void copyJournal()}>Copier pour Discord</button>
+      </div>
       {exportMessage&&<p role="status">{exportMessage}</p>}
       {journal.map((entry,index)=>({entry,index})).filter(({entry})=>
         [entry.title,entry.text,entry.date,entry.kind??''].some(value=>searchable(value).includes(needle)),
