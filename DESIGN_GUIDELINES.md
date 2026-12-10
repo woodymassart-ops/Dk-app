@@ -1,5 +1,5 @@
 # Direction artistique
-Objectif : interface AAA Warcraft × Death Knight, sobre, 70 % élégance / 30 % fantasy runique. La capture de référence approuvée par l'utilisateur est à joindre à Codex ; ne pas la remplacer par une nouvelle image générée ni présenter un mockup comme capture réelle.
+Objectif : interface AAA Warcraft × Death Knight, sobre, 70 % élégance / 30 % fantasy runique. La capture approuvée a été fournie le 9 décembre 2026. La composition de bureau reprend la colonne des chapitres, l’encadrement bleu du chapitre actif, les titres dorés et l’illustration principale fondue dans le texte. Les captures de recette sont produites dans Chromium. Le menu principal reste unique sur bureau.
 ## Composition
 - Bureau : menu latéral gauche rétractable icônes/noms, mémorisé ; une seule navigation principale. HUD portrait, nom, niveau/spé, PV réels, CA, ATQ, DD et initiative. Garder la place du contenu. Éliminer doublons de navigation, pas les actions contextuelles utiles.
 - Codex : chapitres illustrés sur la gauche, illustration principale et texte original à droite, galerie de souvenirs, navigation suivante/précédente. Chronique intégrale accessible. 
