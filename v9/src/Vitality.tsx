@@ -2,11 +2,14 @@ import React,{useState} from 'react';
 import {type Character} from './rules';
 import {deathSave,hurt,type DamageResponse} from './vitalityRules';
 
-export default function Vitality({character,amount,onChange,onCorrect}:{character:Character;amount:number;onChange:(c:Character)=>void;onCorrect:()=>void}){
+export default function Vitality({character,amount,onAmountChange,onChange,onCorrect}:{character:Character;amount:number;onAmountChange:(amount:number)=>void;onChange:(c:Character)=>void;onCorrect:()=>void}){
   const [response,setResponse]=useState<DamageResponse>('normal'),[critical,setCritical]=useState(false),[result,setResult]=useState(10);
   const {death}=character;
   return <>
-    <button disabled={death.dead} onClick={()=>{onChange(hurt(character,amount,response,critical));setCritical(false)}}>D&eacute;g&acirc;ts</button>
+    <div className="combat-vitality-row">
+      <label>Quantité de PV<input id="combat-damage" type="number" min="0" value={amount} onChange={event=>onAmountChange(Math.max(0,+event.target.value))}/></label>
+      <button disabled={death.dead} onClick={()=>{onChange(hurt(character,amount,response,critical));setCritical(false)}}>D&eacute;g&acirc;ts</button>
+    </div>
     <details>
       <summary>R&eacute;sistance, immunit&eacute; et critique</summary>
       <label>Calcul des d&eacute;g&acirc;ts<select value={response} onChange={event=>setResponse(event.target.value as DamageResponse)}>

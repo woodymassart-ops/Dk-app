@@ -1,6 +1,6 @@
 {
   "name": "ebon-runeforged",
-  "version": "17.0.0-beta.3",
+  "version": "18.0.0-beta.1",
   "private": true,
   "type": "module",
   "scripts": {

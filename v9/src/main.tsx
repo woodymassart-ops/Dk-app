@@ -28,13 +28,13 @@ import RuneStrike,{DeathCoil} from './RuneStrike';
 import {concentrationSave,endConcentration} from './concentration';
 import {resolveTargetedSpell,type SpellTarget} from './targetedSpells';
 import {deathCoil,runeStrike,runicPower,spendSpell,type SpellCast} from './runicCombat';
-import Spellbook from './Spellbook';
+import Spellbook,{type SpellbookView} from './Spellbook';
 import Biography,{OriginalChapter} from './Biography';
 import catalog from './legacy-catalog.json';
 import {Collection} from './Collections';
 import Campaign from './Campaign';
 import GameGuide from './GameGuide';
-import Inventory from './Inventory';
+import Inventory,{type CatalogView} from './Inventory';
 import DataTransfer from './DataTransfer';
 import RecoveryHistory from './RecoveryHistory';
 import {saveRecovery} from './automaticBackup';
@@ -78,8 +78,23 @@ useEffect(()=>{
 },[modal,modalBusy]);
 const [healSource,setHealSource]=useState(''),[saveResult,setSaveResult]=useState(10),[tempGrant,setTempGrant]=useState(0);
 const [utherMissing,setUtherMissing]=useState(false),[libraryPage,setLibraryPage]=useState(10);
+const catalogView=useRef<CatalogView|null>(null);
+const spellbookView=useRef<SpellbookView|null>(null);
+const combatSpellbookView=useRef<SpellbookView|null>(null);
 const [combatSpellbook,setCombatSpellbook]=useState(false);
-const patch=(p:Partial<Character>)=>setC(o=>({...o,...p}));const go=(p:Page,fromCombat=false)=>{setCombatSpellbook(p==='Grimoire'&&fromCombat);setPage(p);setMore(false);window.scrollTo(0,0)};
+const viewScroll=useRef<Partial<Record<Page,number>>>({});
+const pendingScroll=useRef(0);
+const patch=(p:Partial<Character>)=>setC(o=>({...o,...p}));
+const go=(next:Page,fromCombat=false)=>{
+  if(page===next&&combatSpellbook===fromCombat){setMore(false);return}
+  if(page==='Inventaire'||(page==='Grimoire'&&!combatSpellbook))viewScroll.current[page]=window.scrollY;
+  pendingScroll.current=fromCombat?0:viewScroll.current[next]??0;
+  if(fromCombat)combatSpellbookView.current=null;
+  setCombatSpellbook(next==='Grimoire'&&fromCombat);
+  setPage(next);
+  setMore(false);
+};
+useEffect(()=>{window.scrollTo({top:pendingScroll.current,behavior:'instant'});},[page,combatSpellbook]);
 const returnToCombatFocus=useRef(false);
 useEffect(()=>{
   if(page==='Combat'&&returnToCombatFocus.current){
@@ -229,15 +244,16 @@ return <div className={'app '+(c.motion?'':'quiet')} data-spec={c.spec} data-rai
   <button id="combat-cast-shortcut" onClick={()=>go('Grimoire',true)}><i aria-hidden="true">✦</i>Lancer un sort</button>
   <button onClick={()=>document.getElementById('combat-damage')?.focus()}><i aria-hidden="true">−</i>Subir des dégâts</button>
   <button onClick={()=>document.getElementById('combat-heal-source')?.focus()}><i aria-hidden="true">+</i>Se soigner</button>
-</div><RuleHint rule="turn"/><h3>Vitalité</h3><div className="row"><input id="combat-damage" aria-label="Quantité de PV" type="number" min="0" value={amount} onChange={e=>setAmount(Math.max(0,+e.target.value))}/></div>
-<Vitality character={c} amount={amount} onChange={setC} onCorrect={()=>setModal({
+</div><h3>Vitalité</h3>
+<Vitality character={c} amount={amount} onAmountChange={setAmount} onChange={setC} onCorrect={()=>setModal({
   title:'Intervention du MJ',body:'Annuler le suivi de la mort et rétablir Mordrim à 1 PV ?',
   run:()=>patch({hp:1,death:initial().death}),
 })}/>
-<label>Source du soin<select id="combat-heal-source" value={healSource} onChange={event=>setHealSource(event.target.value)}>
+<div className="combat-vitality-row"><label>Source du soin<select id="combat-heal-source" value={healSource} onChange={event=>setHealSource(event.target.value)}>
   <option value="">Choisir</option><option value="self">Soin personnel</option><option value="group">Membre du groupe</option>
 </select></label>
-<button disabled={!healSource||!amount||c.death.dead} onClick={applyHealing}>Appliquer le soin</button>
+<button disabled={!healSource||!amount||c.death.dead} onClick={applyHealing}>Appliquer le soin</button></div>
+<RuleHint rule="turn"/>
 <fieldset className="fields">
   <legend>{c.tempHp} PV temporaires</legend>
   <label>Nouveau total temporaire<input type="number" min="0" step="1" value={tempGrant} onChange={event=>setTempGrant(Math.max(0,Math.floor(+event.target.value)))}/></label>
@@ -254,10 +270,10 @@ return <div className={'app '+(c.motion?'':'quiet')} data-spec={c.spec} data-rai
   shortRest={()=>setModal({title:'Repos court',body:'Confirmer la fin du repos court et récupérer une utilisation du Conduit divin ?',run:()=>setC(completeShortRest)})}
   longRest={()=>setModal({title:'Repos long',body:c.hp===0?'À 0 PV, confirmer uniquement avec autorisation du MJ.':'Restaurer les ressources du personnage ?',run:()=>setC(longRest)})}
   prepare={(name,checked)=>setC(o=>({...o,prepared:checked?[...new Set([...o.prepared,name])]:o.prepared.filter(n=>n!==name)}))} openSpellbook={()=>go('Grimoire')}/>}
-{page==='Grimoire'&&<><details className="entry spell-slots"><summary>Ajuster les emplacements de sorts</summary><div className="stats">{c.maxSlots.map((n,i)=><div key={i}><small>NIVEAU {i+1}</small><b>{c.slots[i]} / {n}</b><button aria-label={'Dépenser emplacement '+(i+1)} disabled={!c.slots[i]} onClick={()=>patch({slots:c.slots.map((v,j)=>i===j?Math.max(0,v-1):v)})}>−</button><button aria-label={'Restaurer emplacement '+(i+1)} disabled={c.slots[i]>=n} onClick={()=>patch({slots:c.slots.map((v,j)=>i===j?Math.min(n,v+1):v)})}>+</button></div>)}</div></details><Spellbook initialTab={combatSpellbook?'prepared':'all'} returnToCombat={combatSpellbook?returnFromSpellbook:undefined} character={c} original={catalog} favorite={name=>setC(o=>({...o,favoriteSpells:o.favoriteSpells.includes(name)?o.favoriteSpells.filter(favorite=>favorite!==name):[...o.favoriteSpells,name]}))} openSource={n=>{setLibraryPage(n);go('Bibliothèque')}} openRest={()=>go('Repos')} cast={cast}/></>}
+{page==='Grimoire'&&<><details className="entry spell-slots"><summary>Ajuster les emplacements de sorts</summary><div className="stats">{c.maxSlots.map((n,i)=><div key={i}><small>NIVEAU {i+1}</small><b>{c.slots[i]} / {n}</b><button aria-label={'Dépenser emplacement '+(i+1)} disabled={!c.slots[i]} onClick={()=>patch({slots:c.slots.map((v,j)=>i===j?Math.max(0,v-1):v)})}>−</button><button aria-label={'Restaurer emplacement '+(i+1)} disabled={c.slots[i]>=n} onClick={()=>patch({slots:c.slots.map((v,j)=>i===j?Math.min(n,v+1):v)})}>+</button></div>)}</div></details><Spellbook key={String(combatSpellbook)} bookmark={combatSpellbook?combatSpellbookView:spellbookView} initialTab={combatSpellbook?'prepared':'all'} returnToCombat={combatSpellbook?returnFromSpellbook:undefined} character={c} original={catalog} favorite={name=>setC(o=>({...o,favoriteSpells:o.favoriteSpells.includes(name)?o.favoriteSpells.filter(favorite=>favorite!==name):[...o.favoriteSpells,name]}))} openSource={n=>{setLibraryPage(n);go('Bibliothèque')}} openRest={()=>go('Repos')} cast={cast}/></>}
 {page==='Grimoire'&&<Collection title="Capacités personnalisées" entries={c.abilitiesCustom} onChange={abilitiesCustom=>patch({abilitiesCustom})} numeric="Charges"/>}
 {page==='Campagne'&&<><Campaign character={c} onChange={patch} confirmDelete={(title,run)=>setModal({title:'Supprimer la chronique',body:title,run})}/><GameGuide character={c} onChange={sessionZero=>patch({sessionZero})} openLibrary={()=>go('Bibliothèque')}/></>}
-{page==='Inventaire'&&<Inventory character={c} locked={locked} onChange={patch}/>}
+{page==='Inventaire'&&<Inventory catalogView={catalogView} character={c} locked={locked} onChange={patch}/>}
 {page==='Lore'&&<><div className="codex"><nav aria-label="Chapitres"><h2 className="codex-title"><span aria-hidden="true">✦</span> Codex des souvenirs</h2>{chapters.map(([t],i)=><button key={t} aria-current={i===chapter?'page':undefined} onClick={()=>setChapter(i)}><img src={art(i)} alt="" onError={imageError}/><span><strong>{['I','II','III','IV','V','VI','VII','VIII'][i]} · {t}</strong><small>{chapters[i][2]}</small></span></button>)}</nav><article key={chapter}><img className="chapter" src={chapter===0&&!utherMissing?'./lore/uther.webp':art(chapter)} alt={chapter===0&&!utherMissing?'Mordrim et Uther avant leur mort':chapters[chapter][0]} onError={event=>{
   if(chapter===0&&!utherMissing)setUtherMissing(true);else imageError(event);
 }}/><div className="chapterbody"><small>CHAPITRE {String(chapter+1).padStart(2,'0')} / {chapters.length} · {chapters[chapter][2]}</small><h2>{chapters[chapter][0]}</h2><div className="runes">ᚱ ─── ◇ ─── ᛟ</div><OriginalChapter index={chapter}/><div className="memory-note"><strong>✧ Souvenirs du gardien</strong><span>Les détails encore inconnus sont réservés aux révélations du maître du jeu.</span></div>{chapter===0&&utherMissing&&<p>Illustration du souvenir d’Uther indisponible.</p>}<div className="row chapter-controls"><button disabled={chapter===0} onClick={()=>setChapter(i=>i-1)}>← Précédent</button><button disabled={chapter===7} onClick={()=>setChapter(i=>i+1)}>Suivant →</button></div><div className="filmstrip" aria-label="Galerie des souvenirs">{chapters.map(([t],i)=><button key={t} aria-pressed={i===chapter} aria-label={'Souvenir : '+t} onClick={()=>setChapter(i)}><img src={art(i)} alt="" onError={imageError}/><small>{String(i+1).padStart(2,'0')}</small></button>)}</div></div></article></div><Biography relicName={c.relicName||'Auréombre, le Vœu Éternel'} onRelicName={relicName=>patch({relicName})}/></>}

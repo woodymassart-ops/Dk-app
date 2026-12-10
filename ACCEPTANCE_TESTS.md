@@ -43,3 +43,9 @@ Conserver les résultats, captures et numéros de version. Utiliser uniquement d
 - Hors ligne, rechercher un objet sans accent, filtrer par type et rareté, puis ajouter le bouclier au sac. L’équiper depuis le sac, vérifier le détail de CA et redémarrer.
 - Ouvrir les champs de la fiche au clavier, vérifier le verrouillage du profil et tester l’accès aux sauvegardes sur un écran tactile.
 - Rejouer la recette sur appareils avec les deux packages V17 et des données de test. Vérifier séparément le parcours sur tablette et la distribution signée.
+
+## Recette V18
+
+- Depuis l’inventaire sur téléphone, ouvrir les PV au clavier, vérifier le maximum, annuler une correction et contrôler la persistance après redémarrage.
+- Vérifier les commandes de vitalité rapprochées et les emplacements du sac avant le portrait. Comparer l’aperçu et la CA réelle après équipement du bouclier.
+- Quitter le Grimoire et le catalogue et y revenir. Contrôler la recherche, les filtres et la position. Le raccourci de combat ouvre les préparés sans écraser la consultation.

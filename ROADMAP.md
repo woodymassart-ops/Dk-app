@@ -188,3 +188,9 @@ Le retour du Grimoire replace le focus clavier sur le raccourci de sort en comba
 Priorités : correction des PV depuis la barre d’état, commandes de combat plus rapprochées sur téléphone, accès direct au sac avec aperçu de CA et reprise du contexte au retour au Grimoire et au catalogue.
 
 - La barre de PV ouvre une correction manuelle des PV actuels depuis toutes les rubriques. La saisie respecte le maximum actif et conserve les PV temporaires.
+
+- En combat, les boutons de dégâts et de soin sont regroupés avec leurs champs. Sur téléphone, les emplacements de l’arsenal précèdent le portrait.
+
+- Le Grimoire reprend ses filtres et sa page. Le catalogue rouvre sa recherche, ses filtres et sa liste au même endroit. Le raccourci de combat garde une vue distincte sur les sorts préparés. Ces parcours ont été vérifiés dans Chromium.
+
+- Le sac affiche la variation de CA avant d’équiper un objet, calculée avec les mêmes règles que la fiche.

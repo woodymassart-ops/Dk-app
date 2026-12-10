@@ -1,5 +1,5 @@
 import RuleHint from './RuleHint';
-import React,{useState} from 'react';
+import React,{useEffect,useState} from 'react';
 import {signed,type Character,type Item} from './rules';
 import {Collection} from './Collections';
 import {assignEquipment,catalogCategories,catalogCategory,equipmentSlots,equipmentStats,itemCatalog,type CatalogCategory,type CatalogItem,type EquipmentSlot} from './equipment';
@@ -23,9 +23,16 @@ function ItemType({item}:{item:CatalogItem}){
   return <span className="item-type"><span className="item-glyph" aria-hidden="true">{itemGlyph[type]}</span>{type}</span>;
 }
 
-export default function Inventory({character,onChange,locked}:{character:Character;onChange:(patch:Partial<Character>)=>void;locked:boolean}){
-  const [query,setQuery]=useState(''),[name,setName]=useState(''),[quantity,setQuantity]=useState(1);
-  const [category,setCategory]=useState(''),[rarity,setRarity]=useState(''),[attunement,setAttunement]=useState(false),[shown,setShown]=useState(12);
+export type CatalogView={query:string;category:string;rarity:string;attunement:boolean;shown:number;open:boolean};
+
+export default function Inventory({character,onChange,locked,catalogView}:{character:Character;onChange:(patch:Partial<Character>)=>void;locked:boolean;catalogView:{current:CatalogView|null}}){
+  const saved=catalogView.current;
+  const [query,setQuery]=useState(saved?.query??''),[name,setName]=useState(''),[quantity,setQuantity]=useState(1);
+  const [category,setCategory]=useState(saved?.category??''),[rarity,setRarity]=useState(saved?.rarity??''),[attunement,setAttunement]=useState(saved?.attunement??false),[shown,setShown]=useState(saved?.shown??12);
+  const [catalogOpen,setCatalogOpen]=useState(saved?.open??false);
+  useEffect(()=>{
+    catalogView.current={query,category,rarity,attunement,shown,open:catalogOpen};
+  },[catalogView,query,category,rarity,attunement,shown,catalogOpen]);
   const items=character.items;
   const stats=equipmentStats(character);
   const needle=searchable(query);
@@ -104,7 +111,7 @@ export default function Inventory({character,onChange,locked}:{character:Charact
     </section>
     <section id="inventory-bag">
       <h2>Sac</h2>
-      <details>
+      <details open={catalogOpen} onToggle={event=>setCatalogOpen(event.currentTarget.open)}>
         <summary>Ajouter depuis le catalogue D&D</summary>
         <label>Rechercher un objet<input type="search" value={query} onChange={event=>{setQuery(event.target.value);setShown(12)}} placeholder="Bouclier, potion, épée…"/></label>
         <div className="fields">
@@ -148,41 +155,48 @@ export default function Inventory({character,onChange,locked}:{character:Charact
         <button disabled={items.some(item=>item.name===character.relicName)} onClick={()=>onChange({items:[...items,{name:character.relicName,detail:'Relique de chronique. Bonus à valider avec le MJ.',value:1,slot:'Arme'}]})}>Ajouter {character.relicName}</button>
       </details>
       {items.length===0&&<p>Le sac est vide.</p>}
-      {items.map((item,index)=><details className="entry bag-item" key={index}>
-        <summary>{item.name||'Objet sans nom'} · ×{item.value}{item.equippedSlot&&character.equipment[item.equippedSlot]===item.name?' · Équipé':''}</summary>
-        <p>{item.detail||'Aucune propriété renseignée.'}</p>
-        {item.slot&&<button className="primary" disabled={locked||item.value<1||!item.name.trim()||(item.equippedSlot===item.slot&&character.equipment[item.slot]===item.name)} onClick={()=>{if(item.slot)onChange(assignEquipment(character,index,item.slot))}}>Équiper</button>}
-        <details>
-          <summary>Modifier l’objet</summary>
-          <fieldset disabled={locked&&!!item.equippedSlot}>
-            <div className="fields">
-              <label>Objet<input value={item.name} onChange={event=>change(index,{name:event.target.value})}/></label>
-              <label>Quantité<input type="number" min="0" step="1" value={item.value} onChange={event=>change(index,{value:Math.max(0,Math.floor(+event.target.value))})}/></label>
-              <label>Rareté<select value={item.rarity??''} onChange={event=>change(index,{rarity:event.target.value})}>
-                <option value="">Indéterminée</option>
-                {rarities.map(rarity=><option key={rarity}>{rarity}</option>)}
-              </select></label>
-              <label>Emplacement<select value={item.slot??''} onChange={event=>change(index,{slot:(event.target.value||undefined) as EquipmentSlot|undefined})}>
-                <option value="">Choisir un emplacement</option>
-                {equipmentSlots.map(slot=><option key={slot}>{slot}</option>)}
-              </select></label>
-            </div>
-            <label>Propriétés<textarea value={item.detail} onChange={event=>change(index,{detail:event.target.value})}/></label>
-            <details>
-              <summary>Bonus validés par le MJ</summary>
-              <label>Notes<input value={item.bonus??''} onChange={event=>change(index,{bonus:event.target.value})}/></label>
+      {items.map((item,index)=>{
+        const slot=item.slot;
+        const alreadyEquipped=slot!==undefined&&item.equippedSlot===slot&&character.equipment[slot]===item.name;
+        const patch=slot&&!locked&&!alreadyEquipped&&item.value>=1&&item.name.trim()?assignEquipment(character,index,slot):null;
+        const nextArmor=patch?equipmentStats({...character,...patch}).ac:stats.ac;
+        return <details className="entry bag-item" key={index}>
+          <summary>{item.name||'Objet sans nom'} · ×{item.value}{item.equippedSlot&&character.equipment[item.equippedSlot]===item.name?' · Équipé':''}</summary>
+          <p>{item.detail||'Aucune propriété renseignée.'}</p>
+          {slot&&patch&&nextArmor!==stats.ac&&<p>CA {stats.ac} → {nextArmor}</p>}
+          {slot&&<button className="primary" disabled={!patch} onClick={()=>{if(patch)onChange(patch)}}>Équiper</button>}
+          <details>
+            <summary>Modifier l’objet</summary>
+            <fieldset disabled={locked&&!!item.equippedSlot}>
               <div className="fields">
-                {([['armor','CA'],['attack','Attaque'],['dc','DD des sorts']] as const).map(([effect,label])=><label key={effect}>{label}<input type="number" min="-10" max="10" value={item.effects?.[effect]??0} onChange={event=>change(index,{effects:{...item.effects,[effect]:Math.max(-10,Math.min(10,Math.trunc(+event.target.value)))}})}/></label>)}
+                <label>Objet<input value={item.name} onChange={event=>change(index,{name:event.target.value})}/></label>
+                <label>Quantité<input type="number" min="0" step="1" value={item.value} onChange={event=>change(index,{value:Math.max(0,Math.floor(+event.target.value))})}/></label>
+                <label>Rareté<select value={item.rarity??''} onChange={event=>change(index,{rarity:event.target.value})}>
+                  <option value="">Indéterminée</option>
+                  {rarities.map(rarity=><option key={rarity}>{rarity}</option>)}
+                </select></label>
+                <label>Emplacement<select value={item.slot??''} onChange={event=>change(index,{slot:(event.target.value||undefined) as EquipmentSlot|undefined})}>
+                  <option value="">Choisir un emplacement</option>
+                  {equipmentSlots.map(slot=><option key={slot}>{slot}</option>)}
+                </select></label>
               </div>
-            </details>
-            <label className="check"><input type="checkbox" checked={!!item.requiresAttunement} onChange={event=>change(index,{requiresAttunement:event.target.checked})}/> Nécessite une harmonisation</label>
-            <label className="check"><input type="checkbox" checked={!!item.attuned} onChange={event=>change(index,{attuned:event.target.checked})}/> Harmonisé{item.requiresAttunement?' (requis pour activer le bonus)':''}</label>
-            <div className="row">
-              <button onClick={()=>{if(confirm('Retirer cet objet du sac ?'))remove(index)}}>Retirer du sac</button>
-            </div>
-          </fieldset>
-        </details>
-      </details>)}
+              <label>Propriétés<textarea value={item.detail} onChange={event=>change(index,{detail:event.target.value})}/></label>
+              <details>
+                <summary>Bonus validés par le MJ</summary>
+                <label>Notes<input value={item.bonus??''} onChange={event=>change(index,{bonus:event.target.value})}/></label>
+                <div className="fields">
+                  {([['armor','CA'],['attack','Attaque'],['dc','DD des sorts']] as const).map(([effect,label])=><label key={effect}>{label}<input type="number" min="-10" max="10" value={item.effects?.[effect]??0} onChange={event=>change(index,{effects:{...item.effects,[effect]:Math.max(-10,Math.min(10,Math.trunc(+event.target.value)))}})}/></label>)}
+                </div>
+              </details>
+              <label className="check"><input type="checkbox" checked={!!item.requiresAttunement} onChange={event=>change(index,{requiresAttunement:event.target.checked})}/> Nécessite une harmonisation</label>
+              <label className="check"><input type="checkbox" checked={!!item.attuned} onChange={event=>change(index,{attuned:event.target.checked})}/> Harmonisé{item.requiresAttunement?' (requis pour activer le bonus)':''}</label>
+              <div className="row">
+                <button onClick={()=>{if(confirm('Retirer cet objet du sac ?'))remove(index)}}>Retirer du sac</button>
+              </div>
+            </fieldset>
+          </details>
+        </details>;
+      })}
     </section>
     <details className="entry">
       <summary>{character.relicName} · Chronique et pouvoirs</summary>
