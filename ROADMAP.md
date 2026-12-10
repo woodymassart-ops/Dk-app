@@ -182,3 +182,9 @@ La recette produit le ZIP Windows et l’APK Android. Le test Windows natif et l
 ### V17 bêta 3
 
 Le retour du Grimoire replace le focus clavier sur le raccourci de sort en combat. La confirmation d’import précise la portée du remplacement et la création de la copie de secours. Les deux packages bêta 2 ont été générés et la recette Windows native est passée. L’émulateur Android a perdu la connexion ADB, laissant la restauration chiffrée et les essais physiques ouverts. [Recette bêta 2](https://github.com/woodymassart-ops/Dk-app/actions/runs/48602840037)
+
+### V18 en développement
+
+Priorités : correction des PV depuis la barre d’état, commandes de combat plus rapprochées sur téléphone, accès direct au sac avec aperçu de CA et reprise du contexte au retour au Grimoire et au catalogue.
+
+- La barre de PV ouvre une correction manuelle des PV actuels depuis toutes les rubriques. La saisie respecte le maximum actif et conserve les PV temporaires.

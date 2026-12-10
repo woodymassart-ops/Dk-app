@@ -1,5 +1,5 @@
-import {type Character} from './rules';
-import {takeDamage} from './concentration';
+import {clamp,maxHealth,type Character} from './rules';
+import {endConcentration,takeDamage} from './concentration';
 
 export type DamageResponse='normal'|'resistance'|'immunity'|'vulnerability';
 
@@ -31,4 +31,12 @@ export function deathSave(character:Character,total:number):Character{
   if(total===20)return {...character,hp:1,death:{successes:0,failures:0,stable:false,dead:false}};
   if(successes>=3)return {...character,death:{successes:0,failures:0,stable:true,dead:false}};
   return {...character,death:{successes,failures:Math.min(3,failures),stable:false,dead:failures>=3}};
+}
+
+export function adjustCurrentHealth(character:Character,value:number):Character{
+  if(!Number.isInteger(value))return character;
+  const hp=clamp(value,0,maxHealth(character));
+  if(hp===character.hp)return character;
+  if(hp===0)return endConcentration({...character,hp});
+  return {...character,hp,death:{successes:0,failures:0,stable:false,dead:false}};
 }
