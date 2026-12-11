@@ -147,3 +147,11 @@ button.hp{padding:0;cursor:pointer;height:44px;min-height:44px}
 .combat-vitality-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:end;margin-block:8px}
 .combat-vitality-row label{min-width:0;margin:0}
 .combat-vitality-row button{min-height:44px}
+
+.book-view-switch{margin-block:12px}
+.book-view-switch button,.spell-index button{min-height:44px}
+.spell-index{list-style:none;padding:0;display:grid;gap:6px}
+.spell-index button{width:100%;text-align:left;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.spell-index button strong{color:#ead3a6}
+.spellbook-shell .book-heading{border-bottom:1px solid #6c598d;background:linear-gradient(90deg,#131222 0%,#181629ba 38%,#18162955 100%),url(./liber-mortis.webp) center right / cover no-repeat}
+.book-leaf h3:focus-visible{outline:2px solid currentColor;outline-offset:3px}

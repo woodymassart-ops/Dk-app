@@ -95,6 +95,11 @@ const go=(next:Page,fromCombat=false)=>{
   setMore(false);
 };
 useEffect(()=>{window.scrollTo({top:pendingScroll.current,behavior:'instant'});},[page,combatSpellbook]);
+useEffect(()=>{
+  if(page==='Combat'||!c.motion||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const transition=document.querySelector('#main-content')?.animate([{opacity:0.87},{opacity:1}],{duration:130});
+  return ()=>transition?.cancel();
+},[page,c.motion]);
 const returnToCombatFocus=useRef(false);
 useEffect(()=>{
   if(page==='Combat'&&returnToCombatFocus.current){

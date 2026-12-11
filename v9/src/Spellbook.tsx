@@ -8,10 +8,18 @@ import type {SpellCast} from './runicCombat';
 type Original={name:string;level:number;original:(string|number|boolean)[]};
 const roman=['I','II','III','IV','V','VI'];
 const special=new Map(warcraftSpells.map(spell=>[spell.name,spell]));
-export type SpellbookView={search:string;tab:string;level:string;spread:number};
+export type SpellbookView={search:string;tab:string;level:string;spread:number;compact:boolean};
 export default function Spellbook({character,cast,original,openSource,openRest,favorite,initialTab,returnToCombat,bookmark}:{character:Character;cast:(s:SpellCast,slot:number,target?:SpellTarget|SpellTarget[])=>void;favorite:(name:string)=>void;openRest:()=>void;initialTab:'all'|'prepared';bookmark:{current:SpellbookView|null};returnToCombat?:()=>void;original:Original[];openSource:(page:number)=>void}){
  const saved=bookmark.current;
  const [search,setSearch]=useState(saved?.search??''),[tab,setTab]=useState(saved?.tab??initialTab),[level,setLevel]=useState(saved?.level??'all'),[spread,setSpread]=useState(saved?.spread??0),[direction,setDirection]=useState('next'),[turning,setTurning]=useState(false),[mobile,setMobile]=useState(()=>matchMedia('(max-width:700px)').matches);
+ const [compact,setCompact]=useState(saved?.compact??Boolean(returnToCombat));
+ const [opened,setOpened]=useState<string|null>(null);
+ const listPosition=useRef(0);
+ const indexRef=useRef<HTMLUListElement>(null);
+ const detailHeading=useRef<HTMLHeadingElement>(null);
+ useEffect(()=>{
+   if(mobile&&compact&&opened)detailHeading.current?.focus();
+ },[mobile,compact,opened]);
  const [areas,setAreas]=useState<Record<string,{name:string;saved:boolean|null}[]>>({});
  const [targets,setTargets]=useState<Record<string,{name:string;saved:boolean|null;hit?:boolean;critical?:boolean}>>({});
  const [chosenSlots,setChosenSlots]=useState<Record<string,number>>({});
@@ -33,10 +41,30 @@ export default function Spellbook({character,cast,original,openSource,openRest,f
  const prepared=(name:string)=>permanentlyPrepared(name,character)||(!special.has(name)&&character.prepared.includes(name));
  const filtered=entries.filter(s=>(level==='all'||s.level===+level)&&(tab==='all'||tab==='prepared'&&prepared(s.name)||tab==='runes'&&special.has(s.name)||tab==='favorites'&&character.favoriteSpells.includes(s.name))&&(s.name+' '+s.details.join(' ')+' '+(special.get(s.name)?.summary??'')).toLowerCase().includes(search.toLowerCase()));
  const perPage=mobile?1:2,pages=Math.max(1,Math.ceil(filtered.length/perPage)),index=Math.min(spread,pages-1);
- useEffect(()=>{bookmark.current={search,tab,level,spread};},[bookmark,search,tab,level,spread]);
+ useEffect(()=>{bookmark.current={search,tab,level,spread,compact};},[bookmark,search,tab,level,spread,compact]);
  function flip(next:number){if(next<0||next>=pages||next===index||turning)return;setDirection(next>index?'next':'prev');if(!character.motion||matchMedia('(prefers-reduced-motion: reduce)').matches){setSpread(next);return}setTurning(true);timer.current=setTimeout(()=>{setSpread(next);setTurning(false);timer.current=null},420)}
- const display=filtered.slice(index*perPage,index*perPage+perPage);
- return <section className="spellbook-shell" aria-label="Grimoire interactif"><header className="book-heading"><div><small>✦ ARCHIVES DE LA LAME D’ÉBÈNE ✦</small><h2>Liber Mortis</h2><p>Grimoire de Mordrim · {entries.length} entrées</p></div><div className="row">{returnToCombat&&<button onClick={returnToCombat}>Revenir au combat</button>}<button onClick={openRest}>Préparer au Repos</button></div></header><RuleHint rule="spellSlots"/><div className="book-filters"><input aria-label="Rechercher un sort" placeholder="Rechercher un sort…" value={search} onChange={e=>{setSearch(e.target.value);setSpread(0)}}/><label>Niveau<select value={level} onChange={e=>{setLevel(e.target.value);setSpread(0)}}><option value="all">Tous les niveaux</option>{Array.from(new Set(entries.map(s=>s.level))).filter(Number.isFinite).sort((a,b)=>a-b).map(n=><option key={n} value={n}>{n===0?'Mineur':n}</option>)}</select></label></div><div className="book-tabs">{[['all','Tous les sorts'],['prepared','Préparés'],['runes','Runes'],['favorites','Favoris']].map(([key,title])=><button key={key} aria-pressed={tab===key} onClick={()=>{setTab(key);setSpread(0)}}>{title}</button>)}</div><div className={'book-cover '+(turning?'turning '+direction:'')} onTouchStart={e=>{touch.current=e.touches[0].clientX}} onTouchEnd={e=>{if(touch.current===null)return;const d=e.changedTouches[0].clientX-touch.current;touch.current=null;if(Math.abs(d)>65)flip(index+(d<0?1:-1))}}><div className="book-spread" key={index}>{display.length===0?<article className="book-leaf"><h3>Aucun sort trouvé</h3><p>Modifie la recherche ou les filtres.</p></article>:display.map((s,i)=>{
+ const listMode=mobile&&compact;
+ const display=listMode?filtered.filter(entry=>entry.name===opened):filtered.slice(index*perPage,index*perPage+perPage);
+ function backToList(){
+   setOpened(null);
+   requestAnimationFrame(()=>{
+     const buttons=indexRef.current?.querySelectorAll('button');
+     const row=filtered.findIndex(entry=>entry.name===opened);
+     buttons?.[row]?.focus({preventScroll:true});
+     window.scrollTo({top:listPosition.current,behavior:'instant'});
+   });
+ }
+ return <section className="spellbook-shell" aria-label="Grimoire interactif"><header className="book-heading"><div><small>✦ ARCHIVES DE LA LAME D’ÉBÈNE ✦</small><h2>Liber Mortis</h2><p>Grimoire de Mordrim · {entries.length} entrées</p></div><div className="row">{returnToCombat&&<button onClick={returnToCombat}>Revenir au combat</button>}<button onClick={openRest}>Préparer au Repos</button></div></header><RuleHint rule="spellSlots"/><div className="book-filters"><input aria-label="Rechercher un sort" placeholder="Rechercher un sort…" value={search} onChange={e=>{setSearch(e.target.value);setSpread(0);setOpened(null)}}/><label>Niveau<select value={level} onChange={e=>{setLevel(e.target.value);setSpread(0);setOpened(null)}}><option value="all">Tous les niveaux</option>{Array.from(new Set(entries.map(s=>s.level))).filter(Number.isFinite).sort((a,b)=>a-b).map(n=><option key={n} value={n}>{n===0?'Mineur':n}</option>)}</select></label></div><div className="book-tabs">{[['all','Tous les sorts'],['prepared','Préparés'],['runes','Runes'],['favorites','Favoris']].map(([key,title])=><button key={key} aria-pressed={tab===key} onClick={()=>{setTab(key);setSpread(0);setOpened(null)}}>{title}</button>)}</div>{mobile&&<div className="book-view-switch row">
+   <button type="button" aria-pressed={!compact} onClick={()=>{setCompact(false);setOpened(null)}}>Livre</button>
+   <button type="button" aria-pressed={compact} onClick={()=>{setCompact(true);setOpened(null)}}>Liste des sorts</button>
+ </div>}{listMode&&!opened?<ul ref={indexRef} className="spell-index" aria-label="Sorts filtrés">
+   {filtered.map(entry=><li key={entry.name}><button type="button" onClick={()=>{
+     listPosition.current=window.scrollY;
+     setOpened(entry.name);
+   }}><strong>{entry.name}</strong><small>{entry.level===0?'Mineur':'Niveau '+entry.level}{prepared(entry.name)?' · Préparé':''}</small></button></li>)}
+   {filtered.length===0&&<li>Aucun sort trouvé.</li>}
+ </ul>:<>{listMode&&<button type="button" onClick={backToList}>Retour à la liste</button>}
+ <div className={'book-cover '+(turning?'turning '+direction:'')} onTouchStart={e=>{touch.current=e.touches[0].clientX}} onTouchEnd={e=>{if(touch.current===null)return;const d=e.changedTouches[0].clientX-touch.current;touch.current=null;if(!listMode&&Math.abs(d)>65)flip(index+(d<0?1:-1))}}><div className="book-spread" key={index}>{display.length===0?<article className="book-leaf"><h3>Aucun sort trouvé</h3><p>Modifie la recherche ou les filtres.</p></article>:display.map((s,i)=>{
  const source=special.get(s.name), permanent=permanentlyPrepared(s.name,character);
  const slots=character.maxSlots.flatMap((maximum,i)=>maximum>0&&i+1>=s.level?[i+1]:[]);
  const slot=chosenSlots[s.name]??slots.find(n=>character.slots[n-1]>0)??slots[0]??s.level;
@@ -63,7 +91,7 @@ export default function Spellbook({character,cast,original,openSource,openRest,f
  const meleeHit=meleeHitSpells.has(s.name);
  const targetIncomplete=targeted&&(!choice.name.trim()||meleeHit&&!choice.hit||!leeching&&choice.saved===null);
 
- return <article className="book-leaf" key={s.name}><div className="leaf-ornament">◇ ───── ᚱ ───── ◇</div><small>ARCANE {roman[Math.max(0,Math.min(5,s.level-1))]} · {s.level===0?'Mineur':'Niveau '+s.level}</small><h3>{s.name}</h3><button className="spell-favorite" aria-label={'Favori : '+s.name} aria-pressed={starred} onClick={()=>favorite(s.name)}>{starred?'★':'☆'}</button><div className="spell-sigil" aria-hidden="true">{s.engine?.concentration?'✧':special.has(s.name)?'ᚱ':'✦'}</div>{source&&<>
+ return <article className="book-leaf" key={s.name}><div className="leaf-ornament">◇ ───── ᚱ ───── ◇</div><small>ARCANE {roman[Math.max(0,Math.min(5,s.level-1))]} · {s.level===0?'Mineur':'Niveau '+s.level}</small><h3 ref={listMode?detailHeading:undefined} tabIndex={listMode?-1:undefined}>{s.name}</h3><button className="spell-favorite" aria-label={'Favori : '+s.name} aria-pressed={starred} onClick={()=>favorite(s.name)}>{starred?'★':'☆'}</button><div className="spell-sigil" aria-hidden="true">{s.engine?.concentration?'✧':special.has(s.name)?'ᚱ':'✦'}</div>{source&&<>
 <p className="spell-meta">{source.school} · {source.action} · {source.range}</p>
 <p>{source.duration} · Composante verbale</p><p>{source.summary}</p>{source.upcast&&<p>{source.upcast}</p>}
 <button onClick={()=>openSource(source.page-1)}>Livre Warcraft, p. {source.page}</button>
@@ -98,5 +126,5 @@ export default function Spellbook({character,cast,original,openSource,openRest,f
      onClick={()=>cast(castable,slot,area?rows.map(row=>({name:row.name,saved:row.saved===true})):targeted?{...choice,saved:choice.saved===true}:undefined)}>
        {area?'Résoudre la zone':targeted?'Résoudre sur la cible':manual&&source?.name!=='Vampiric Blood'?'Consommer et résoudre avec le MJ':'Invoquer le sort'}
    </button>
- </>:<small>{source?.name==='Rune Strike'?'Lancer depuis Arsenal runique en Combat.':'Résolution manuelle selon les règles du MJ.'}</small>}</div><div className="leaf-number">{index*perPage+i+1}</div></article>})}{!mobile&&display.length===1&&<article className="book-leaf blank-leaf" aria-hidden="true"><span>ᛟ</span><p>Les runes gardent le silence.</p></article>}</div>{turning&&<div className="turn-sheet" aria-hidden="true"><span>ᚱ</span></div>}</div><footer className="book-controls"><button aria-label="Page précédente" disabled={index===0||turning} onClick={()=>flip(index-1)}>❮ Précédent</button><span aria-live="polite">Page {index+1} / {pages}</span><button aria-label="Page suivante" disabled={index>=pages-1||turning} onClick={()=>flip(index+1)}>Suivant ❯</button></footer></section>
+ </>:<small>{source?.name==='Rune Strike'?'Lancer depuis Arsenal runique en Combat.':'Résolution manuelle selon les règles du MJ.'}</small>}</div>{!listMode&&<div className="leaf-number">{index*perPage+i+1}</div>}</article>})}{!mobile&&display.length===1&&<article className="book-leaf blank-leaf" aria-hidden="true"><span>ᛟ</span><p>Les runes gardent le silence.</p></article>}</div>{turning&&<div className="turn-sheet" aria-hidden="true"><span>ᚱ</span></div>}</div>{!listMode&&<footer className="book-controls"><button aria-label="Page précédente" disabled={index===0||turning} onClick={()=>flip(index-1)}>❮ Précédent</button><span aria-live="polite">Page {index+1} / {pages}</span><button aria-label="Page suivante" disabled={index>=pages-1||turning} onClick={()=>flip(index+1)}>Suivant ❯</button></footer>}</>}</section>
 }

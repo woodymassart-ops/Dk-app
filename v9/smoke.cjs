@@ -517,6 +517,13 @@ async function verifyCombatShortcuts(page){
   assert.equal(await page.evaluate(()=>document.activeElement?.id),'combat-heal-source');
   await page.getByRole('button',{name:'Lancer un sort',exact:true}).click();
   assert.equal(await page.getByRole('button',{name:'Préparés',exact:true}).getAttribute('aria-pressed'),'true');
+  const list=page.getByRole('list',{name:'Sorts filtrés'});
+  await list.getByRole('button',{name:/^Bless/}).click();
+  await page.getByRole('heading',{name:'Bless',exact:true}).waitFor();
+  await page.getByRole('button',{name:'Retour à la liste',exact:true}).click();
+  await list.getByRole('button',{name:/^Bless/}).waitFor();
+  await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
+  await page.screenshot({path:'screenshots/Grimoire-liste-390.png'});
   await page.getByRole('button',{name:'Revenir au combat',exact:true}).click();
   await page.getByRole('heading',{name:'Tour de combat',exact:true}).waitFor();
   assert.equal(await page.evaluate(()=>document.activeElement?.id),'combat-cast-shortcut');

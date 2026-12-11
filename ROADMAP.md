@@ -194,3 +194,11 @@ Priorités : correction des PV depuis la barre d’état, commandes de combat pl
 - Le Grimoire reprend ses filtres et sa page. Le catalogue rouvre sa recherche, ses filtres et sa liste au même endroit. Le raccourci de combat garde une vue distincte sur les sorts préparés. Ces parcours ont été vérifiés dans Chromium.
 
 - Le sac affiche la variation de CA avant d’équiper un objet, calculée avec les mêmes règles que la fiche.
+
+### V18 bêta 1
+
+La compilation, la recette Chromium, le test Windows natif et la restauration chiffrée sur l’émulateur Android 35 passent après relance. Les deux packages sont disponibles. Les essais sur téléphone et tablette physiques et la signature de distribution restent ouverts. [Recette V18](https://github.com/woodymassart-ops/Dk-app/actions/runs/48674373567)
+
+### V19 Liber Mortis bêta 1
+
+Le Grimoire conserve la double page sur PC et propose une liste compacte sur téléphone. Le raccourci de combat affiche directement les sorts préparés en liste sur mobile. La fiche de sort reprend les commandes habituelles. Le retour retrouve le sort et la position. Un bandeau original illustre le Liber Mortis. Le fondu de rubrique dure 130 ms et respecte la réduction des animations. Le retour en combat reste immédiat.
